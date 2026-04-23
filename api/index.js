@@ -27,9 +27,9 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// --- Supabase Client Initialization ---
+// --- Supabase Client Initialization (Secure) ---
 const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_ANON_KEY || '';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Helper to check if Supabase is configured
@@ -231,9 +231,78 @@ app.put('/api/stats/:id', async (req, res) => {
   res.json({ success: true });
 });
 
-// Universal Upload Endpoint (Images/Videos)
-app.post('/api/upload', upload.single('file'), (req, res) => {
+// Brands
+let brands = [
+  { id: 1, name: "TECHNOCORE" }, { id: 2, name: "LUMINA" }, { id: 3, name: "AXIS" }, 
+  { id: 4, name: "VERTEX" }, { id: 5, name: "OMNICRON" }, { id: 6, name: "SPECTRA" }, 
+  { id: 7, name: "NEVADA" }, { id: 8, name: "QUANTUM" }, { id: 9, name: "NEXUS" }, { id: 10, name: "ORIZON" }
+];
+
+app.get('/api/brands', async (req, res) => {
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase.from('brands').select('*');
+    if (!error) return res.json(data);
+  }
+  res.json(brands);
+});
+
+app.post('/api/brands', async (req, res) => {
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase.from('brands').insert([req.body]).select();
+    if (!error) return res.status(201).json(data[0]);
+  }
+  const newB = { id: Date.now(), ...req.body };
+  brands.push(newB);
+  res.status(201).json(newB);
+});
+
+app.delete('/api/brands/:id', async (req, res) => {
+  const id = req.params.id;
+  if (isSupabaseConfigured) {
+    const { error } = await supabase.from('brands').delete().eq('id', id);
+    if (!error) return res.json({ success: true });
+  }
+  const numId = parseInt(id);
+  brands = brands.filter(b => b.id !== numId);
+  res.json({ success: true });
+});
+
+// Universal Upload Endpoint (Professional Cloud Storage)
+app.post('/api/upload', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+
+  if (isSupabaseConfigured) {
+    try {
+      const file = req.file;
+      const fileExt = path.extname(file.originalname);
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}${fileExt}`;
+      const filePath = `uploads/${fileName}`;
+
+      const { data, error } = await supabase.storage
+        .from('assets')
+        .upload(filePath, fs.readFileSync(file.path), {
+          contentType: file.mimetype,
+          upsert: true
+        });
+
+      if (error) throw error;
+
+      // Get Public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('assets')
+        .getPublicUrl(filePath);
+
+      // Clean up local temp file
+      fs.unlinkSync(file.path);
+
+      return res.json({ url: publicUrl });
+    } catch (err) {
+      console.error('Cloud upload error:', err);
+      // Fallback to local if storage fails
+    }
+  }
+
+  // Fallback to Local URL
   const fileUrl = `/uploads/${req.file.filename}`;
   res.json({ url: fileUrl });
 });

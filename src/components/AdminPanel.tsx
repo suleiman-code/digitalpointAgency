@@ -1,15 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link } from "lucide-react";
+import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link, Briefcase } from "lucide-react";
 import { cn } from "../lib/utils";
 
 export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
-  const [activeTab, setActiveTab] = useState<"services" | "blogs" | "testimonials" | "stats">("services");
+  const [activeTab, setActiveTab] = useState<"services" | "blogs" | "testimonials" | "stats" | "brands">("services");
   const [items, setItems] = useState<any[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [currentItem, setCurrentItem] = useState<any>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchItems();
@@ -30,20 +29,28 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     if (!file) return;
 
     setUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-
+    
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-      if (data.url) {
-        setCurrentItem({ ...currentItem, [field]: data.url });
-      }
+      // Direct Upload to Supabase Storage (Bypasses Vercel limits)
+      const { supabase } = await import("../lib/supabase");
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}-${Date.now()}.${fileExt}`;
+      const filePath = `uploads/${fileName}`;
+
+      const { data, error } = await supabase.storage
+        .from('assets')
+        .upload(filePath, file);
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('assets')
+        .getPublicUrl(filePath);
+
+      setCurrentItem({ ...currentItem, [field]: publicUrl });
     } catch (err) {
-      console.error("Upload failed:", err);
+      console.error("Direct upload failed:", err);
+      alert("Upload failed. Please check Supabase Storage 'assets' bucket & policies.");
     } finally {
       setUploading(false);
     }
@@ -51,8 +58,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const method = currentItem.id ? "PUT" : "POST";
-    const url = `/api/${activeTab}${currentItem.id ? `/${currentItem.id}` : ""}`;
+    const method = currentItem.id && activeTab !== "brands" ? "PUT" : "POST";
+    const url = `/api/${activeTab}${currentItem.id && activeTab !== "brands" ? `/${currentItem.id}` : ""}`;
 
     const res = await fetch(url, {
       method,
@@ -83,28 +90,28 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-      {/* Sidebar & Header same as before */}
-      <div className="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-[1100]">
+    <div className="min-h-screen bg-sky-50 flex flex-col md:flex-row">
+      {/* Mobile Header */}
+      <div className="md:hidden bg-sky-600 text-white p-4 flex justify-between items-center sticky top-0 z-[1100]">
         <div className="flex items-baseline gap-0.5">
           <span className="text-lg font-black tracking-tighter text-white">DIGITAL</span>
           <span className="text-lg font-black tracking-tighter text-brand">POINT</span>
         </div>
-        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 text-slate-400 hover:text-white border-none bg-transparent cursor-pointer">
+        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 text-sky-200 hover:text-white border-none bg-transparent cursor-pointer">
           <Layout className="w-6 h-6" />
         </button>
       </div>
 
       <div className={cn(
-        "fixed inset-0 z-[1050] bg-slate-900 text-white flex flex-col transition-transform duration-300 md:relative md:translate-x-0 md:w-64 md:inset-auto",
+        "fixed inset-0 z-[1050] bg-sky-800 text-white flex flex-col transition-transform duration-300 md:relative md:translate-x-0 md:w-64 md:inset-auto",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <div className="p-8 border-b border-slate-800 hidden md:block text-left">
+        <div className="p-8 border-b border-sky-700 hidden md:block text-left">
           <div className="flex items-baseline gap-0.5">
             <span className="text-xl font-black tracking-tighter text-white leading-none">DIGITAL</span>
             <span className="text-xl font-black tracking-tighter text-brand leading-none">POINT</span>
           </div>
-          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-2">Command Center</p>
+          <p className="text-[10px] text-sky-200 font-bold uppercase tracking-widest mt-2">Command Center</p>
         </div>
 
         <nav className="flex-grow p-4 space-y-2 mt-20 md:mt-0">
@@ -112,6 +119,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
             { id: "services", label: "Services", icon: <Layout className="w-4 h-4" /> },
             { id: "blogs", label: "Blogs", icon: <BookOpen className="w-4 h-4" /> },
             { id: "testimonials", label: "Testimonials", icon: <MessageSquare className="w-4 h-4" /> },
+            { id: "brands", label: "Collab Brands", icon: <Briefcase className="w-4 h-4" /> },
             { id: "stats", label: "Performance Stats", icon: <BarChart3 className="w-4 h-4" /> },
           ].map(tab => (
             <button
@@ -119,7 +127,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               onClick={() => { setActiveTab(tab.id as any); setIsSidebarOpen(false); }}
               className={cn(
                 "w-full flex items-center gap-3 px-4 py-3 rounded-sm font-bold text-sm transition-all border-none cursor-pointer text-left",
-                activeTab === tab.id ? "bg-brand text-white" : "text-slate-400 hover:bg-slate-800 bg-transparent"
+                activeTab === tab.id ? "bg-brand text-white" : "text-sky-200 hover:bg-sky-700 bg-transparent"
               )}
             >
               {tab.icon}
@@ -128,8 +136,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
-          <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-sm font-bold text-sm text-red-400 hover:bg-red-400/10 transition-all border-none bg-transparent cursor-pointer">
+        <div className="p-4 border-t border-sky-700">
+          <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-sm font-bold text-sm text-sky-200 hover:bg-sky-700/50 transition-all border-none bg-transparent cursor-pointer">
             <LogOut className="w-4 h-4" /> System Logout
           </button>
         </div>
@@ -151,11 +159,12 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 if (activeTab === "services") setCurrentItem({ title: "", desc: "", category: "", image: "" });
                 else if (activeTab === "blogs") setCurrentItem({ title: "", excerpt: "", category: "", image: "", author: "", date: "" });
                 else if (activeTab === "testimonials") setCurrentItem({ name: "", role: "", content: "", avatar: "", video_url: "", approved: true });
+                else if (activeTab === "brands") setCurrentItem({ name: "" });
                 setIsEditing(true);
               }}
               className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand text-white px-6 py-3 font-bold text-xs uppercase tracking-widest hover:bg-brand/90 transition-all rounded-sm shadow-xl shadow-brand/20 border-none cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Deploy New {activeTab.slice(0, -1)}
+              <Plus className="w-4 h-4" /> Deploy New {activeTab === "brands" ? "Brand" : activeTab.slice(0, -1)}
             </button>
           )}
         </div>
@@ -164,20 +173,15 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
           {items.map((item) => (
             <div key={item.id} className="bg-white border border-slate-100 p-6 rounded-sm flex items-center justify-between group hover:border-brand/30 transition-all">
               <div className="flex items-center gap-6">
-                {activeTab !== "stats" && activeTab !== "testimonials" && (
+                {activeTab !== "stats" && activeTab !== "testimonials" && activeTab !== "brands" && (
                   <div className="w-20 h-14 rounded-sm overflow-hidden bg-slate-100">
                     <img src={item.image} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                {activeTab === "testimonials" && (
-                  <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-brand uppercase">
-                    {item.avatar || item.name.substring(0, 2)}
                   </div>
                 )}
                 <div className="text-left">
                   <h3 className="font-black text-slate-900 uppercase tracking-tight">{item.title || item.name || item.label}</h3>
                   <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">
-                    {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.role}
+                    {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.role || "Brand Partner"}
                   </p>
                 </div>
               </div>
@@ -187,9 +191,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     <CheckCircle2 className="w-4 h-4" />
                   </button>
                 )}
-                <button onClick={() => { setCurrentItem(item); setIsEditing(true); }} className="p-3 text-slate-400 hover:text-brand hover:bg-brand/5 rounded-sm transition-all border-none bg-transparent cursor-pointer">
-                  <Edit2 className="w-4 h-4" />
-                </button>
+                {activeTab !== "brands" && (
+                  <button onClick={() => { setCurrentItem(item); setIsEditing(true); }} className="p-3 text-slate-400 hover:text-brand hover:bg-brand/5 rounded-sm transition-all border-none bg-transparent cursor-pointer">
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                )}
                 {activeTab !== "stats" && (
                   <button onClick={() => handleDelete(item.id)} className="p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-sm transition-all border-none bg-transparent cursor-pointer">
                     <Trash2 className="w-4 h-4" />
@@ -223,6 +229,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Value</label>
                     <input required type="number" value={currentItem.value} onChange={(e) => setCurrentItem({ ...currentItem, value: parseInt(e.target.value) })} className="admin-input w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900" />
                   </div>
+                </div>
+              ) : activeTab === "brands" ? (
+                <div className="text-left space-y-2">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Brand Name</label>
+                  <input required value={currentItem.name} onChange={(e) => setCurrentItem({ ...currentItem, name: e.target.value })} className="admin-input w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900" placeholder="e.g. TECHNOCORE" />
                 </div>
               ) : activeTab === "testimonials" ? (
                 <div className="text-left space-y-6">

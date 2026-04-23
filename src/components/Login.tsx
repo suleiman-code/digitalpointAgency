@@ -39,7 +39,7 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 rounded-full blur-[120px]" />
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10"
@@ -88,7 +88,7 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
 
             <AnimatePresence>
               {message && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
@@ -110,14 +110,14 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
           </form>
 
           <div className="mt-8 flex flex-col gap-4 items-center">
-            <button 
+            <button
               onClick={() => { setIsSignUp(!isSignUp); setMessage(null); }}
               className="text-brand hover:text-brand/80 text-[10px] font-bold uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
             >
               {isSignUp ? "Already have access? Login" : "Need access? Request Signup"}
             </button>
 
-            <button 
+            <button
               onClick={onBack}
               className="text-slate-500 hover:text-white text-[10px] font-bold uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
             >

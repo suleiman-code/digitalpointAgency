@@ -1,0 +1,139 @@
+import React, { useState } from "react";
+import { Send, Mail, MapPin, Phone } from "lucide-react";
+
+export default function Contact() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    company: "",
+    message: ""
+  });
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("loading");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setStatus("success");
+        setFormData({ name: "", email: "", company: "", message: "" });
+      } else {
+        setStatus("error");
+      }
+    } catch (error) {
+      console.error("Submission error:", error);
+      setStatus("error");
+    }
+  };
+
+  return (
+    <section id="contact" className="py-16 md:py-24 lg:py-32 bg-white relative overflow-hidden">
+      <div className="container px-4 sm:px-6 mx-auto relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+          <div>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl mb-6 sm:mb-8 tracking-tighter font-extrabold text-slate-900 leading-tight">Ready to <span className="text-brand">Scale?</span></h2>
+            <p className="text-base sm:text-lg lg:text-xl text-slate-500 mb-8 sm:mb-12 font-medium max-w-lg leading-relaxed">
+              Book your strategic protocol audit today. Our team will identify
+              the specific systems needed to capture your next market segment.
+            </p>
+
+            <div className="space-y-6 sm:space-y-8">
+              <ContactInfoItem icon={Mail} label="Performance Inquiry" value="growth@nexus.agency" />
+              <ContactInfoItem icon={Phone} label="Priority Support" value="+1 (555) 000-NEXUS" />
+              <ContactInfoItem icon={MapPin} label="Agency HQ" value="100 Tech Plaza, San Francisco, CA" />
+            </div>
+          </div>
+
+          <div className="bg-slate-50 p-5 sm:p-8 lg:p-10 rounded-lg border border-slate-100 shadow-sm">
+            <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormInput 
+                  label="Full Name" 
+                  placeholder="John Doe" 
+                  type="text" 
+                  value={formData.name}
+                  onChange={(val: string) => setFormData({ ...formData, name: val })}
+                />
+                <FormInput 
+                  label="Work Email" 
+                  placeholder="john@company.com" 
+                  type="email" 
+                  value={formData.email}
+                  onChange={(val: string) => setFormData({ ...formData, email: val })}
+                />
+              </div>
+              
+              <FormInput 
+                label="Company / Website URL" 
+                placeholder="https://company.com" 
+                type="text" 
+                value={formData.company}
+                onChange={(val: string) => setFormData({ ...formData, company: val })}
+              />
+
+              <div className="space-y-2">
+                <label className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">Message</label>
+                <textarea
+                  placeholder="Tell us about your current marketing goals..."
+                  rows={4}
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand transition-colors resize-none"
+                  required
+                />
+              </div>
+
+              <button 
+                disabled={status === "loading"}
+                className="w-full py-4 sm:py-5 bg-brand text-white font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-brand/90 transition-all flex items-center justify-center gap-3 group rounded-[4px] shadow-lg shadow-brand/10 disabled:opacity-50 border-none cursor-pointer"
+              >
+                {status === "loading" ? "Processing..." : status === "success" ? "Protocol Initiated!" : "Initiate Performance Audit"}
+                <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              </button>
+              {status === "error" && <p className="text-red-500 text-xs font-bold text-center mt-2 uppercase">System Error. Please try again.</p>}
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactInfoItem({ icon: Icon, label, value }: any) {
+  return (
+    <div className="flex items-center gap-4 sm:gap-6 group">
+      <div className="w-10 sm:w-12 h-10 sm:h-12 bg-slate-50 rounded-full flex items-center justify-center text-brand border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
+        <Icon className="w-4 sm:w-5 h-4 sm:h-5" />
+      </div>
+      <div>
+        <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</div>
+        <div className="text-base sm:text-lg font-bold text-slate-900">{value}</div>
+      </div>
+    </div>
+  );
+}
+
+function FormInput({ label, placeholder, type, value, onChange }: any) {
+  return (
+    <div className="space-y-2">
+      <label className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
+      <input
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required
+        className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand transition-colors"
+      />
+    </div>
+  );
+}

@@ -10,13 +10,11 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
     <>
       <nav className="fixed top-0 left-0 right-0 z-[100] h-20 bg-white/90 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-6 md:px-12">
         <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={onHomeClick}>
-          <div className="text-logo flex flex-col">
-            <div className="flex items-baseline gap-0.5">
-              <span className="text-xl font-black tracking-tighter text-slate-900 leading-none">DIGITAL</span>
-              <span className="text-xl font-black tracking-tighter text-brand leading-none">POINT</span>
-            </div>
-            <span className="text-[8px] font-bold tracking-[0.3em] uppercase text-slate-400 mt-1">Growth Intelligence</span>
-          </div>
+          <img 
+            src="/uploads/logo.png" 
+            alt="Digital Point Logo" 
+            className="h-48 w-auto object-contain"
+          />
         </div>
 
         {/* Desktop Nav */}
@@ -77,12 +75,11 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
           >
             {/* Header in Menu */}
             <div className="absolute top-6 left-6 flex items-center justify-between w-[calc(100%-3rem)]">
-              <div className="text-logo flex flex-col">
-                <div className="flex items-baseline gap-0.5">
-                  <span className="text-xl font-black tracking-tighter text-slate-900 leading-none">DIGITAL</span>
-                  <span className="text-xl font-black tracking-tighter text-brand leading-none">POINT</span>
-                </div>
-              </div>
+              <img 
+                src="/uploads/logo.png" 
+                alt="Digital Point Logo" 
+                className="h-40 w-auto object-contain"
+              />
               <button
                 onClick={onAdminClick}
                 className="p-3 text-slate-400 hover:text-brand rounded-full border border-slate-100 bg-white shadow-sm"

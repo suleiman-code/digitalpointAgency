@@ -13,8 +13,8 @@ app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static('public/uploads'));
 
-// Multer Config for Local Uploads
-const storage = multer.diskStorage({
+// Multer Config for Local Uploads (Development Fallback)
+const diskStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     const dir = 'public/uploads';
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -25,7 +25,14 @@ const storage = multer.diskStorage({
     cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
-const upload = multer({ storage });
+
+// Multer Config for Cloud Uploads (Vercel Production)
+const memoryStorage = multer.memoryStorage();
+
+// Logic to decide storage based on environment
+const upload = multer({ 
+  storage: process.env.SUPABASE_URL ? memoryStorage : diskStorage 
+});
 
 // --- Supabase Client Initialization (Secure) ---
 const supabaseUrl = process.env.SUPABASE_URL || '';
@@ -281,7 +288,7 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
 
       const { data, error } = await supabase.storage
         .from('assets')
-        .upload(filePath, fs.readFileSync(file.path), {
+        .upload(filePath, req.file.buffer || fs.readFileSync(req.file.path), {
           contentType: file.mimetype,
           upsert: true
         });
@@ -293,8 +300,10 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
         .from('assets')
         .getPublicUrl(filePath);
 
-      // Clean up local temp file
-      fs.unlinkSync(file.path);
+      // Clean up local temp file if it exists
+      if (req.file.path && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
 
       return res.json({ url: publicUrl });
     } catch (err) {
@@ -303,9 +312,13 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
     }
   }
 
-  // Fallback to Local URL
-  const fileUrl = `/uploads/${req.file.filename}`;
-  res.json({ url: fileUrl });
+  // Fallback to Local URL (Only if NOT on Vercel)
+  if (req.file.path) {
+    const fileUrl = `/uploads/${req.file.filename}`;
+    return res.json({ url: fileUrl });
+  }
+  
+  res.status(400).json({ error: 'Upload failed and cloud storage not configured' });
 });
 
 // Start server

@@ -112,16 +112,18 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
           <div className="mt-8 flex flex-col gap-4 items-center">
             <button
               onClick={() => { setIsSignUp(!isSignUp); setMessage(null); }}
-              className="text-brand hover:text-brand/80 text-[10px] font-bold uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
+              className="text-[10px] font-bold uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
             >
-              {isSignUp ? "Already have access? Login" : "Need access? Request Signup"}
+              {isSignUp
+                ? <><span className="text-brand">Already have access?</span> <span className="text-sky-400 hover:text-sky-300">Login</span></>
+                : <><span className="text-brand">Need access?</span> <span className="text-sky-400 hover:text-sky-300">Request Signup</span></>}
             </button>
 
             <button
               onClick={onBack}
-              className="text-slate-500 hover:text-white text-[10px] font-bold uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
+              className="text-sky-400 hover:text-sky-300 text-[10px] font-bold uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
             >
-              Abort and Return to Public Node
+              Return Home
             </button>
           </div>
         </div>

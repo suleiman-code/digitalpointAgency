@@ -28,14 +28,14 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
   const visibleBlogs = showAll ? allBlogs : allBlogs.slice(0, 6);
 
   return (
-    <section id="insights" className="py-16 md:py-24 lg:py-32 bg-white relative overflow-hidden">
+    <section id="insights" className="py-12 md:py-20 lg:py-24 bg-white relative overflow-hidden">
       <div className="container px-4 sm:px-6 mx-auto">
         <div className="max-w-4xl mx-auto text-center mb-12 md:mb-20 lg:mb-24">
-          <div className="text-brand text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Latest Intelligence</div>
+          <div className="text-secondary text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Latest Intelligence</div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[56px] font-black text-slate-900 tracking-tighter leading-tight mb-4 sm:mb-6 lg:mb-8">
             Strategic Knowledge <span className="text-brand">Hub.</span>
           </h2>
-          <p className="text-sm sm:text-base lg:text-lg text-slate-500 font-bold max-w-2xl mx-auto px-2">
+          <p className="text-sm sm:text-base lg:text-lg text-black font-bold max-w-2xl mx-auto px-2">
             Deep-dives into the technical architecture of high-performance marketing
             systems and enterprise scaling protocols.
           </p>
@@ -66,13 +66,13 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                 </div>
               </div>
               <div className="p-6 sm:p-8 lg:p-10 flex flex-col flex-grow">
-                <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400 border-b border-slate-50 pb-4 mb-4 sm:mb-6 uppercase tracking-wider">
+                <div className="flex items-center gap-4 text-[10px] font-bold text-black border-b border-slate-50 pb-4 mb-4 sm:mb-6 uppercase tracking-wider">
                   <span className="flex items-center gap-2"><Calendar className="w-3 h-3 text-brand" /> {post.date}</span>
                 </div>
                 <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 sm:mb-6 group-hover:text-brand transition-colors leading-tight">
                   {post.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6 sm:mb-10 font-medium line-clamp-3">
+                <p className="text-xs sm:text-sm text-black leading-relaxed mb-6 sm:mb-10 font-medium line-clamp-3">
                   {post.excerpt}
                 </p>
                 <div className="mt-auto pr-4 sm:pr-6 flex items-center justify-between group/read">

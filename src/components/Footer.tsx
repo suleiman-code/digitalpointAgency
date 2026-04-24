@@ -16,7 +16,7 @@ export default function Footer() {
               <img 
                 src="/uploads/logo.png" 
                 alt="Digital Point Logo" 
-                className="h-40 w-auto object-contain brightness-0 invert"
+                className="h-[94px] md:h-[158px] w-auto object-contain brightness-0 invert transition-all"
               />
             </div>
             <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-sm mb-10">

@@ -10,11 +10,11 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
     <>
       <nav className="fixed top-0 left-0 right-0 z-[100] h-20 bg-white/90 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-6 md:px-12">
         <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={onHomeClick}>
-          <img 
-            src="/uploads/logo.png" 
-            alt="Digital Point Logo" 
-            className="h-48 w-auto object-contain"
-          />
+            <img 
+              src="/uploads/logo.png" 
+              alt="Digital Point Logo" 
+              className="h-[94px] md:h-[190px] w-auto object-contain transition-all duration-300"
+            />
         </div>
 
         {/* Desktop Nav */}
@@ -36,30 +36,28 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
           
           <button
             onClick={() => onSectionClick("contact")}
-            className="hidden lg:flex items-center gap-2 px-6 py-2.5 text-[12px] font-bold bg-brand text-white uppercase tracking-wider hover:bg-brand/90 transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
+            className="hidden lg:flex items-center gap-2 px-6 py-3 text-[14px] font-black bg-brand text-white uppercase tracking-wider hover:bg-brand/90 transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
           >
             Free Audit
           </button>
 
-          <button
-            style={{ zIndex: 9999 }}
-            className="lg:hidden p-3 text-slate-900 transition-all active:scale-95 flex items-center justify-center rounded-sm hover:bg-slate-100 border border-slate-200 touch-manipulation relative"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsOpen(!isOpen);
-            }}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-          >
-            {isOpen ? (
-              <X className="w-7 h-7" />
-            ) : (
+          {!isOpen && (
+            <button
+              style={{ zIndex: 9999 }}
+              className="lg:hidden p-3 text-slate-900 transition-all active:scale-95 flex items-center justify-center rounded-sm hover:bg-slate-100 border border-slate-200 touch-manipulation relative"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsOpen(true);
+              }}
+              aria-label="Open menu"
+            >
               <div className="flex flex-col justify-center items-center w-7 h-7 gap-1.5">
                 <span className="w-full h-0.5 bg-slate-900 rounded-full" />
                 <span className="w-full h-0.5 bg-slate-900 rounded-full" />
                 <span className="w-full h-0.5 bg-slate-900 rounded-full" />
               </div>
-            )}
-          </button>
+            </button>
+          )}
         </div>
       </nav>
 
@@ -71,27 +69,34 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             style={{ zIndex: 9998 }}
-            className="fixed inset-0 lg:hidden bg-white flex flex-col p-8 pt-24 overflow-y-auto"
+            className="fixed inset-0 lg:hidden bg-white flex flex-col p-8 pt-6 overflow-y-auto"
           >
             {/* Header in Menu */}
-            <div className="absolute top-6 left-6 flex items-center justify-between w-[calc(100%-3rem)]">
+            <div className="flex items-center justify-between w-full mb-12">
               <img 
                 src="/uploads/logo.png" 
                 alt="Digital Point Logo" 
-                className="h-40 w-auto object-contain"
+                className="h-20 sm:h-24 md:h-32 w-auto object-contain"
               />
-              <button
-                onClick={onAdminClick}
-                className="p-3 text-slate-400 hover:text-brand rounded-full border border-slate-100 bg-white shadow-sm"
-              >
-                <Shield className="w-6 h-6" />
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={onAdminClick}
+                  className="p-3 text-slate-400 hover:text-brand rounded-full border border-slate-100 bg-white shadow-sm flex items-center justify-center"
+                >
+                  <Shield className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-3 text-slate-900 hover:text-brand rounded-full border border-slate-100 bg-white shadow-sm flex items-center justify-center"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
             </div>
 
             {/* Navigation List */}
             <div className="flex flex-col space-y-2 mb-12">
               {[
-                { label: "Home", action: () => onHomeClick() },
                 { label: "Services", action: () => onServicesClick() },
                 { label: "Our Process", action: () => onSectionClick("process") },
                 { label: "Live Results", action: () => onSectionClick("results") },
@@ -124,9 +129,9 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
             <div className="mt-auto pt-10">
               <button
                 onClick={() => { onSectionClick("contact"); setIsOpen(false); }}
-                className="flex items-center justify-center w-full py-6 bg-brand text-white font-black text-sm uppercase tracking-[0.2em] rounded-sm shadow-2xl shadow-brand/20 active:scale-[0.98] transition-all border-none cursor-pointer"
+                className="flex items-center justify-center w-full py-6 bg-brand text-white font-black text-lg uppercase tracking-[0.2em] rounded-sm shadow-2xl shadow-brand/20 active:scale-[0.98] transition-all border-none cursor-pointer"
               >
-                Initiate System Audit
+                Free Audit
               </button>
               <p className="text-center mt-8 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                 Performance-Driven Systems Agency

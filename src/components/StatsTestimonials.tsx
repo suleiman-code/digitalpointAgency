@@ -41,7 +41,7 @@ export default function StatsTestimonials() {
   if (loading) return <div className="py-20 text-center text-slate-400 uppercase font-black tracking-widest">Loading Records...</div>;
 
   return (
-    <section id="results" className="py-32 bg-slate-50 relative">
+    <section id="results" className="py-20 bg-slate-50 relative">
       {/* Top Right Floating Button */}
       <div className="absolute top-8 right-6 md:top-12 md:right-12 z-20">
         <button 
@@ -60,7 +60,7 @@ export default function StatsTestimonials() {
           {/* Left: Stats */}
           <div className="space-y-12">
             <div>
-              <div className="text-brand text-[12px] font-bold uppercase tracking-widest mb-4">Performance Metrics</div>
+              <div className="text-secondary text-[12px] font-bold uppercase tracking-widest mb-4">Performance Metrics</div>
               <h2 className="text-[32px] md:text-[52px] mb-6 tracking-tight text-slate-900 leading-[1.1]">Predictable Growth. <br />Measured ROI.</h2>
               <p className="text-lg text-slate-600 font-medium max-w-lg leading-relaxed">
                 We engineer the marketing protocols that drive enterprise scaling. 

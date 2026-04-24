@@ -1,15 +1,36 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default function FreeAuditForm() {
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTimeout(() => {
-      setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 1000);
+    const form = e.target as HTMLFormElement;
+    const formData = {
+      name: (form.elements.namedItem('name') as HTMLInputElement).value,
+      url: (form.elements.namedItem('url') as HTMLInputElement).value,
+      company: (form.elements.namedItem('company') as HTMLInputElement).value,
+      goal: (form.elements.namedItem('goal') as HTMLTextAreaElement).value,
+    };
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        setSubmitted(true);
+        setTimeout(() => setSubmitted(false), 5000);
+      } else {
+        alert("Submission failed. Please try again.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error submitting request.");
+    }
   };
 
   return (
@@ -33,8 +54,9 @@ export default function FreeAuditForm() {
             <div className="space-y-6">
               <div>
                 <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
+                  name="name"
                   required
                   placeholder="John Doe"
                   className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
@@ -42,8 +64,9 @@ export default function FreeAuditForm() {
               </div>
               <div>
                 <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Website URL</label>
-                <input 
-                  type="url" 
+                <input
+                  type="url"
+                  name="url"
                   required
                   placeholder="https://yourcompany.com"
                   className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
@@ -51,8 +74,9 @@ export default function FreeAuditForm() {
               </div>
               <div>
                 <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Company / Agency Name</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
+                  name="company"
                   required
                   placeholder="Acme Corp"
                   className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
@@ -60,15 +84,16 @@ export default function FreeAuditForm() {
               </div>
               <div>
                 <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Primary Goal</label>
-                <textarea 
+                <textarea
                   required
+                  name="goal"
                   placeholder="What are you trying to achieve? (e.g. Scaling ROAS, Better SEO, etc.)"
                   rows={4}
                   className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300 resize-none"
                 />
               </div>
-              
-              <button 
+
+              <button
                 type="submit"
                 className="w-full py-5 bg-brand text-white font-black text-sm uppercase tracking-widest hover:bg-slate-900 transition-all rounded-sm shadow-xl shadow-brand/20 flex items-center justify-center gap-2 group mt-4"
               >

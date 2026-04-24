@@ -147,11 +147,11 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
               </div>
 
               <div className="prose prose-slate prose-lg max-w-none">
-                <div className="text-xl text-slate-600 font-bold leading-relaxed mb-12 border-l-4 border-brand pl-8">
+                <div className="text-xl text-black font-bold leading-relaxed mb-12 border-l-4 border-brand pl-8">
                   {activePost.excerpt}
                 </div>
                 
-                <div className="space-y-8 text-slate-700 leading-relaxed font-medium">
+                <div className="space-y-8 text-black leading-relaxed font-medium">
                   <p>
                     In the rapidly evolving landscape of 2026, the architecture of marketing has shifted from 
                     manual oversight to algorithmic precision. Our internal audit of 500+ enterprise campaigns 
@@ -204,7 +204,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
           </button>
           <div className="text-brand text-[12px] font-bold uppercase tracking-widest mb-4">Insights & Protocol</div>
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6">The nexus <span className="text-brand">Insights.</span></h1>
-          <p className="text-xl text-slate-500 max-w-2xl font-medium">
+          <p className="text-xl text-black max-w-2xl font-medium">
             Systematic deep-dives into the architecture of high-growth marketing.
           </p>
         </div>
@@ -242,7 +242,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   )}
                 </div>
                 <div className="p-8 flex flex-col flex-grow">
-                  <div className="flex items-center gap-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-4">
+                  <div className="flex items-center gap-4 text-[11px] font-bold text-black uppercase tracking-wider mb-4">
                     <span className="text-brand">{post.category}</span>
                     <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {post.date}</span>
                   </div>
@@ -252,7 +252,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   )}>
                     {post.title}
                   </h2>
-                  <p className="text-slate-500 text-sm leading-relaxed mb-8 font-medium">
+                  <p className="text-black text-sm leading-relaxed mb-8 font-medium">
                     {post.excerpt}
                   </p>
                   <div className="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">

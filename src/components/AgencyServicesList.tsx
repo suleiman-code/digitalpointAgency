@@ -71,14 +71,14 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
   const visibleServices = showAll ? allServices : allServices.slice(0, 6);
 
   return (
-    <section id="services" className="py-16 md:py-24 lg:py-32 bg-slate-50 relative overflow-hidden">
+    <section id="services" className="py-12 md:py-20 lg:py-24 bg-slate-50 relative overflow-hidden">
       <div className="container px-4 sm:px-6 mx-auto">
         <div className="max-w-4xl mx-auto text-center mb-12 md:mb-20 lg:mb-24">
-          <div className="text-brand text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Core Capabilities</div>
+          <div className="text-secondary text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Core Capabilities</div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[56px] font-black text-slate-900 tracking-tighter leading-tight mb-4 sm:mb-6 lg:mb-8">
             Expert Performance <span className="text-brand">Specialization.</span>
           </h2>
-          <p className="text-sm sm:text-base lg:text-lg text-slate-500 font-bold max-w-2xl mx-auto px-2">
+          <p className="text-sm sm:text-base lg:text-lg text-black font-bold max-w-2xl mx-auto px-2">
             A comprehensive suite of growth systems designed to capture, convert,
             and scale your market share.
           </p>
@@ -106,10 +106,10 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
               </div>
               <div className="p-6 sm:p-8 lg:p-10">
                 <h3 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 mb-3 sm:mb-4 flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-brand" />
+                  <div className={`w-2 h-2 rounded-full ${idx % 2 === 0 ? "bg-brand" : "bg-secondary"}`} />
                   {service.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 font-bold leading-relaxed mb-4 sm:mb-6 lg:mb-8">
+                <p className="text-xs sm:text-sm text-black font-bold leading-relaxed mb-4 sm:mb-6 lg:mb-8">
                   {service.desc}
                 </p>
                 <button 

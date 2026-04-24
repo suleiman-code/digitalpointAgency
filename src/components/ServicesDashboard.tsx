@@ -68,28 +68,41 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   {activeServiceData.title} <span className="text-brand">Protocol.</span>
                 </h1>
                 
-                <p className="text-xl text-slate-500 font-bold leading-relaxed mb-12 max-w-xl">
+                <p className="text-xl text-black font-bold leading-relaxed mb-12 max-w-xl">
                   {activeServiceData.desc}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-16">
                   {[
-                    { label: "Precision Target", val: "99.8%", icon: Target },
-                    { label: "Active Revenue", val: "+340%", icon: TrendingUp },
-                    { label: "System Uptime", val: "24/7", icon: Zap },
+                    { label: "Precision Target", val: 99.8, suffix: "%", icon: Target },
+                    { label: "Active Revenue", val: 340, prefix: "+", suffix: "%", icon: TrendingUp },
+                    { label: "System Uptime", val: "24/7", icon: Zap, pulse: true },
                     { label: "Protocol Security", val: "Tier 1", icon: ShieldCheck }
                   ].map((stat, i) => (
-                    <div key={i} className="p-8 bg-slate-50 border border-slate-100 rounded-sm">
-                      <stat.icon className="w-6 h-6 text-brand mb-4" />
+                    <div key={i} className="p-8 bg-slate-50 border border-slate-100 rounded-sm group/stat overflow-hidden relative">
+                      <stat.icon className={`w-6 h-6 text-brand mb-4 ${stat.pulse ? 'animate-pulse' : ''}`} />
                       <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{stat.label}</div>
-                      <div className="text-3xl font-black text-slate-900 uppercase tracking-tighter">{stat.val}</div>
+                      <div className="text-3xl font-black text-slate-900 uppercase tracking-tighter flex items-baseline">
+                        {typeof stat.val === 'number' ? (
+                          <RealtimeCounter value={stat.val} prefix={stat.prefix} suffix={stat.suffix} />
+                        ) : (
+                          <span>{stat.val}</span>
+                        )}
+                      </div>
+                      {stat.pulse && (
+                        <div className="absolute top-0 right-0 p-4">
+                          <div className="flex gap-1">
+                            <div className="w-1 h-3 bg-brand/20 rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
+                            <div className="w-1 h-4 bg-brand/40 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                            <div className="w-1 h-2 bg-brand/10 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
 
-                <button className="w-full sm:w-auto px-16 py-6 bg-brand text-white font-black text-base uppercase tracking-widest hover:bg-slate-900 transition-all rounded-sm shadow-2xl shadow-brand/20 active:scale-[0.98]">
-                  Deploy This System
-                </button>
+
               </div>
 
               <div className="lg:w-1/2 space-y-12">
@@ -144,7 +157,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
             <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter">
               Services <span className="text-brand">Dashboard.</span>
             </h1>
-            <p className="text-slate-500 font-bold mt-4 max-w-xl">
+            <p className="text-black font-bold mt-4 max-w-xl">
               High-precision performance architecture. Select any protocol to 
               view detailed technical specifications and scaling logic.
             </p>
@@ -214,7 +227,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   </div>
                 </div>
                 <div className="p-8 flex-grow">
-                  <p className="text-sm text-slate-500 font-bold leading-relaxed mb-6">
+                  <p className="text-sm text-black font-bold leading-relaxed mb-6">
                     {service.desc}
                   </p>
                   <div className="space-y-4">
@@ -244,5 +257,50 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
 
       <FreeAuditForm />
     </div>
+  );
+}
+
+function RealtimeCounter({ value, prefix = "", suffix = "" }: { value: number, prefix?: string, suffix?: string }) {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    let start = 0;
+    const end = value;
+    const duration = 2000;
+    const stepTime = 20;
+    const steps = duration / stepTime;
+    const increment = end / steps;
+
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        setDisplayValue(end);
+        clearInterval(timer);
+      } else {
+        setDisplayValue(start);
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
+  }, [value]);
+
+  // Minor fluctuations to make it feel "realtime"
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const fluctuation = (Math.random() - 0.5) * 0.2;
+      setDisplayValue(prev => {
+        const newValue = prev + fluctuation;
+        // Keep it close to the target value
+        if (Math.abs(newValue - value) > 2) return value;
+        return newValue;
+      });
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [value]);
+
+  return (
+    <span>
+      {prefix}{displayValue.toLocaleString(undefined, { minimumFractionDigits: displayValue % 1 === 0 ? 0 : 1, maximumFractionDigits: 1 })}{suffix}
+    </span>
   );
 }

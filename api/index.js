@@ -181,7 +181,8 @@ app.get('/api/testimonials', async (req, res) => {
 
 app.post('/api/testimonials', async (req, res) => {
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('testimonials').insert([req.body]).select();
+    const newTestimonial = { ...req.body, approved: false };
+    const { data, error } = await supabase.from('testimonials').insert([newTestimonial]).select();
     if (!error) return res.status(201).json(data[0]);
   }
   const newT = { id: Date.now(), ...req.body, approved: false };

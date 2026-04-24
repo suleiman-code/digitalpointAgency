@@ -42,7 +42,7 @@ export default function Contact() {
           <div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl mb-6 sm:mb-8 tracking-tighter font-extrabold text-slate-900 leading-tight">Ready to <span className="text-brand">Scale?</span></h2>
             <p className="text-base sm:text-lg lg:text-xl text-slate-500 mb-8 sm:mb-12 font-medium max-w-lg leading-relaxed">
-              Book your strategic protocol audit today. Our team will identify
+              Book your free audit today. Our team will identify
               the specific systems needed to capture your next market segment.
             </p>
 
@@ -94,9 +94,9 @@ export default function Contact() {
 
               <button 
                 disabled={status === "loading"}
-                className="w-full py-4 sm:py-5 bg-brand text-white font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-brand/90 transition-all flex items-center justify-center gap-3 group rounded-[4px] shadow-lg shadow-brand/10 disabled:opacity-50 border-none cursor-pointer"
+                className="py-3 px-8 bg-brand text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider hover:bg-brand/90 transition-all inline-flex items-center justify-center gap-3 group rounded-[4px] shadow-lg shadow-brand/10 disabled:opacity-50 border-none cursor-pointer"
               >
-                {status === "loading" ? "Processing..." : status === "success" ? "Protocol Initiated!" : "Initiate Performance Audit"}
+                {status === "loading" ? "Processing..." : status === "success" ? "Protocol Initiated!" : "Submit Audit"}
                 <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </button>
               {status === "error" && <p className="text-red-500 text-xs font-bold text-center mt-2 uppercase">System Error. Please try again.</p>}

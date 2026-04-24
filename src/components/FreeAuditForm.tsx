@@ -1,0 +1,84 @@
+import { useState } from "react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+
+export default function FreeAuditForm() {
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTimeout(() => {
+      setSubmitted(true);
+      setTimeout(() => setSubmitted(false), 5000);
+    }, 1000);
+  };
+
+  return (
+    <div className="mt-16 border-t border-slate-100 pt-12 pb-12 bg-white">
+      <div className="container mx-auto px-6 text-center">
+        <h2 className="text-4xl font-black text-slate-900 tracking-tighter mb-4">
+          Book <span className="text-brand">Free Audit</span>
+        </h2>
+        <p className="text-slate-500 font-bold text-base mb-10">
+          Let's discover how we can elevate your business.
+        </p>
+
+        {submitted ? (
+          <div className="bg-emerald-50 text-emerald-600 p-8 rounded-sm border border-emerald-100 flex flex-col items-center justify-center gap-4 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4">
+            <CheckCircle2 className="w-12 h-12" />
+            <div className="font-black text-xl uppercase tracking-widest">Audit Requested Successfully</div>
+            <p className="font-bold text-sm text-emerald-700/80">Our team will begin analysis and get back to you shortly.</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="bg-slate-50 p-6 md:p-10 rounded-sm shadow-sm border border-slate-100 max-w-2xl mx-auto text-left">
+            <div className="space-y-6">
+              <div>
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="John Doe"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Website URL</label>
+                <input 
+                  type="url" 
+                  required
+                  placeholder="https://yourcompany.com"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Company / Agency Name</label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="Acme Corp"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Primary Goal</label>
+                <textarea 
+                  required
+                  placeholder="What are you trying to achieve? (e.g. Scaling ROAS, Better SEO, etc.)"
+                  rows={4}
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300 resize-none"
+                />
+              </div>
+              
+              <button 
+                type="submit"
+                className="w-full py-5 bg-brand text-white font-black text-sm uppercase tracking-widest hover:bg-slate-900 transition-all rounded-sm shadow-xl shadow-brand/20 flex items-center justify-center gap-2 group mt-4"
+              >
+                Submit Audit Request
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

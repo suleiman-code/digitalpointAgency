@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, Zap, Layout, Globe, BarChart3, Rocket, Target,
 import { motion, AnimatePresence } from "motion/react";
 import { services } from "./AgencyServicesList";
 import { cn } from "../lib/utils";
+import FreeAuditForm from "./FreeAuditForm";
 
 const iconMap: { [key: string]: any } = {
   "SEO Services": Search,
@@ -238,20 +239,10 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
           })}
         </div>
 
-        {/* Global Stats Footer */}
-        <div className="mt-20 p-10 bg-slate-900 rounded-sm text-white flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="flex gap-4 items-center">
-            <Zap className="w-10 h-10 text-brand" />
-            <div>
-              <div className="text-2xl font-black tracking-tighter">Enterprise Scaling Guaranteed.</div>
-              <p className="text-slate-400 text-sm font-bold">Integrated performance for multi-million dollar portfolios.</p>
-            </div>
-          </div>
-          <button className="px-10 py-5 bg-brand text-white font-black text-sm uppercase tracking-widest hover:bg-white hover:text-brand transition-all">
-            Start Global Integration
-          </button>
-        </div>
+
       </div>
+
+      <FreeAuditForm />
     </div>
   );
 }

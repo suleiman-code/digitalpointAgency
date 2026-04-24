@@ -23,10 +23,10 @@ const marketingPillars = [
 
 export default function ServiceGrid() {
   return (
-    <section id="services" className="py-16 md:py-24 lg:py-32 bg-white relative overflow-hidden">
+    <section id="services" className="py-8 md:py-12 lg:py-16 bg-white relative overflow-hidden">
       <div className="container px-4 sm:px-6 mx-auto">
         <div
-          className="text-center mb-12 md:mb-16 lg:mb-24"
+          className="text-center mb-8 md:mb-10 lg:mb-12"
         >
           <div className="text-brand text-[10px] sm:text-[12px] font-bold uppercase tracking-widest mb-3 sm:mb-4">The Growth Framework</div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[52px] font-extrabold tracking-tight text-slate-900 leading-tight">How We Scale Your <span className="text-brand">Revenue.</span></h2>

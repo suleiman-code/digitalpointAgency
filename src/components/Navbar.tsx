@@ -40,7 +40,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
             onClick={() => onSectionClick("contact")}
             className="hidden lg:flex items-center gap-2 px-6 py-2.5 text-[12px] font-bold bg-brand text-white uppercase tracking-wider hover:bg-brand/90 transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
           >
-            Book Audit
+            Free Audit
           </button>
 
           <button

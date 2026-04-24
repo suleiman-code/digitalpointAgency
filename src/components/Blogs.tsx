@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ArrowRight, Calendar, User, ArrowLeft, Bookmark } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
+import FreeAuditForm from "./FreeAuditForm";
 
 export const blogPosts = [
   {
@@ -275,6 +276,8 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
           })}
         </div>
       </div>
+      
+      <FreeAuditForm />
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default function Footer() {
               <li><a href="#services" className="text-slate-500 hover:text-brand transition-colors text-sm font-medium">Marketing Systems</a></li>
               <li><a href="#process" className="text-slate-500 hover:text-brand transition-colors text-sm font-medium">Our Process</a></li>
               <li><a href="#results" className="text-slate-500 hover:text-brand transition-colors text-sm font-medium">Live Results</a></li>
-              <li><a href="#contact" className="text-slate-500 hover:text-brand transition-colors text-sm font-medium">Book Audit</a></li>
+              <li><a href="#contact" className="text-slate-500 hover:text-brand transition-colors text-sm font-medium">Free Audit</a></li>
             </ul>
           </div>
 

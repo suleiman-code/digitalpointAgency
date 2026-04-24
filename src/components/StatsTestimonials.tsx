@@ -1,10 +1,12 @@
 import { useRef, useEffect, useState } from "react";
-import { Quote, Star, Play } from "lucide-react";
+import { Quote, Star, Play, MessageSquarePlus } from "lucide-react";
+import FeedbackModal from "./FeedbackModal";
 
 export default function StatsTestimonials() {
   const [testimonials, setTestimonials] = useState<any[]>([]);
   const [stats, setStats] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -26,10 +28,33 @@ export default function StatsTestimonials() {
     fetchData();
   }, []);
 
+  const refreshTestimonials = async () => {
+    try {
+      const tRes = await fetch('/api/testimonials');
+      const tData = await tRes.json();
+      setTestimonials(tData.filter((t: any) => t.approved));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   if (loading) return <div className="py-20 text-center text-slate-400 uppercase font-black tracking-widest">Loading Records...</div>;
 
   return (
     <section id="results" className="py-32 bg-slate-50 relative">
+      {/* Top Right Floating Button */}
+      <div className="absolute top-8 right-6 md:top-12 md:right-12 z-20">
+        <button 
+          onClick={() => setIsFeedbackModalOpen(true)}
+          className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 text-white font-black uppercase tracking-widest text-[10px] rounded-sm overflow-hidden shadow-xl hover:shadow-brand/20 transition-all cursor-pointer border-none"
+        >
+          <div className="absolute inset-0 w-full h-full bg-brand translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+          <MessageSquarePlus className="w-4 h-4 relative z-10 transition-transform group-hover:scale-110" /> 
+          <span className="relative z-10 hidden sm:inline">Share Your Experience</span>
+          <span className="relative z-10 sm:hidden">Feedback</span>
+        </button>
+      </div>
+
       <div className="container px-6 mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
           {/* Left: Stats */}
@@ -59,7 +84,7 @@ export default function StatsTestimonials() {
                     {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5 text-brand fill-brand" />)}
                   </div>
                   {t.video_url && (
-                    <button className="flex items-center gap-2 text-[10px] font-bold text-brand uppercase tracking-widest hover:scale-105 transition-all">
+                    <button className="flex items-center gap-2 text-[10px] font-bold text-brand uppercase tracking-widest hover:scale-105 transition-all bg-transparent border-none cursor-pointer">
                       <Play className="w-3 h-3 fill-brand" /> Play Video
                     </button>
                   )}
@@ -81,11 +106,18 @@ export default function StatsTestimonials() {
           </div>
         </div>
       </div>
+      
+      <FeedbackModal 
+        isOpen={isFeedbackModalOpen}
+        onClose={() => setIsFeedbackModalOpen(false)}
+        onSubmitSuccess={refreshTestimonials}
+      />
     </section>
   );
 }
 
-function StatItem({ value, suffix = "", label }: { value: number, suffix?: string, label: string }) {
+import React from 'react';
+function StatItem({ value, suffix = "", label }: { key?: React.Key, value: number, suffix?: string, label: string }) {
   return (
     <div className="space-y-1">
       <div className="text-4xl md:text-5xl font-extrabold text-brand tabular-nums">

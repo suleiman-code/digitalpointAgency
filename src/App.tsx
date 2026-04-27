@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Marquee from "./components/Marquee";
@@ -17,14 +18,26 @@ import ServicesDashboard from "./components/ServicesDashboard";
 import AgencyServicesList from "./components/AgencyServicesList";
 import FeaturedBlogs from "./components/FeaturedBlogs";
 import AdminPanel from "./components/AdminPanel";
+import About from "./components/About";
 import Login from "./components/Login";
 import { supabase } from "./lib/supabase";
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState("home");
+  // Initialize from localStorage or default to "home"
+  const [currentPage, setCurrentPage] = useState(() => {
+    return localStorage.getItem("digitalPoint_currentPage") || "home";
+  });
+  
   const [activeService, setActiveService] = useState<string | null>(null);
   const [activeBlogId, setActiveBlogId] = useState<number | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Sync currentPage with localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("digitalPoint_currentPage", currentPage);
+    // Scroll to top on every page change
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [currentPage]);
 
   useEffect(() => {
     // Check active session
@@ -108,10 +121,25 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white">
+      <Helmet>
+        <title>
+          {currentPage === "home" ? "Digital Point | Performance Marketing Agency" : 
+           currentPage === "admin" ? "Admin Access | Digital Point" :
+           currentPage === "blog" ? "Insights & Strategy | Digital Point Blog" :
+           currentPage === "about" ? "About Our Agency | Digital Point" :
+           "Services & Growth Protocols | Digital Point"}
+        </title>
+        <meta name="description" content={
+          currentPage === "home" ? "Digital Point is a premier marketing agency specializing in SEO, PPC, and high-performance digital systems." :
+          currentPage === "blog" ? "Explore technical deep-dives into marketing infrastructure and enterprise scaling strategies." :
+          "Technical specifications for Digital Point's performance marketing growth protocols."
+        } />
+      </Helmet>
       <Navbar 
         onBlogClick={() => navigateToBlogs()} 
         onHomeClick={() => setCurrentPage("home")} 
         onServicesClick={() => navigateToDashboard()}
+        onAboutClick={() => setCurrentPage("about")}
         onSectionClick={scrollToSection}
         onAdminClick={() => setCurrentPage("admin")}
       />
@@ -144,6 +172,8 @@ export default function App() {
             onBack={() => goBack("insights")} 
             activeId={activeBlogId} 
           />
+        ) : currentPage === "about" ? (
+          <About onBack={() => setCurrentPage("home")} />
         ) : (
           <ServicesDashboard 
             onBack={() => goBack("services")} 
@@ -151,7 +181,13 @@ export default function App() {
           />
         )}
       </main>
-      <Footer />
+      <Footer 
+        onHomeClick={() => setCurrentPage("home")}
+        onAboutClick={() => setCurrentPage("about")}
+        onServicesClick={() => navigateToDashboard()}
+        onBlogClick={() => navigateToBlogs()}
+        onSectionClick={scrollToSection}
+      />
     </div>
   );
 }

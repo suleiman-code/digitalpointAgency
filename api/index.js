@@ -180,7 +180,7 @@ app.post('/api/contact', async (req, res) => {
 // Testimonials
 app.get('/api/testimonials', async (req, res) => {
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('testimonials').select('*');
+    const { data, error } = await supabase.from('testimonials').select('*').order('created_at', { ascending: false });
     if (!error) return res.json(data);
   }
   res.json(testimonials);
@@ -188,23 +188,28 @@ app.get('/api/testimonials', async (req, res) => {
 
 app.post('/api/testimonials', async (req, res) => {
   if (isSupabaseConfigured) {
-    const newTestimonial = { ...req.body, approved: false };
+    const newTestimonial = { ...req.body, status: 'pending', approved: false };
     const { data, error } = await supabase.from('testimonials').insert([newTestimonial]).select();
     if (!error) return res.status(201).json(data[0]);
   }
-  const newT = { id: Date.now(), ...req.body, approved: false };
+  const newT = { id: Date.now(), ...req.body, status: 'pending', approved: false };
   testimonials.push(newT);
   res.status(201).json(newT);
 });
 
 app.put('/api/testimonials/:id', async (req, res) => {
   const id = req.params.id;
+  const updateData = { ...req.body };
+  delete updateData.id;
+
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from('testimonials').update(req.body).eq('id', id);
+    const { error } = await supabase.from('testimonials').update(updateData).eq('id', id);
     if (!error) return res.json({ success: true });
+    console.error('Supabase update error:', error);
   }
+  
   const numId = parseInt(id);
-  testimonials = testimonials.map(t => t.id === numId ? { ...t, ...req.body } : t);
+  testimonials = testimonials.map(t => t.id === numId ? { ...t, ...updateData } : t);
   res.json({ success: true });
 });
 
@@ -284,7 +289,8 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
       const file = req.file;
       const fileExt = path.extname(file.originalname);
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}${fileExt}`;
-      const filePath = `uploads/${fileName}`;
+      const folder = req.query.folder || 'uploads';
+      const filePath = `${folder}/${fileName}`;
 
       const { data, error } = await supabase.storage
         .from('assets')

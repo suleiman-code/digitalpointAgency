@@ -1,0 +1,49 @@
+### DIGITAL POINT API - TEST PROTOCOLS
+# Note: Ensure your local server is running (npm run dev)
+@baseUrl = http://localhost:5173/api
+
+### 1. SERVICES MANAGEMENT
+# Get all services
+GET {{baseUrl}}/services
+
+### Create New Service
+POST {{baseUrl}}/services
+Content-Type: application/json
+
+{
+  "title": "Performance SEO",
+  "desc": "Technical SEO infrastructure for enterprise scaling.",
+  "category": "Organic Growth",
+  "image": "https://images.unsplash.com/photo-1571721795195-a2ca2d3370a9",
+  "is_pinned": true
+}
+
+### 2. BLOGS MANAGEMENT
+# Get all blogs
+GET {{baseUrl}}/blogs
+
+### Create New Blog Post
+POST {{baseUrl}}/blogs
+Content-Type: application/json
+
+{
+  "title": "Scaling ROI in 2026",
+  "excerpt": "A deep dive into automated marketing funnels.",
+  "author": "Admin",
+  "date": "April 27, 2026",
+  "category": "Strategy",
+  "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f",
+  "is_pinned": false
+}
+
+### 3. TESTIMONIALS
+# Get all testimonials
+GET {{baseUrl}}/testimonials
+
+### 4. PERFORMANCE STATS
+# Get all stats
+GET {{baseUrl}}/stats
+
+### 5. BRAND COLLABORATIONS
+# Get all brands
+GET {{baseUrl}}/brands

@@ -99,48 +99,48 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
     if (activeId !== null && activeId !== undefined && activeId !== 0) {
       setSelectedId(activeId);
       setTimeout(() => {
-        scrollRefs.current[activeId]?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center' 
+        scrollRefs.current[activeId]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
         });
       }, 150);
     }
   }, [activeId]);
 
   return (
-    <div className="pt-32 pb-20 bg-white">
+    <div className="pt-20 md:pt-24 pb-12 md:pb-16 bg-white">
       {/* Article Detail Overlay */}
       <AnimatePresence>
         {isReading && activePost && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] bg-white overflow-y-auto"
           >
             <div className="max-w-4xl mx-auto px-6 py-20">
-              <button 
+              <button
                 onClick={() => setIsReading(false)}
                 className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-12 transition-colors group border-none bg-transparent cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
                 Back to Insights
               </button>
-              
+
               <div className="flex items-center gap-4 text-[11px] font-bold text-brand uppercase tracking-widest mb-6">
                 <span>{activePost.category}</span>
                 <span className="w-1 h-1 rounded-full bg-slate-300" />
                 <span>{activePost.date}</span>
               </div>
-              
+
               <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter mb-12 leading-tight">
                 {activePost.title}
               </h1>
 
               <div className="aspect-[21/9] rounded-sm overflow-hidden mb-16">
-                <img 
-                  src={activePost.image} 
-                  alt={activePost.title} 
+                <img
+                  src={activePost.image}
+                  alt={activePost.title}
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
@@ -150,30 +150,30 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 <div className="text-xl text-black font-bold leading-relaxed mb-12 border-l-4 border-brand pl-8">
                   {activePost.excerpt}
                 </div>
-                
+
                 <div className="space-y-8 text-black leading-relaxed font-medium">
                   <p>
-                    In the rapidly evolving landscape of 2026, the architecture of marketing has shifted from 
-                    manual oversight to algorithmic precision. Our internal audit of 500+ enterprise campaigns 
-                    reveals a consistent pattern: those who rely on "manual touchpoints" are seeing a 40% 
+                    In the rapidly evolving landscape of 2026, the architecture of marketing has shifted from
+                    manual oversight to algorithmic precision. Our internal audit of 500+ enterprise campaigns
+                    reveals a consistent pattern: those who rely on "manual touchpoints" are seeing a 40%
                     decline in efficient scaling.
                   </p>
-                  
+
                   <h3 className="text-2xl font-black text-slate-900 tracking-tight">The Precision Protocol</h3>
                   <p>
-                    Data engineering is no longer a support function—it is the engine. By implementing 
-                    end-to-end attribution models that account for cross-device signal loss, we've enabled 
+                    Data engineering is no longer a support function—it is the engine. By implementing
+                    end-to-end attribution models that account for cross-device signal loss, we've enabled
                     brands to capture up to 25% more verifiable ROI than previous standard setups.
                   </p>
-                  
+
                   <div className="bg-slate-50 p-10 rounded-sm border border-slate-100 italic font-bold text-slate-900 text-lg">
-                    "The difference between growth and dominance is the speed at which you turn raw 
+                    "The difference between growth and dominance is the speed at which you turn raw
                     signals into actionable scaling logic."
                   </div>
 
                   <p>
-                    As we look toward the next fiscal quarter, the focus must shift to "Privacy-First Persistence." 
-                    Brands that prioritize first-party data ownership will be the only ones left standing 
+                    As we look toward the next fiscal quarter, the focus must shift to "Privacy-First Persistence."
+                    Brands that prioritize first-party data ownership will be the only ones left standing
                     when the final signal-tracking dependencies are removed.
                   </p>
                 </div>
@@ -195,7 +195,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
 
       <div className="container px-6 mx-auto">
         <div className="mb-16">
-          <button 
+          <button
             onClick={onBack}
             className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-6 transition-colors group border-none bg-transparent cursor-pointer"
           >
@@ -212,10 +212,10 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
           {allPosts.map((post) => {
             const isHighlighted = selectedId === post.id;
-            
+
             return (
-              <article 
-                key={post.id} 
+              <article
+                key={post.id}
                 ref={(el) => (scrollRefs.current[post.id] = el)}
                 onClick={() => {
                   setSelectedId(post.id);
@@ -223,15 +223,15 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 }}
                 className={cn(
                   "group bg-white border rounded-lg overflow-hidden transition-all duration-500 flex flex-col h-full cursor-pointer",
-                  isHighlighted 
-                    ? "border-brand ring-2 ring-brand ring-offset-4 shadow-2xl scale-[1.02]" 
+                  isHighlighted
+                    ? "border-brand ring-2 ring-brand ring-offset-4 shadow-2xl scale-[1.02]"
                     : "border-slate-100 card-shadow-hover"
                 )}
               >
                 <div className="aspect-[16/9] overflow-hidden relative">
-                  <img 
-                    src={post.image} 
-                    alt={post.title} 
+                  <img
+                    src={post.image}
+                    alt={post.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     referrerPolicy="no-referrer"
                   />
@@ -276,7 +276,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
           })}
         </div>
       </div>
-      
+
       <FreeAuditForm />
     </div>
   );

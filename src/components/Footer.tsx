@@ -1,6 +1,6 @@
 import { ArrowRight, Instagram, Twitter, Linkedin, Github, Mail, MapPin, Phone } from "lucide-react";
 
-export default function Footer() {
+export default function Footer({ onHomeClick, onAboutClick, onServicesClick, onBlogClick, onSectionClick }: any) {
   return (
     <footer className="relative bg-slate-950 pt-12 pb-12 overflow-hidden">
       {/* Decorative Background Elements */}
@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-16 mb-24">
           {/* Brand Column */}
           <div className="lg:col-span-5">
-            <div className="mb-4 group">
+            <div className="mb-4 group cursor-pointer" onClick={onHomeClick}>
               <img 
                 src="/uploads/logo.png" 
                 alt="Digital Point Logo" 
@@ -46,16 +46,20 @@ export default function Footer() {
             <h4 className="text-white text-[10px] font-black uppercase tracking-[0.3em] mb-8">Navigation</h4>
             <ul className="space-y-4">
               {[
-                { label: "Systems Dashboard", href: "#services" },
-                { label: "Growth Protocols", href: "#process" },
-                { label: "Live Statistics", href: "#results" },
-                { label: "Insights & Logs", href: "#insights" }
+                { label: "Systems Dashboard", action: onServicesClick },
+                { label: "Growth Protocols", action: () => onSectionClick("process") },
+                { label: "Live Statistics", action: () => onSectionClick("results") },
+                { label: "Insights & Logs", action: onBlogClick },
+                { label: "About Our Agency", action: onAboutClick }
               ].map((link, i) => (
                 <li key={i}>
-                  <a href={link.href} className="text-slate-500 hover:text-brand transition-colors text-sm font-bold uppercase tracking-wider flex items-center gap-2 group">
+                  <button 
+                    onClick={link.action} 
+                    className="text-slate-500 hover:text-brand transition-colors text-sm font-bold uppercase tracking-wider flex items-center gap-2 group border-none bg-transparent cursor-pointer text-left"
+                  >
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-800 group-hover:bg-brand transition-colors" />
                     {link.label}
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>

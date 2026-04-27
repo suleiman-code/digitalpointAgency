@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Upload, Video, Square, Play, Check, Send } from 'lucide-react';
+import { X, Upload, Video, Square, Play, Check, Send, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { cn } from '../lib/utils';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -10,8 +11,11 @@ interface FeedbackModalProps {
 
 export default function FeedbackModal({ isOpen, onClose, onSubmitSuccess }: FeedbackModalProps) {
   const [formData, setFormData] = useState({ name: '', role: '', content: '' });
+  const [rating, setRating] = useState(5);
+  const [hoveredRating, setHoveredRating] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [videoUrl, setVideoUrl] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
   
   // Webcam recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -35,23 +39,39 @@ export default function FeedbackModal({ isOpen, onClose, onSubmitSuccess }: Feed
   };
 
   const uploadFileToServer = async (file: File | Blob) => {
+    // 30MB Limit Check
+    const MAX_SIZE = 30 * 1024 * 1024; // 30MB
+    if (file.size > MAX_SIZE) {
+      alert("Video is too large. Please limit to 30MB for optimal delivery.");
+      setRecordingMode(false);
+      setRecordedChunks([]);
+      return;
+    }
+
     setUploading(true);
-    const formPayload = new FormData();
-    formPayload.append('file', file, 'feedback-video.webm');
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formPayload,
-      });
-      const data = await res.json();
-      if (data.url) {
-        setVideoUrl(data.url);
-      } else {
-        alert("Upload failed.");
+      const { supabase } = await import('../lib/supabase');
+      const fileExt = file instanceof File ? file.name.split('.').pop() : 'webm';
+      const fileName = `${Math.random()}-${Date.now()}.${fileExt}`;
+      const filePath = `feedback/${fileName}`;
+
+      const { data, error: storageError } = await supabase.storage
+        .from('assets')
+        .upload(filePath, file);
+
+      if (storageError) {
+        console.error("Supabase Storage Error:", storageError);
+        alert(`Storage Error: ${storageError.message || "Bucket policies might be missing."}`);
+        throw storageError;
       }
-    } catch (err) {
-      console.error(err);
-      alert("Error uploading video.");
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('assets')
+        .getPublicUrl(filePath);
+
+      setVideoUrl(publicUrl);
+    } catch (err: any) {
+      console.error("Upload failed:", err);
     } finally {
       setUploading(false);
       setRecordingMode(false);
@@ -86,7 +106,6 @@ export default function FeedbackModal({ isOpen, onClose, onSubmitSuccess }: Feed
       setIsRecording(true);
     } catch (err) {
       console.error("Error accessing webcam", err);
-      alert("Could not access webcam. Please check permissions.");
     }
   };
 
@@ -110,10 +129,7 @@ export default function FeedbackModal({ isOpen, onClose, onSubmitSuccess }: Feed
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.content) {
-      alert("Name and feedback content are required.");
-      return;
-    }
+    if (!formData.name || !formData.content) return;
 
     try {
       const res = await fetch('/api/testimonials', {
@@ -121,22 +137,33 @@ export default function FeedbackModal({ isOpen, onClose, onSubmitSuccess }: Feed
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          rating,
           video_url: videoUrl,
           avatar: formData.name.substring(0, 2).toUpperCase(),
-          approved: false // Admin needs to approve
+          approved: false,
+          date: new Date().toLocaleDateString('en-US', { 
+            month: 'long', 
+            day: 'numeric', 
+            year: 'numeric' 
+          })
         }),
       });
 
       if (res.ok) {
-        setFormData({ name: '', role: '', content: '' });
-        setVideoUrl('');
-        onSubmitSuccess();
-        onClose();
-        alert("Thank you! Your feedback has been submitted for review.");
+        setIsSubmitted(true);
+        setTimeout(() => {
+          setFormData({ name: '', role: '', content: '' });
+          setRating(5);
+          setVideoUrl('');
+          setRecordingMode(false);
+          setRecordedChunks([]);
+          setIsSubmitted(false);
+          onSubmitSuccess();
+          onClose();
+        }, 3000);
       }
     } catch (err) {
       console.error(err);
-      alert("Failed to submit feedback.");
     }
   };
 
@@ -161,123 +188,190 @@ export default function FeedbackModal({ isOpen, onClose, onSubmitSuccess }: Feed
               </button>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              <div className="space-y-4 text-left">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Your Name *</label>
-                    <input 
-                      required 
-                      name="name"
-                      value={formData.name} 
-                      onChange={handleTextChange} 
-                      className="w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900 focus:outline-none focus:border-brand transition-colors" 
-                      placeholder="e.g. John Doe"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Role / Company</label>
-                    <input 
-                      name="role"
-                      value={formData.role} 
-                      onChange={handleTextChange} 
-                      className="w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900 focus:outline-none focus:border-brand transition-colors" 
-                      placeholder="e.g. CEO, TechCorp"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Feedback / Testimonial *</label>
-                  <textarea 
-                    required 
-                    name="content"
-                    rows={4} 
-                    value={formData.content} 
-                    onChange={handleTextChange} 
-                    className="w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900 resize-none focus:outline-none focus:border-brand transition-colors" 
-                    placeholder="Share your experience working with us..."
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Attach Video (Optional)</label>
-                  
-                  {!videoUrl && !recordingMode && (
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      <label className="flex-1 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-slate-200 hover:border-brand hover:bg-brand/5 rounded-sm cursor-pointer transition-all">
-                        <Upload className="w-5 h-5 text-slate-400" />
-                        <span className="text-sm font-bold text-slate-600">Upload File</span>
-                        <input type="file" className="hidden" accept="video/*" onChange={handleFileUpload} disabled={uploading} />
-                      </label>
-                      <button 
-                        type="button"
-                        onClick={() => setRecordingMode(true)}
-                        className="flex-1 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-slate-200 hover:border-brand hover:bg-brand/5 rounded-sm cursor-pointer transition-all bg-transparent"
-                      >
-                        <Video className="w-5 h-5 text-slate-400" />
-                        <span className="text-sm font-bold text-slate-600">Record Webcam</span>
-                      </button>
-                    </div>
-                  )}
-
-                  {recordingMode && !videoUrl && (
-                    <div className="border border-slate-200 rounded-sm p-4 bg-slate-50 space-y-4">
-                      <div className="aspect-video bg-black rounded-sm overflow-hidden relative">
-                        <video ref={videoPreviewRef} muted className="w-full h-full object-cover" />
-                        {isRecording && (
-                          <div className="absolute top-4 right-4 flex items-center gap-2 bg-red-500/20 backdrop-blur-md px-3 py-1 rounded-full border border-red-500/50">
-                            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                            <span className="text-xs font-bold text-red-500 uppercase tracking-widest">Recording</span>
+            <div className="relative">
+              <AnimatePresence mode="wait">
+                {!isSubmitted ? (
+                  <motion.form
+                    key="form"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    onSubmit={handleSubmit}
+                    className="p-6 space-y-6"
+                  >
+                    <div className="space-y-4 text-left">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Your Name *</label>
+                          <input 
+                            required 
+                            name="name"
+                            value={formData.name} 
+                            onChange={handleTextChange} 
+                            className="w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900 focus:outline-none focus:border-brand transition-colors" 
+                            placeholder="e.g. John Doe"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Experience Rating *</label>
+                          <div className="flex items-center gap-2 h-[46px]">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                type="button"
+                                onMouseEnter={() => setHoveredRating(star)}
+                                onMouseLeave={() => setHoveredRating(0)}
+                                onClick={() => setRating(star)}
+                                className="bg-transparent border-none p-0 cursor-pointer transition-transform hover:scale-110 focus:outline-none"
+                              >
+                                <Star 
+                                  className={cn(
+                                    "w-6 h-6 transition-colors",
+                                    (hoveredRating || rating) >= star 
+                                      ? "text-brand fill-brand" 
+                                      : "text-slate-200 fill-transparent"
+                                  )} 
+                                />
+                              </button>
+                            ))}
+                            <span className="ml-2 text-[10px] font-black text-brand uppercase tracking-widest">
+                              {rating}/5
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Role / Company</label>
+                        <input 
+                          name="role"
+                          value={formData.role} 
+                          onChange={handleTextChange} 
+                          className="w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900 focus:outline-none focus:border-brand transition-colors" 
+                          placeholder="e.g. CEO, TechCorp"
+                        />
+                      </div>
+      
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Feedback / Testimonial *</label>
+                        <textarea 
+                          required 
+                          name="content"
+                          rows={4} 
+                          value={formData.content} 
+                          onChange={handleTextChange} 
+                          className="w-full border border-slate-200 rounded-sm p-3 font-bold text-slate-900 resize-none focus:outline-none focus:border-brand transition-colors" 
+                          placeholder="Share your experience working with us..."
+                        />
+                      </div>
+      
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Attach Video (Optional)</label>
+                        
+                        {!videoUrl && !recordingMode && (
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <label className="flex-1 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-slate-200 hover:border-brand hover:bg-brand/5 rounded-sm cursor-pointer transition-all">
+                              <Upload className="w-5 h-5 text-slate-400" />
+                              <span className="text-sm font-bold text-slate-600">Upload File</span>
+                              <input type="file" className="hidden" accept="video/*" onChange={handleFileUpload} disabled={uploading} />
+                            </label>
+                            <button 
+                              type="button"
+                              onClick={() => setRecordingMode(true)}
+                              className="flex-1 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-slate-200 hover:border-brand hover:bg-brand/5 rounded-sm cursor-pointer transition-all bg-transparent"
+                            >
+                              <Video className="w-5 h-5 text-slate-400" />
+                              <span className="text-sm font-bold text-slate-600">Record Webcam</span>
+                            </button>
                           </div>
                         )}
-                      </div>
-                      <div className="flex justify-center gap-4">
-                        {!isRecording && recordedChunks.length === 0 && (
-                          <button type="button" onClick={startRecording} className="flex items-center gap-2 px-6 py-2 bg-red-500 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all border-none cursor-pointer">
-                            <Video className="w-4 h-4" /> Start Recording
-                          </button>
+      
+                        {recordingMode && !videoUrl && (
+                          <div className="border border-slate-200 rounded-sm p-4 bg-slate-50 space-y-4">
+                            <div className="aspect-video bg-black rounded-sm overflow-hidden relative">
+                              <video ref={videoPreviewRef} muted className="w-full h-full object-cover" />
+                              {isRecording && (
+                                <div className="absolute top-4 right-4 flex items-center gap-2 bg-red-500/20 backdrop-blur-md px-3 py-1 rounded-full border border-red-500/50">
+                                  <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                                  <span className="text-xs font-bold text-red-500 uppercase tracking-widest">Recording</span>
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex justify-center gap-4">
+                              {!isRecording && recordedChunks.length === 0 && (
+                                <button type="button" onClick={startRecording} className="flex items-center gap-2 px-6 py-2 bg-red-500 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all border-none cursor-pointer">
+                                  <Video className="w-4 h-4" /> Start Recording
+                                </button>
+                              )}
+                              {isRecording && (
+                                <button type="button" onClick={stopRecording} className="flex items-center gap-2 px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all border-none cursor-pointer">
+                                  <Square className="w-4 h-4" /> Stop
+                                </button>
+                              )}
+                              {!isRecording && recordedChunks.length > 0 && (
+                                <button type="button" onClick={handleUploadRecording} disabled={uploading} className="flex items-center gap-2 px-6 py-2 bg-brand hover:bg-brand/90 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all border-none cursor-pointer disabled:bg-slate-400">
+                                  <Upload className="w-4 h-4" /> {uploading ? 'Uploading...' : 'Use This Recording'}
+                                </button>
+                              )}
+                              <button type="button" onClick={() => { stopRecording(); setRecordingMode(false); setRecordedChunks([]); }} className="px-6 py-2 text-slate-500 hover:text-slate-900 font-bold text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer">
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
                         )}
-                        {isRecording && (
-                          <button type="button" onClick={stopRecording} className="flex items-center gap-2 px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all border-none cursor-pointer">
-                            <Square className="w-4 h-4" /> Stop
-                          </button>
+      
+                        {videoUrl && (
+                          <div className="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-sm">
+                            <div className="flex items-center gap-3 text-green-700">
+                              <Check className="w-5 h-5" />
+                              <span className="font-bold text-sm">Video attached successfully</span>
+                            </div>
+                            <button type="button" onClick={() => setVideoUrl('')} className="text-xs font-bold uppercase tracking-widest text-red-500 hover:text-red-600 border-none bg-transparent cursor-pointer">
+                              Remove
+                            </button>
+                          </div>
                         )}
-                        {!isRecording && recordedChunks.length > 0 && (
-                          <button type="button" onClick={handleUploadRecording} disabled={uploading} className="flex items-center gap-2 px-6 py-2 bg-brand hover:bg-brand/90 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all border-none cursor-pointer disabled:bg-slate-400">
-                            <Upload className="w-4 h-4" /> {uploading ? 'Uploading...' : 'Use This Recording'}
-                          </button>
-                        )}
-                        <button type="button" onClick={() => { stopRecording(); setRecordingMode(false); setRecordedChunks([]); }} className="px-6 py-2 text-slate-500 hover:text-slate-900 font-bold text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer">
-                          Cancel
-                        </button>
+                        {uploading && !recordingMode && <div className="text-[10px] font-bold text-brand uppercase animate-pulse">Uploading file...</div>}
                       </div>
                     </div>
-                  )}
-
-                  {videoUrl && (
-                    <div className="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-sm">
-                      <div className="flex items-center gap-3 text-green-700">
-                        <Check className="w-5 h-5" />
-                        <span className="font-bold text-sm">Video attached successfully</span>
-                      </div>
-                      <button type="button" onClick={() => setVideoUrl('')} className="text-xs font-bold uppercase tracking-widest text-red-500 hover:text-red-600 border-none bg-transparent cursor-pointer">
-                        Remove
+      
+                    <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                      <button 
+                        type="button"
+                        onClick={onClose}
+                        className="flex-1 py-4 bg-slate-100 text-slate-500 font-black text-sm uppercase tracking-[0.2em] hover:bg-slate-200 transition-all border-none cursor-pointer rounded-sm"
+                      >
+                        Discard
+                      </button>
+                      <button 
+                        type="submit" 
+                        disabled={uploading} 
+                        className="flex-[2] py-4 bg-brand text-white font-black text-sm uppercase tracking-[0.2em] hover:bg-brand/90 disabled:bg-slate-400 transition-all flex items-center justify-center gap-3 border-none cursor-pointer rounded-sm shadow-xl shadow-brand/20"
+                      >
+                        <Send className="w-5 h-5" /> Submit Feedback
                       </button>
                     </div>
-                  )}
-                  {uploading && !recordingMode && <div className="text-[10px] font-bold text-brand uppercase animate-pulse">Uploading file...</div>}
-                </div>
-              </div>
-
-              <button 
-                type="submit" 
-                disabled={uploading} 
-                className="w-full py-4 bg-brand text-white font-black text-sm uppercase tracking-[0.2em] hover:bg-brand/90 disabled:bg-slate-400 transition-all flex items-center justify-center gap-3 border-none cursor-pointer rounded-sm shadow-xl shadow-brand/20"
-              >
-                <Send className="w-5 h-5" /> Submit Feedback
-              </button>
-            </form>
+                  </motion.form>
+                ) : (
+                  <motion.div
+                    key="success"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="p-12 flex flex-col items-center justify-center text-center space-y-6"
+                  >
+                    <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center">
+                      <Check className="w-10 h-10 text-brand animate-bounce" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Feedback Received!</h3>
+                      <p className="text-slate-500 font-medium">Thank you for sharing your experience. Our team will review and feature it soon.</p>
+                    </div>
+                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] animate-pulse">
+                      Closing in 3 seconds...
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </motion.div>
         </div>
       )}

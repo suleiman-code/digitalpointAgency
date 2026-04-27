@@ -3,18 +3,18 @@ import { useState } from "react";
 import { cn } from "../lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 
-export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSectionClick, onAdminClick }: any) {
+export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAboutClick, onSectionClick, onAdminClick }: any) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-[100] h-20 bg-white/90 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-6 md:px-12">
         <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={onHomeClick}>
-            <img 
-              src="/uploads/logo.png" 
-              alt="Digital Point Logo" 
-              className="h-[94px] md:h-[190px] w-auto object-contain transition-all duration-300"
-            />
+          <img
+            src="/uploads/logo.png"
+            alt="Digital Point Logo"
+            className="h-[94px] md:h-[190px] w-auto object-contain transition-all duration-300"
+          />
         </div>
 
         {/* Desktop Nav */}
@@ -23,6 +23,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
           <button onClick={() => onSectionClick("process")} className="text-[12px] font-bold uppercase tracking-wider text-slate-600 hover:text-brand transition-colors border-none bg-transparent cursor-pointer whitespace-nowrap">Our Process</button>
           <button onClick={() => onSectionClick("results")} className="text-[12px] font-bold uppercase tracking-wider text-slate-600 hover:text-brand transition-colors border-none bg-transparent cursor-pointer whitespace-nowrap">Live Results</button>
           <button onClick={onBlogClick} className="text-[12px] font-bold uppercase tracking-wider text-slate-600 hover:text-brand transition-colors border-none bg-transparent cursor-pointer whitespace-nowrap">Blogs</button>
+          <button onClick={onAboutClick} className="text-[12px] font-bold uppercase tracking-wider text-slate-600 hover:text-brand transition-colors border-none bg-transparent cursor-pointer whitespace-nowrap">About Us</button>
         </div>
 
         <div className="flex items-center gap-4">
@@ -33,10 +34,10 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
           >
             <Shield className="w-4 h-4" />
           </button>
-          
+
           <button
             onClick={() => onSectionClick("contact")}
-            className="hidden lg:flex items-center gap-2 px-6 py-3 text-[14px] font-black bg-brand text-white uppercase tracking-wider hover:bg-brand/90 transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
+            className="hidden lg:flex items-center gap-2 px-5 py-2.5 text-[12px] font-black bg-brand text-white uppercase tracking-wider hover:bg-brand/90 transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
           >
             Free Audit
           </button>
@@ -64,7 +65,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
       {/* Mobile Nav Overlay */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -73,9 +74,9 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
           >
             {/* Header in Menu */}
             <div className="flex items-center justify-between w-full mb-12">
-              <img 
-                src="/uploads/logo.png" 
-                alt="Digital Point Logo" 
+              <img
+                src="/uploads/logo.png"
+                alt="Digital Point Logo"
                 className="h-20 sm:h-24 md:h-32 w-auto object-contain"
               />
               <div className="flex items-center gap-3">
@@ -101,6 +102,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onSe
                 { label: "Our Process", action: () => onSectionClick("process") },
                 { label: "Live Results", action: () => onSectionClick("results") },
                 { label: "Blogs", action: () => onBlogClick() },
+                { label: "About Us", action: () => onAboutClick() },
               ].map((item, idx) => (
                 <motion.div
                   key={idx}

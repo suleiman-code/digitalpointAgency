@@ -16,31 +16,49 @@ const iconMap: { [key: string]: any } = {
 };
 
 export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBack: () => void, activeServiceTitle?: string | null }) {
+  const [allServices, setAllServices] = useState<any[]>([]);
   const [selectedService, setSelectedService] = useState<string | null>(activeServiceTitle || null);
   const [isViewingDetail, setIsViewingDetail] = useState(false);
   const scrollRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
-  const activeServiceData = services.find(s => s.title === (selectedService || activeServiceTitle));
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const res = await fetch("/api/services");
+        const data = await res.json();
+        if (data && data.length > 0) {
+          setAllServices(data);
+        } else {
+          setAllServices(services);
+        }
+      } catch (e) {
+        setAllServices(services);
+      }
+    };
+    fetchServices();
+  }, []);
+
+  const activeServiceData = allServices.find(s => s.title === (selectedService || activeServiceTitle));
 
   useEffect(() => {
     if (activeServiceTitle) {
       setSelectedService(activeServiceTitle);
       // Wait for layout and scroll into view
       setTimeout(() => {
-        scrollRefs.current[activeServiceTitle]?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center' 
+        scrollRefs.current[activeServiceTitle]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
         });
       }, 100);
     }
   }, [activeServiceTitle]);
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-32 pb-20 px-6">
+    <div className="min-h-screen bg-slate-50 pt-24 pb-16 px-6">
       {/* Protocol Intelligence Overlay */}
       <AnimatePresence>
         {isViewingDetail && activeServiceData && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 50 }}
@@ -48,14 +66,14 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
           >
             <div className="max-w-[1400px] mx-auto px-6 py-20 flex flex-col lg:flex-row gap-20">
               <div className="lg:w-1/2">
-                <button 
+                <button
                   onClick={() => setIsViewingDetail(false)}
                   className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-12 transition-colors group border-none bg-transparent cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
                   Return to Dashboard
                 </button>
-                
+
                 <div className="w-20 h-20 bg-slate-900 text-brand flex items-center justify-center rounded-sm mb-12 shadow-2xl">
                   {(() => {
                     const Icon = iconMap[activeServiceData.title] || Rocket;
@@ -67,7 +85,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                 <h1 className="text-4xl md:text-7xl font-black text-slate-900 tracking-tighter mb-8 leading-tight">
                   {activeServiceData.title} <span className="text-brand">Protocol.</span>
                 </h1>
-                
+
                 <p className="text-xl text-black font-bold leading-relaxed mb-12 max-w-xl">
                   {activeServiceData.desc}
                 </p>
@@ -107,14 +125,14 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
 
               <div className="lg:w-1/2 space-y-12">
                 <div className="aspect-[4/5] rounded-sm overflow-hidden shadow-2xl">
-                  <img 
-                    src={activeServiceData.image} 
-                    alt={activeServiceData.title} 
+                  <img
+                    src={activeServiceData.image}
+                    alt={activeServiceData.title}
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
                 </div>
-                
+
                 <div className="p-12 bg-slate-900 text-white rounded-sm relative overflow-hidden">
                   <div className="relative z-10">
                     <h3 className="text-2xl font-black tracking-tight mb-6 flex items-center gap-3">
@@ -147,7 +165,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
           <div>
-            <button 
+            <button
               onClick={onBack}
               className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-6 transition-colors group border-none bg-transparent cursor-pointer"
             >
@@ -158,7 +176,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
               Services <span className="text-brand">Dashboard.</span>
             </h1>
             <p className="text-black font-bold mt-4 max-w-xl">
-              High-precision performance architecture. Select any protocol to 
+              High-precision performance architecture. Select any protocol to
               view detailed technical specifications and scaling logic.
             </p>
           </div>
@@ -172,17 +190,17 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
 
         {/* Dashboard Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-          {services.map((service, idx) => {
+          {allServices.map((service, idx) => {
             const Icon = iconMap[service.title] || Rocket;
             const isHighlighted = selectedService === service.title;
 
             return (
-              <motion.div 
+              <motion.div
                 key={idx}
                 ref={(el) => (scrollRefs.current[service.title] = el)}
                 initial={{ opacity: 0, y: 20 }}
-                animate={{ 
-                  opacity: 1, 
+                animate={{
+                  opacity: 1,
                   y: 0,
                   scale: isHighlighted ? 1.02 : 1,
                 }}
@@ -198,9 +216,9 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
               >
                 {/* Synced Service Image */}
                 <div className="aspect-[21/9] overflow-hidden relative border-b border-slate-100">
-                  <img 
-                    src={service.image} 
-                    alt={service.title} 
+                  <img
+                    src={service.image}
+                    alt={service.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />

@@ -49,7 +49,7 @@ export const services = [
 
 export default function AgencyServicesList({ onServiceClick }: { onServiceClick?: (title: string) => void }) {
   const [allServices, setAllServices] = useState<any[]>([]);
-  const [showAll, setShowAll] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(6); // Initially 2 rows of 3
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -68,7 +68,7 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
     fetchServices();
   }, []);
 
-  const visibleServices = showAll ? allServices : allServices.slice(0, 6);
+  const visibleServices = allServices.slice(0, visibleCount);
 
   return (
     <section id="services" className="py-12 md:py-20 lg:py-24 bg-slate-50 relative overflow-hidden">
@@ -128,9 +128,9 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
         </div>
 
         <div className="mt-10 sm:mt-12 lg:mt-16 flex flex-col items-center">
-          {!showAll && services.length > 6 && (
+          {visibleCount < allServices.length && (
             <button
-              onClick={() => setShowAll(true)}
+              onClick={() => setVisibleCount(prev => prev + 3)}
               className="flex items-center gap-3 px-8 sm:px-10 lg:px-12 py-4 sm:py-5 bg-white border-2 border-slate-900 text-slate-900 font-black text-xs sm:text-sm uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all group"
             >
               View More Services
@@ -138,20 +138,6 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
             </button>
           )}
 
-          {showAll && (
-            <div className="w-full mt-12 sm:mt-16 lg:mt-20 lg:col-span-3 bg-slate-900 p-6 sm:p-8 lg:p-12 text-white rounded-sm flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 lg:gap-10">
-              <div>
-                <h3 className="text-2xl font-black tracking-tighter mb-2">Need a Custom Protocol?</h3>
-                <p className="text-slate-400 font-bold text-sm">We engineer bespoke performance systems for unique enterprise demands.</p>
-              </div>
-              <a 
-                href="#contact" 
-                className="px-10 py-5 bg-brand text-white font-black text-sm uppercase tracking-widest hover:bg-white hover:text-brand transition-all"
-              >
-                Quick Integration
-              </a>
-            </div>
-          )}
         </div>
       </div>
     </section>

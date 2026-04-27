@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 export default function Hero() {
   return (
-    <section className="relative pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden bg-slate-900 min-h-[70vh] flex items-center justify-center text-center">
+    <section className="relative pt-20 pb-12 md:pt-28 md:pb-20 overflow-hidden bg-slate-900 min-h-[70vh] flex items-center justify-center text-center">
       {/* Dark Sample-Style Background */}
       <div className="absolute inset-0 z-0">
         <video

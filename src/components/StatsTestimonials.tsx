@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { Quote, Star, Play, MessageSquarePlus } from "lucide-react";
+import { cn } from "../lib/utils";
 import FeedbackModal from "./FeedbackModal";
 
 export default function StatsTestimonials() {
@@ -81,7 +82,9 @@ export default function StatsTestimonials() {
               <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-8 border border-slate-100 group hover:border-brand/30 transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex gap-1">
-                    {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5 text-brand fill-brand" />)}
+                    {[1,2,3,4,5].map(i => (
+                      <Star key={i} className={cn("w-3.5 h-3.5", i <= (t.rating || 5) ? "text-brand fill-brand" : "text-slate-200 fill-slate-200")} />
+                    ))}
                   </div>
                   {t.video_url && (
                     <button className="flex items-center gap-2 text-[10px] font-bold text-brand uppercase tracking-widest hover:scale-105 transition-all bg-transparent border-none cursor-pointer">

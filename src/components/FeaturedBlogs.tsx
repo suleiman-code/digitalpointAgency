@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 
 export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: number) => void }) {
   const [allBlogs, setAllBlogs] = useState<any[]>([]);
-  const [showAll, setShowAll] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(6);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -25,7 +25,7 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
     fetchBlogs();
   }, []);
 
-  const visibleBlogs = showAll ? allBlogs : allBlogs.slice(0, 6);
+  const visibleBlogs = allBlogs.slice(0, visibleCount);
 
   return (
     <section id="insights" className="py-12 md:py-20 lg:py-24 bg-white relative overflow-hidden">
@@ -87,9 +87,9 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
         </div>
 
         <div className="mt-10 sm:mt-12 lg:mt-16 flex flex-col items-center">
-          {!showAll && blogPosts.length > 6 && (
+          {visibleCount < allBlogs.length && (
             <button
-              onClick={() => setShowAll(true)}
+              onClick={() => setVisibleCount(prev => prev + 3)}
               className="flex items-center gap-3 px-8 sm:px-10 lg:px-12 py-4 sm:py-5 bg-white border-2 border-slate-900 text-slate-900 font-black text-xs sm:text-sm uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all group"
             >
               VIEW MORE BLOGS
@@ -97,18 +97,6 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
             </button>
           )}
 
-          {showAll && (
-            <div className="w-full mt-12 sm:mt-16 lg:mt-20 p-6 sm:p-8 lg:p-12 bg-slate-50 rounded-sm border-2 border-dashed border-slate-200 text-center">
-              <h3 className="text-xl font-black text-slate-900 mb-2">Want Custom Insights?</h3>
-              <p className="text-slate-500 font-bold text-sm mb-8">Our strategy team releases deep-dives weekly for select partners.</p>
-              <button 
-                onClick={() => onBlogClick(0)}
-                className="px-10 py-5 bg-brand text-white font-black text-sm uppercase tracking-widest hover:bg-slate-900 transition-all rounded-sm"
-              >
-                Join Private Protocol
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </section>

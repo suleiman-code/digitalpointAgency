@@ -1,32 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   
-  /* Logo Derived Colors */
-  --color-brand: #e84e1b;         /* Primary Orange */
-  --color-brand-light: #ff7c4d;   /* Light Orange */
-  --color-brand-dark: #b1370e;    /* Dark Orange */
+  /* Refined Brand Palette */
+  --color-brand: #e84e1b;         /* Logo Orange */
+  --color-secondary: #4bc2d3;     /* Logo Sky Blue */
   
-  --color-secondary: #4bc2d3;     /* Primary Cyan */
-  --color-secondary-light: #94e3ed; /* Light Cyan */
-  --color-secondary-dark: #2a8a98;  /* Dark Cyan */
+  /* Professional Neutrals */
+  --color-slate-50: #fcfdfe;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
 
-  /* Neutral System (Cyan-tinted instead of Slate) */
-  --color-slate-50: #f0f9fa;
-  --color-slate-100: #e1f2f4;
-  --color-slate-200: #c2e5e9;
-  --color-slate-300: #93d2da;
-  --color-slate-400: #5cb3bf;
-  --color-slate-500: #3e94a1;
-  --color-slate-600: #317784;
-  --color-slate-700: #2a616b;
-  --color-slate-800: #265058;
-  --color-slate-900: #22434a;
-  --color-slate-950: #0d1f23;
-
-  --background-logo-gradient: linear-gradient(135deg, #e84e1b 0%, #4bc2d3 100%);
-  --background-cyan-gradient: linear-gradient(135deg, #4bc2d3 0%, #0d1f23 100%);
+  --background-minimal: linear-gradient(to bottom, #ffffff, #f8fafc);
 
   @keyframes slow-zoom {
     0% { transform: scale(1); }

@@ -147,9 +147,10 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
               </div>
 
               <div className="prose prose-slate prose-lg max-w-none">
-                <div className="text-xl text-black font-bold leading-relaxed mb-12 border-l-4 border-brand pl-8">
-                  {activePost.excerpt}
-                </div>
+                <div 
+                  className="text-xl text-black font-bold leading-relaxed mb-12 border-l-4 border-brand pl-8 prose prose-lg max-w-none"
+                  dangerouslySetInnerHTML={{ __html: activePost.excerpt }}
+                />
 
                 <div className="space-y-8 text-black leading-relaxed font-medium">
                   <p>
@@ -252,9 +253,10 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   )}>
                     {post.title}
                   </h2>
-                  <p className="text-black text-sm leading-relaxed mb-8 font-medium">
-                    {post.excerpt}
-                  </p>
+                  <div 
+                    className="text-black text-sm leading-relaxed mb-8 font-medium prose prose-sm max-w-none line-clamp-3"
+                    dangerouslySetInnerHTML={{ __html: post.excerpt }}
+                  />
                   <div className="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-600">

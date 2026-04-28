@@ -43,7 +43,7 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
   return (
     <div className="min-h-screen bg-[#0a0c14] flex items-center justify-center p-6 font-sans">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-brand/5 rounded-full blur-[120px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/5 rounded-full blur-[120px]" />
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.03]" />
       </div>
@@ -57,20 +57,20 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
           {/* Admin Lock Header */}
           <div className="flex flex-col items-center mb-10">
             <div className="relative mb-8">
-              <div className="w-20 h-20 bg-gradient-to-tr from-brand to-brand/60 rounded-2xl flex items-center justify-center shadow-2xl shadow-brand/20 rotate-3 group-hover:rotate-0 transition-transform">
+              <div className="w-20 h-20 bg-gradient-to-tr from-secondary to-secondary/60 rounded-2xl flex items-center justify-center shadow-2xl shadow-secondary/20 rotate-3 group-hover:rotate-0 transition-transform">
                 <ShieldCheck className="w-10 h-10 text-white" />
               </div>
               <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-slate-900 border border-white/10 rounded-full flex items-center justify-center shadow-xl">
-                <Lock className="w-3 h-3 text-brand" />
+                <Lock className="w-3 h-3 text-secondary" />
               </div>
             </div>
             
             <h1 className="text-2xl font-black text-white tracking-tighter uppercase mb-2">
               {mode === 'login' ? "Admin Terminal" : "Recovery Mode"}
             </h1>
-            <div className="flex items-center gap-2 px-3 py-1 bg-brand/10 rounded-full border border-brand/20">
-              <div className="w-1.5 h-1.5 bg-brand rounded-full animate-pulse" />
-              <p className="text-brand text-[8px] font-black uppercase tracking-[0.2em]">
+            <div className="flex items-center gap-2 px-3 py-1 bg-secondary/10 rounded-full border border-secondary/20">
+              <div className="w-1.5 h-1.5 bg-secondary rounded-full animate-pulse" />
+              <p className="text-secondary text-[8px] font-black uppercase tracking-[0.2em]">
                 Secure Authorization Layer
               </p>
             </div>
@@ -86,7 +86,7 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
                   placeholder="admin@digitalpoint.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white font-bold placeholder:text-slate-700 focus:outline-none focus:border-brand/50 focus:bg-white/[0.05] transition-all"
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white font-bold placeholder:text-slate-700 focus:outline-none focus:border-secondary/50 focus:bg-white/[0.05] transition-all"
                   required
                 />
               </div>
@@ -102,7 +102,7 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-4 pl-12 pr-12 text-white font-bold placeholder:text-slate-700 focus:outline-none focus:border-brand/50 focus:bg-white/[0.05] transition-all"
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-4 pl-12 pr-12 text-white font-bold placeholder:text-slate-700 focus:outline-none focus:border-secondary/50 focus:bg-white/[0.05] transition-all"
                     required
                   />
                   <button
@@ -136,9 +136,9 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-brand hover:bg-brand/90 active:scale-[0.98] disabled:opacity-50 text-white py-5 rounded-xl font-black text-xs uppercase tracking-[0.3em] transition-all flex items-center justify-center gap-3 border-none cursor-pointer shadow-xl shadow-brand/10 mt-2"
+              className="w-full bg-secondary hover:bg-secondary/90 active:scale-[0.98] disabled:opacity-50 text-white py-5 rounded-xl font-black text-xs uppercase tracking-[0.3em] transition-all flex items-center justify-center gap-3 border-none cursor-pointer shadow-xl shadow-secondary/10 mt-2"
             >
-              {loading ? "Verifying..." : mode === 'login' ? "Access Terminal" : "Request Reset"}
+              {loading ? "Verifying..." : mode === 'login' ? "Login" : "Request Reset"}
               {!loading && (mode === 'login' ? <LogIn className="w-4 h-4" /> : <HelpCircle className="w-4 h-4" />)}
             </button>
           </form>
@@ -150,7 +150,7 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
                 onClick={() => { setMode('forgot'); setMessage(null); }}
                 className="text-slate-500 hover:text-white text-[9px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
               >
-                Request Access Recovery
+                Forget Password
               </button>
             ) : (
               <button
@@ -164,9 +164,9 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
             <div className="w-full pt-6 border-t border-white/5 flex justify-center">
               <button
                 onClick={onBack}
-                className="text-slate-600 hover:text-brand text-[9px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
+                className="text-slate-600 hover:text-secondary text-[9px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
               >
-                Decline & Exit Terminal
+                Return Home
               </button>
             </div>
           </div>

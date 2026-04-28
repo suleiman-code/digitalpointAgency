@@ -109,9 +109,10 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   <div className={`w-2 h-2 rounded-full ${idx % 2 === 0 ? "bg-brand" : "bg-secondary"}`} />
                   {service.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-black font-bold leading-relaxed mb-4 sm:mb-6 lg:mb-8">
-                  {service.desc}
-                </p>
+                <div 
+                  className="text-xs sm:text-sm text-black font-bold leading-relaxed mb-4 sm:mb-6 lg:mb-8 prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: service.desc }}
+                />
                 <button 
                   onClick={(e) => {
                     e.stopPropagation();

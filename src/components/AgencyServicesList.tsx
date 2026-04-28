@@ -1,55 +1,33 @@
 import { useState, useEffect } from "react";
+import { CheckCircle2, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import { CheckCircle2, ChevronDown } from "lucide-react";
+import { cn, sanitizeHtml } from "../lib/utils";
 
 export const services = [
   {
     title: "SEO Services",
-    desc: "Dominating search rankings with technical architecture and high-authority link engineering.",
+    desc: "Data-driven organic growth strategies that dominate search rankings and capture high-intent traffic.",
     image: "https://images.unsplash.com/photo-1571721795195-a2ca2d3370a9?auto=format&fit=crop&q=80&w=800",
-    category: "Organic Growth"
+    category: "Search Engine"
   },
   {
     title: "PPC/Paid Advertising",
-    desc: "High-precision Google and Meta ad systems designed for maximum ROAS and market capture.",
-    image: "https://images.unsplash.com/photo-1533750349088-cd871a92f312?auto=format&fit=crop&q=80&w=800",
-    category: "Paid Performance"
+    desc: "Precision-engineered ad campaigns that maximize conversion velocity and minimize acquisition costs.",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
+    category: "Paid Growth"
   },
   {
     title: "Social Media Marketing",
-    desc: "Building a cult-like following with vibrant content funnels and multi-channel engagement.",
-    image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&q=80&w=400",
-    category: "Brand Awareness"
-  },
-  {
-    title: "Content Marketing",
-    desc: "Authority-driven content strategies that turn traffic into loyal enterprise partners.",
-    image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=800",
-    category: "Strategic Assets"
-  },
-  {
-    title: "Web Design & Development",
-    desc: "Conversion-optimized technical architecture that scales with your traffic demands.",
-    image: "https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&q=80&w=800",
-    category: "Architecture"
-  },
-  {
-    title: "Email & SMS Marketing",
-    desc: "Automated retention systems that maximize LTV through behavioral-triggered messaging.",
-    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=800",
-    category: "Retention Logic"
-  },
-  {
-    title: "AI Services",
-    desc: "Custom AI integrations that automate repetitive operations and drive smart intelligence.",
-    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800",
-    category: "Future Tech"
+    desc: "Algorithmic distribution of high-impact creative that builds massive brand equity and engagement.",
+    image: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&q=80&w=800",
+    category: "Social Logic"
   }
 ];
 
 export default function AgencyServicesList({ onServiceClick }: { onServiceClick?: (title: string) => void }) {
   const [allServices, setAllServices] = useState<any[]>([]);
-  const [visibleCount, setVisibleCount] = useState(6); // Initially 2 rows of 3
+  const [visibleCount, setVisibleCount] = useState(6); 
+  const [activeTitle, setActiveTitle] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -57,9 +35,14 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
         const res = await fetch("/api/services");
         const data = await res.json();
         if (data && data.length > 0) {
-          setAllServices(data);
+          const sorted = [...data].sort((a, b) => {
+            if (a.is_pinned && !b.is_pinned) return -1;
+            if (!a.is_pinned && b.is_pinned) return 1;
+            return 0;
+          });
+          setAllServices(sorted);
         } else {
-          setAllServices(services); // Fallback to static
+          setAllServices(services);
         }
       } catch (e) {
         setAllServices(services);
@@ -68,79 +51,89 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
     fetchServices();
   }, []);
 
-  const visibleServices = allServices.slice(0, visibleCount);
-
   return (
-    <section id="services" className="py-12 md:py-20 lg:py-24 bg-slate-50 relative overflow-hidden">
-      <div className="container px-4 sm:px-6 mx-auto">
-        <div className="max-w-4xl mx-auto text-center mb-12 md:mb-20 lg:mb-24">
-          <div className="text-secondary text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Core Capabilities</div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[56px] font-black text-slate-900 tracking-tighter leading-tight mb-4 sm:mb-6 lg:mb-8">
-            Expert Performance <span className="text-brand">Specialization.</span>
-          </h2>
-          <p className="text-sm sm:text-base lg:text-lg text-black font-bold max-w-2xl mx-auto px-2">
-            A comprehensive suite of growth systems designed to capture, convert,
-            and scale your market share.
-          </p>
+    <div className="py-20 bg-[#f8fafc]">
+      <div className="max-w-[1200px] mx-auto px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {allServices.slice(0, visibleCount).map((service, idx) => {
+            const isActive = activeTitle === service.title;
+            return (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                onClick={() => {
+                  setActiveTitle(service.title);
+                  onServiceClick?.(service.title);
+                }}
+                className={cn(
+                  "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
+                  isActive 
+                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl" 
+                    : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
+                )}
+              >
+                {/* Image with Category Badge */}
+                <div className="aspect-[4/3] overflow-hidden relative">
+                  <img 
+                    src={service.image} 
+                    alt={service.title} 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-[10px] font-bold text-slate-700 uppercase tracking-widest border border-slate-100">
+                    {service.category || "Marketing"}
+                  </div>
+                </div>
+
+                <div className="p-8 flex flex-col flex-grow">
+                  <div className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4">
+                    {service.category || "Professional Service"}
+                  </div>
+
+                  <h3 className={cn(
+                    "text-xl font-black mb-4 line-clamp-1 transition-colors",
+                    isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
+                  )}>
+                    {service.title}
+                  </h3>
+
+                  <div 
+                    className="text-[12px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-2"
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(service.desc) }}
+                  />
+
+                  <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[14px] font-black text-slate-900">Contact Us</span>
+                    <div 
+                      className={cn(
+                        "px-6 py-2.5 font-black text-[12px] rounded-xl transition-all flex items-center gap-2",
+                        isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
+                      )}
+                    >
+                      Details
+                      <ArrowRight className="w-4 h-4" />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-12">
-          {visibleServices.map((service, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: (idx % 3) * 0.1 }}
-              viewport={{ once: true }}
-              onClick={() => onServiceClick?.(service.title)}
-              className="bg-white rounded-sm overflow-hidden border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 group cursor-pointer"
-            >
-              <div className="aspect-[16/10] overflow-hidden relative">
-                <img 
-                  src={service.image} 
-                  alt={service.title} 
-                  className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500" />
-              </div>
-              <div className="p-6 sm:p-8 lg:p-10">
-                <h3 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 mb-3 sm:mb-4 flex items-center gap-3">
-                  <div className={`w-2 h-2 rounded-full ${idx % 2 === 0 ? "bg-brand" : "bg-secondary"}`} />
-                  {service.title}
-                </h3>
-                <div 
-                  className="text-xs sm:text-sm text-black font-bold leading-relaxed mb-4 sm:mb-6 lg:mb-8 prose prose-sm max-w-none"
-                  dangerouslySetInnerHTML={{ __html: service.desc }}
-                />
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onServiceClick?.(service.title);
-                  }}
-                  className="text-[10px] font-black uppercase tracking-widest text-brand hover:tracking-[0.1em] transition-all flex items-center gap-2 group/btn cursor-pointer bg-transparent border-none"
-                >
-                  Learn Strategy
-                  <CheckCircle2 className="w-4 h-4 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="mt-10 sm:mt-12 lg:mt-16 flex flex-col items-center">
-          {visibleCount < allServices.length && (
-            <button
+        {visibleCount < allServices.length && (
+          <div className="mt-16 text-center">
+            <button 
               onClick={() => setVisibleCount(prev => prev + 3)}
-              className="flex items-center gap-3 px-8 sm:px-10 lg:px-12 py-4 sm:py-5 bg-white border-2 border-slate-900 text-slate-900 font-black text-xs sm:text-sm uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all group"
+              className="px-8 py-4 bg-white border-2 border-slate-100 text-slate-900 font-black text-[12px] uppercase tracking-widest rounded-xl hover:border-[#e84e1b] hover:text-[#e84e1b] transition-all cursor-pointer shadow-sm"
             >
-              View More Services
-              <ChevronDown className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-y-1 transition-transform" />
+              Load More Protocols
             </button>
-          )}
-
-        </div>
+          </div>
+        )}
       </div>
-    </section>
+    </div>
   );
 }

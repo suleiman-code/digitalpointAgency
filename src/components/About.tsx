@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Target, Users, Shield, Zap, ArrowLeft, Trophy, Heart, Globe } from 'lucide-react';
 
 interface AboutProps {
@@ -19,7 +19,7 @@ export default function About({ onBack }: AboutProps) {
       title: "Data-Driven Precision",
       desc: "We don't guess. Every strategy is backed by deep analytics and performance metrics to ensure maximum ROI.",
       icon: Target,
-      color: "text-brand"
+      color: "text-secondary"
     },
     {
       title: "Enterprise Security",
@@ -41,7 +41,7 @@ export default function About({ onBack }: AboutProps) {
         {/* Back Button */}
         <button 
           onClick={onBack}
-          className="flex items-center gap-2 text-slate-400 hover:text-brand transition-colors mb-8 font-black text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
+          className="flex items-center gap-2 text-slate-400 hover:text-secondary transition-colors mb-8 font-black text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Return to Hub
         </button>
@@ -53,9 +53,9 @@ export default function About({ onBack }: AboutProps) {
             animate={{ opacity: 1, x: 0 }}
             className="text-left"
           >
-            <span className="text-[10px] font-black text-brand uppercase tracking-[0.3em] mb-4 block">Our Origin Story</span>
+            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.3em] mb-4 block">Our Origin Story</span>
             <h1 className="text-5xl sm:text-7xl font-black text-slate-900 uppercase tracking-tighter leading-[0.9] mb-8">
-              Architecting <br /> <span className="text-brand">Digital</span> Superiority.
+              Architecting <br /> <span className="text-secondary">Digital</span> Superiority.
             </h1>
             <p className="text-lg text-slate-600 font-medium leading-relaxed mb-8 max-w-xl">
               Founded in 2018, Digital Point emerged as a response to the chaotic landscape of traditional marketing. We saw a need for a more technical, surgical approach to digital growth.
@@ -71,22 +71,26 @@ export default function About({ onBack }: AboutProps) {
             className="relative"
           >
             <div className="aspect-square bg-slate-100 rounded-sm overflow-hidden relative shadow-2xl">
-              <img 
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=2070" 
+              <motion.img 
+                initial={{ scale: 1.1 }}
+                whileInView={{ scale: 1 }}
+                transition={{ duration: 1.5 }}
+                src="/about.png" 
                 alt="Our Team"
-                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                className="w-full h-full object-cover transition-all duration-700"
               />
-              <div className="absolute inset-0 bg-brand/10 mix-blend-overlay" />
+              <div className="absolute inset-0 bg-secondary/10 mix-blend-overlay" />
             </div>
-            {/* Stats Floating Cards */}
-            <div className="absolute -bottom-10 -left-10 bg-white p-8 shadow-2xl border border-slate-100 rounded-sm hidden sm:block">
-              <div className="text-4xl font-black text-brand mb-1">5.0</div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Average Clutch Rating</div>
-            </div>
-            <div className="absolute -top-10 -right-10 bg-slate-900 p-8 shadow-2xl rounded-sm hidden sm:block">
+            {/* Floating Monitoring Badge */}
+            <motion.div 
+              initial={{ y: 20, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="absolute -top-10 -right-10 bg-secondary p-8 shadow-2xl rounded-sm hidden sm:block"
+            >
               <div className="text-4xl font-black text-white mb-1">24/7</div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">System Monitoring</div>
-            </div>
+              <div className="text-[10px] font-black text-white/70 uppercase tracking-widest">System Monitoring</div>
+            </motion.div>
           </motion.div>
         </div>
 
@@ -101,7 +105,7 @@ export default function About({ onBack }: AboutProps) {
               transition={{ delay: i * 0.1 }}
               className="bg-slate-50 p-8 rounded-sm border border-slate-100 text-center"
             >
-              <stat.icon className="w-8 h-8 text-brand mx-auto mb-4" />
+              <stat.icon className="w-8 h-8 text-secondary mx-auto mb-4" />
               <div className="text-3xl font-black text-slate-900 mb-1">{stat.value}</div>
               <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</div>
             </motion.div>
@@ -109,19 +113,22 @@ export default function About({ onBack }: AboutProps) {
         </div>
 
         {/* Values Section */}
-        <div className="bg-slate-900 rounded-sm p-12 sm:p-20 text-center relative overflow-hidden mb-32">
+        <div className="bg-secondary/10 rounded-sm p-12 sm:p-20 text-center relative overflow-hidden mb-32 border border-secondary/20">
           <div className="relative z-10">
-            <span className="text-[10px] font-black text-brand uppercase tracking-[0.3em] mb-4 block">Our Core DNA</span>
-            <h2 className="text-4xl sm:text-6xl font-black text-white uppercase tracking-tighter mb-16">Principles that Drive Growth</h2>
+            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.3em] mb-4 block">Our Core DNA</span>
+            <h2 className="text-4xl sm:text-6xl font-black text-slate-900 uppercase tracking-tighter mb-16">Principles that Drive Growth</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
               {values.map((val, i) => (
                 <div key={i} className="space-y-6 text-center md:text-left">
-                  <div className={`w-16 h-16 ${val.color} bg-white/5 rounded-sm flex items-center justify-center mx-auto md:mx-0`}>
-                    <val.icon className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl font-black text-white uppercase tracking-tight">{val.title}</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed font-medium">
+                <motion.div
+                  whileHover={{ y: -10 }}
+                  className={`w-16 h-16 ${val.color} bg-white/5 rounded-sm flex items-center justify-center mx-auto md:mx-0 transition-transform`}
+                >
+                  <val.icon className="w-8 h-8" />
+                </motion.div>
+                  <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">{val.title}</h3>
+                  <p className="text-slate-600 text-sm leading-relaxed font-medium">
                     {val.desc}
                   </p>
                 </div>
@@ -129,7 +136,7 @@ export default function About({ onBack }: AboutProps) {
             </div>
           </div>
           {/* Abstract Background Element */}
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-brand/5 -skew-x-12 translate-x-1/2" />
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-secondary/5 -skew-x-12 translate-x-1/2" />
         </div>
 
         {/* Mission Statement */}

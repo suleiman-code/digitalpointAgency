@@ -42,7 +42,7 @@ export default function Hero() {
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.2] tracking-tight text-white mb-8"
           >
             Scalable Marketing Systems <br />
-            Built for <span className="text-brand">Global Brands.</span>
+            Built for <span className="text-secondary">Global Brands.</span>
           </motion.h1>
 
           <motion.p
@@ -63,13 +63,13 @@ export default function Hero() {
           >
             <button
               onClick={() => document.getElementById('insights')?.scrollIntoView({ behavior: 'smooth' })}
-              className="w-full sm:w-auto px-12 py-5 bg-white text-slate-950 font-black text-sm uppercase tracking-widest hover:bg-brand hover:text-white transition-all duration-300 rounded-sm shadow-2xl cursor-pointer border-none"
+              className="w-full sm:w-auto px-12 py-5 bg-secondary text-white font-black text-sm uppercase tracking-widest hover:bg-brand transition-all duration-300 rounded-sm shadow-2xl cursor-pointer border-none"
             >
               Explore Insights
             </button>
             <button
               onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
-              className="w-full sm:w-auto px-12 py-5 bg-transparent border-2 border-white text-white font-extrabold text-sm uppercase tracking-widest hover:bg-white hover:text-slate-950 transition-all rounded-sm text-center cursor-pointer"
+              className="w-full sm:w-auto px-12 py-5 bg-secondary text-white font-black text-sm uppercase tracking-widest hover:bg-brand transition-all rounded-sm text-center cursor-pointer border-none"
             >
               Growth Protocols
             </button>
@@ -84,7 +84,7 @@ export default function Hero() {
           className="mt-20 pt-10 border-t border-white/10 flex flex-wrap justify-center gap-8 md:gap-12"
         >
           {["PPC Domination", "SEO Infrastructure", "Social Systems", "Lead Gen Protocols", "ROI Tracking"].map((sector) => (
-            <div key={sector} className="text-[9px] md:text-[11px] font-black tracking-[0.4em] text-white uppercase hover:text-brand transition-colors cursor-default">
+            <div key={sector} className="text-[9px] md:text-[11px] font-black tracking-[0.4em] text-white uppercase hover:text-secondary transition-colors cursor-default">
               {sector}
             </div>
           ))}

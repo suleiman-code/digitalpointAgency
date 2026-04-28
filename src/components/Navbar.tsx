@@ -29,15 +29,16 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
         <div className="flex items-center gap-4">
           <button
             onClick={onAdminClick}
-            className="hidden lg:flex items-center justify-center p-2.5 text-slate-400 hover:text-brand hover:bg-slate-50 transition-all rounded-full border border-slate-100 bg-transparent cursor-pointer"
-            title="System Safeguard (Admin)"
+            className="hidden lg:flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-brand hover:bg-slate-50 transition-all rounded-full border border-slate-200 bg-white cursor-pointer shadow-sm group"
+            title="Access Admin Control"
           >
-            <Shield className="w-4 h-4" />
+            <Shield className="w-4 h-4 group-hover:scale-110 transition-transform" />
+            <span className="text-[10px] font-black uppercase tracking-widest">Admin</span>
           </button>
 
           <button
             onClick={() => onSectionClick("contact")}
-            className="hidden lg:flex items-center gap-2 px-5 py-2.5 text-[12px] font-black bg-brand text-white uppercase tracking-wider hover:bg-brand/90 transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
+            className="hidden lg:flex items-center gap-2 px-5 py-2.5 text-[12px] font-black bg-secondary text-white uppercase tracking-wider hover:bg-brand transition-all rounded-[4px] whitespace-nowrap border-none cursor-pointer"
           >
             Free Audit
           </button>
@@ -131,17 +132,27 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
             <div className="mt-auto pt-10">
               <button
                 onClick={() => { onSectionClick("contact"); setIsOpen(false); }}
-                className="flex items-center justify-center w-full py-6 bg-brand text-white font-black text-lg uppercase tracking-[0.2em] rounded-sm shadow-2xl shadow-brand/20 active:scale-[0.98] transition-all border-none cursor-pointer"
+                className="flex items-center justify-center w-full py-6 bg-secondary text-white font-black text-lg uppercase tracking-[0.2em] rounded-sm shadow-2xl shadow-secondary/20 hover:bg-brand active:scale-[0.98] transition-all border-none cursor-pointer"
               >
                 Free Audit
               </button>
               <p className="text-center mt-8 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                 Performance-Driven Systems Agency
               </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  <button
+                    onClick={() => {
+                      onAdminClick();
+                      setIsOpen(false);
+                    }}
+                    className="flex items-center justify-center gap-3 w-full mt-6 px-6 py-4 rounded-xl bg-slate-50 text-slate-900 border border-slate-100"
+                  >
+                    <Shield className="w-5 h-5 text-brand" />
+                    <span className="text-sm font-black uppercase tracking-widest">Studio Control</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
     </>
   );
 }

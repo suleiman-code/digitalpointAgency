@@ -33,9 +33,9 @@ export default function Process() {
     <section id="process" className="py-32 bg-white overflow-hidden relative">
       <div className="container px-6 mx-auto">
         <div className="max-w-4xl mx-auto text-center mb-32">
-          <div className="text-brand text-[12px] font-black uppercase tracking-[0.3em] mb-6">The Performance Lab</div>
+          <div className="text-secondary text-[12px] font-black uppercase tracking-[0.3em] mb-6">The Performance Lab</div>
           <h2 className="text-[36px] md:text-[64px] font-black leading-[1.1] text-slate-900 tracking-tighter mb-8 italic">
-            Our Scaling <span className="text-brand">Protocol.</span>
+            Our Scaling <span className="text-secondary">Protocol.</span>
           </h2>
           <p className="text-lg md:text-xl text-slate-500 font-bold leading-relaxed max-w-2xl mx-auto">
             A methodical, three-stage engineering process designed exclusively for 
@@ -61,7 +61,7 @@ function ProcessStep({ step, index }: any) {
     <div className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} items-center gap-16 lg:gap-24`}>
       {/* Image Container */}
       <div className="w-full lg:w-1/2 relative group">
-        <div className="absolute -inset-4 bg-brand/5 rounded-sm transform group-hover:scale-105 transition-transform duration-700 -rotate-1" />
+        <div className="absolute -inset-4 bg-secondary/5 rounded-sm transform group-hover:scale-105 transition-transform duration-700 -rotate-1" />
         <div className="relative overflow-hidden rounded-sm shadow-2xl border border-slate-100">
           <img 
             src={step.image} 
@@ -72,7 +72,7 @@ function ProcessStep({ step, index }: any) {
           <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500" />
           
           {/* Step Number Badge */}
-          <div className="absolute top-6 left-6 bg-brand text-white w-14 h-14 flex items-center justify-center font-black text-xl shadow-xl rounded-sm">
+          <div className="absolute top-6 left-6 bg-secondary text-white w-14 h-14 flex items-center justify-center font-black text-xl shadow-xl rounded-sm">
             0{index + 1}
           </div>
         </div>
@@ -82,7 +82,7 @@ function ProcessStep({ step, index }: any) {
       <div className="w-full lg:w-1/2">
         <div className="space-y-8">
           <div>
-            <div className="flex items-center gap-3 text-brand mb-4">
+            <div className="flex items-center gap-3 text-secondary mb-4">
               <Icon className="w-6 h-6" />
               <span className="text-sm font-black uppercase tracking-[0.2em]">{step.tagline}</span>
             </div>
@@ -95,7 +95,7 @@ function ProcessStep({ step, index }: any) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 pt-8 border-t border-slate-50">
             {step.features.map((feature: string, i: number) => (
               <div key={i} className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-brand" />
+                <CheckCircle2 className="w-5 h-5 text-secondary" />
                 <span className="text-xs font-black text-slate-900 uppercase tracking-widest">{feature}</span>
               </div>
             ))}

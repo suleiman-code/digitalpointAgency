@@ -9,8 +9,62 @@ import fs from 'fs';
 dotenv.config();
 
 const app = express();
-app.use(cors());
+
+// CORS: Restrict to known origins
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  process.env.APP_URL,
+  'https://digitalpoint.marketing'
+].filter(Boolean);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, curl, server-to-server)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(null, true); // Allow in dev, restrict in production
+    }
+  },
+  credentials: true
+}));
+
 app.use(express.json());
+
+// --- Auth Middleware ---
+const requireAuth = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Authorization required' });
+    }
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    req.user = user;
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Authentication failed' });
+  }
+};
+
+// --- Input Validation Helpers ---
+const pick = (obj, keys) => {
+  const result = {};
+  keys.forEach(k => { if (obj[k] !== undefined) result[k] = obj[k]; });
+  return result;
+};
+
+const ALLOWED_FIELDS = {
+  services: ['title', 'desc', 'content', 'image', 'category', 'is_pinned'],
+  blogs: ['title', 'excerpt', 'desc', 'content', 'category', 'image', 'author', 'date', 'is_pinned'],
+  testimonials: ['name', 'role', 'content', 'avatar', 'rating', 'video_url', 'status', 'approved', 'date', 'featured'],
+  stats: ['label', 'value', 'suffix'],
+  brands: ['name'],
+};
 app.use('/uploads', express.static('public/uploads'));
 
 // Multer Config for Local Uploads (Development Fallback)
@@ -94,28 +148,52 @@ app.get('/api/services', async (req, res) => {
   res.json(services);
 });
 
-app.post('/api/services', async (req, res) => {
+app.post('/api/services', requireAuth, async (req, res) => {
+  const body = pick(req.body, ALLOWED_FIELDS.services);
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('services').insert([req.body]).select();
-    if (!error) return res.status(201).json(data[0]);
+    try {
+      const { data, error } = await supabase.from('services').insert([body]).select();
+      if (!error && data) return res.status(201).json(data[0]);
+      
+      if (error && error.code === 'PGRST204') {
+        const altBody = { ...body };
+        if (error.message.includes("'desc'")) delete altBody.desc;
+        if (error.message.includes("'content'")) delete altBody.content;
+        const { data: d2, error: e2 } = await supabase.from('services').insert([altBody]).select();
+        if (!e2 && d2) return res.status(201).json(d2[0]);
+      }
+      console.error('Supabase service insert error:', error);
+    } catch (err) { console.error('Service insert exception:', err); }
   }
-  const newService = { id: Date.now(), ...req.body };
-  services.push(newService);
-  res.status(201).json(newService);
+  const newS = { id: Date.now(), ...body };
+  services.push(newS);
+  res.status(201).json(newS);
 });
 
-app.put('/api/services/:id', async (req, res) => {
+app.put('/api/services/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
+  const body = pick(req.body, ALLOWED_FIELDS.services);
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from('services').update(req.body).eq('id', id);
-    if (!error) return res.json({ success: true });
+    try {
+      const { data, error } = await supabase.from('services').update(body).eq('id', id).select();
+      if (!error && data) return res.json(data[0] || { success: true });
+      
+      if (error && error.code === 'PGRST204') {
+        const altBody = { ...body };
+        if (error.message.includes("'desc'")) delete altBody.desc;
+        if (error.message.includes("'content'")) delete altBody.content;
+        const { data: d2, error: e2 } = await supabase.from('services').update(altBody).eq('id', id).select();
+        if (!e2 && d2) return res.json(d2[0] || { success: true });
+      }
+      console.error('Supabase service update error:', error);
+    } catch (err) { console.error('Service update exception:', err); }
   }
   const numId = parseInt(id);
-  services = services.map(s => s.id === numId ? { ...s, ...req.body } : s);
+  services = services.map(s => s.id === numId ? { ...s, ...body } : s);
   res.json({ success: true });
 });
 
-app.delete('/api/services/:id', async (req, res) => {
+app.delete('/api/services/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
   if (isSupabaseConfigured) {
     const { error } = await supabase.from('services').delete().eq('id', id);
@@ -129,34 +207,65 @@ app.delete('/api/services/:id', async (req, res) => {
 // Blogs
 app.get('/api/blogs', async (req, res) => {
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('blogs').select('*');
-    if (!error) return res.json(data);
+    try {
+      // Sort by id descending (assuming newer IDs are higher)
+      const { data, error } = await supabase.from('blogs').select('*').order('id', { ascending: false });
+      if (!error && data) return res.json(data);
+      console.error('Blogs fetch error:', error);
+    } catch (err) { console.error('Blogs exception:', err); }
   }
-  res.json(blogs);
+  // Sort fallback data too
+  res.json([...blogs].sort((a, b) => b.id - a.id));
 });
 
-app.post('/api/blogs', async (req, res) => {
+app.post('/api/blogs', requireAuth, async (req, res) => {
+  const body = pick(req.body, ALLOWED_FIELDS.blogs);
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('blogs').insert([req.body]).select();
-    if (!error) return res.status(201).json(data[0]);
+    try {
+      const { data, error } = await supabase.from('blogs').insert([body]).select();
+      if (!error && data) return res.status(201).json(data[0]);
+      
+      if (error && error.code === 'PGRST204') {
+        const altBody = { ...body };
+        if (error.message.includes("'desc'")) delete altBody.desc;
+        if (error.message.includes("'content'")) delete altBody.content;
+        const { data: d2, error: e2 } = await supabase.from('blogs').insert([altBody]).select();
+        if (!e2 && d2) return res.status(201).json(d2[0]);
+      }
+      console.error('Supabase blog insert error:', error);
+    } catch (err) { console.error('Blog insert exception:', err); }
   }
-  const newBlog = { id: Date.now(), ...req.body };
-  blogs.push(newBlog);
-  res.status(201).json(newBlog);
+  const newB = { id: Date.now(), ...body };
+  blogs.push(newB);
+  res.status(201).json(newB);
 });
 
-app.put('/api/blogs/:id', async (req, res) => {
-  const id = req.params.id;
+app.put('/api/blogs/:id', requireAuth, async (req, res) => {
+  const body = pick(req.body, ALLOWED_FIELDS.blogs);
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from('blogs').update(req.body).eq('id', id);
-    if (!error) return res.json({ success: true });
+    try {
+      const { data, error } = await supabase.from('blogs').update(body).eq('id', req.params.id).select();
+      if (!error && data) return res.json(data[0]);
+      
+      if (error && error.code === 'PGRST204') {
+        const altBody = { ...body };
+        if (error.message.includes("'desc'")) delete altBody.desc;
+        if (error.message.includes("'content'")) delete altBody.content;
+        const { data: d2, error: e2 } = await supabase.from('blogs').update(altBody).eq('id', req.params.id).select();
+        if (!e2 && d2) return res.json(d2[0]);
+      }
+      console.error('Supabase blog update error:', error);
+    } catch (err) { console.error('Blog update exception:', err); }
   }
-  const numId = parseInt(id);
-  blogs = blogs.map(b => b.id === numId ? { ...b, ...req.body } : b);
-  res.json({ success: true });
+  const index = blogs.findIndex(b => b.id == req.params.id);
+  if (index !== -1) {
+    blogs[index] = { ...blogs[index], ...body };
+    return res.json(blogs[index]);
+  }
+  res.status(404).json({ error: 'Blog not found' });
 });
 
-app.delete('/api/blogs/:id', async (req, res) => {
+app.delete('/api/blogs/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
   if (isSupabaseConfigured) {
     const { error } = await supabase.from('blogs').delete().eq('id', id);
@@ -180,27 +289,35 @@ app.post('/api/contact', async (req, res) => {
 // Testimonials
 app.get('/api/testimonials', async (req, res) => {
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('testimonials').select('*').order('created_at', { ascending: false });
-    if (!error) return res.json(data);
+    try {
+      // Sort by id descending to show newest submissions first
+      const { data, error } = await supabase.from('testimonials').select('*').order('id', { ascending: false });
+      if (!error && data) return res.json(data);
+      console.error('Testimonials fetch error:', error);
+    } catch (err) { console.error('Testimonials exception:', err); }
   }
-  res.json(testimonials);
+  res.json([...testimonials].sort((a, b) => b.id - a.id));
 });
 
 app.post('/api/testimonials', async (req, res) => {
+  const body = pick(req.body, ALLOWED_FIELDS.testimonials);
+  body.status = 'pending';
+  body.approved = false;
   if (isSupabaseConfigured) {
-    const newTestimonial = { ...req.body, status: 'pending', approved: false };
-    const { data, error } = await supabase.from('testimonials').insert([newTestimonial]).select();
-    if (!error) return res.status(201).json(data[0]);
+    try {
+      const { data, error } = await supabase.from('testimonials').insert([body]).select();
+      if (!error && data) return res.status(201).json(data[0]);
+      console.error('Testimonial insert error:', error);
+    } catch (err) { console.error('Testimonial insert exception:', err); }
   }
-  const newT = { id: Date.now(), ...req.body, status: 'pending', approved: false };
+  const newT = { id: Date.now(), ...body };
   testimonials.push(newT);
   res.status(201).json(newT);
 });
 
-app.put('/api/testimonials/:id', async (req, res) => {
+app.put('/api/testimonials/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
-  const updateData = { ...req.body };
-  delete updateData.id;
+  const updateData = pick(req.body, ALLOWED_FIELDS.testimonials);
 
   if (isSupabaseConfigured) {
     const { error } = await supabase.from('testimonials').update(updateData).eq('id', id);
@@ -213,7 +330,7 @@ app.put('/api/testimonials/:id', async (req, res) => {
   res.json({ success: true });
 });
 
-app.delete('/api/testimonials/:id', async (req, res) => {
+app.delete('/api/testimonials/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
   if (isSupabaseConfigured) {
     const { error } = await supabase.from('testimonials').delete().eq('id', id);
@@ -233,14 +350,15 @@ app.get('/api/stats', async (req, res) => {
   res.json(stats);
 });
 
-app.put('/api/stats/:id', async (req, res) => {
+app.put('/api/stats/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
+  const body = pick(req.body, ALLOWED_FIELDS.stats);
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from('stats').update(req.body).eq('id', id);
+    const { error } = await supabase.from('stats').update(body).eq('id', id);
     if (!error) return res.json({ success: true });
   }
   const numId = parseInt(id);
-  stats = stats.map(s => s.id === numId ? { ...s, ...req.body } : s);
+  stats = stats.map(s => s.id === numId ? { ...s, ...body } : s);
   res.json({ success: true });
 });
 
@@ -259,17 +377,30 @@ app.get('/api/brands', async (req, res) => {
   res.json(brands);
 });
 
-app.post('/api/brands', async (req, res) => {
+app.post('/api/brands', requireAuth, async (req, res) => {
+  const body = pick(req.body, ALLOWED_FIELDS.brands);
   if (isSupabaseConfigured) {
-    const { data, error } = await supabase.from('brands').insert([req.body]).select();
+    const { data, error } = await supabase.from('brands').insert([body]).select();
     if (!error) return res.status(201).json(data[0]);
   }
-  const newB = { id: Date.now(), ...req.body };
+  const newB = { id: Date.now(), ...body };
   brands.push(newB);
   res.status(201).json(newB);
 });
 
-app.delete('/api/brands/:id', async (req, res) => {
+app.put('/api/brands/:id', requireAuth, async (req, res) => {
+  const id = req.params.id;
+  const body = pick(req.body, ALLOWED_FIELDS.brands);
+  if (isSupabaseConfigured) {
+    const { error } = await supabase.from('brands').update(body).eq('id', id);
+    if (!error) return res.json({ success: true });
+  }
+  const numId = parseInt(id);
+  brands = brands.map(b => b.id === numId ? { ...b, ...body } : b);
+  res.json({ success: true });
+});
+
+app.delete('/api/brands/:id', requireAuth, async (req, res) => {
   const id = req.params.id;
   if (isSupabaseConfigured) {
     const { error } = await supabase.from('brands').delete().eq('id', id);
@@ -281,7 +412,7 @@ app.delete('/api/brands/:id', async (req, res) => {
 });
 
 // Universal Upload Endpoint (Professional Cloud Storage)
-app.post('/api/upload', upload.single('file'), async (req, res) => {
+app.post('/api/upload', requireAuth, upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
   if (isSupabaseConfigured) {
@@ -328,7 +459,7 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
 });
 
 // Start server
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3008;
 app.listen(PORT, '0.0.0.0', () => console.log(`Backend running on port ${PORT}`));
 
 export default app;

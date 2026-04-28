@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Lock, ShieldCheck, Mail, LogIn, Eye, EyeOff, HelpCircle, ArrowLeft, ShieldAlert } from "lucide-react";
+import { Lock, ShieldCheck, Mail, LogIn, Eye, EyeOff, HelpCircle, ArrowLeft, ShieldAlert, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { supabase } from "../lib/supabase";
 
@@ -20,11 +20,8 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
 
     try {
       if (mode === 'login') {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        
-        // Optional: Add specific admin check here if needed
-        // For now, successful login is considered admin since signup is disabled
         onLogin();
       } else if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -41,76 +38,96 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0c14] flex items-center justify-center p-6 font-sans">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/5 rounded-full blur-[120px]" />
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.03]" />
+    <div className="min-h-screen bg-[#020617] flex items-center justify-center p-6 font-sans relative overflow-hidden">
+      {/* Spotlight Background Effect */}
+      <div className="absolute inset-0 z-0">
+        {/* Central Spotlight */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[100%] h-[100%] bg-secondary/10 rounded-full blur-[160px] opacity-60" />
+        
+        {/* Subtle Brand Accents */}
+        <div className="absolute top-0 right-0 w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 left-0 w-[40%] h-[40%] bg-brand/5 rounded-full blur-[120px]" />
+        
+        {/* Grainy Texture for Premium Look */}
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.05] pointer-events-none" />
+        
+        {/* Deep Dark Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/80 via-transparent to-[#020617]/80" />
       </div>
 
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md relative z-10"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="w-full max-w-lg relative z-10"
       >
-        <div className="bg-slate-900/40 backdrop-blur-3xl border border-white/5 p-10 rounded-3xl shadow-2xl">
-          {/* Admin Lock Header */}
-          <div className="flex flex-col items-center mb-10">
-            <div className="relative mb-8">
-              <div className="w-20 h-20 bg-gradient-to-tr from-secondary to-secondary/60 rounded-2xl flex items-center justify-center shadow-2xl shadow-secondary/20 rotate-3 group-hover:rotate-0 transition-transform">
-                <ShieldCheck className="w-10 h-10 text-white" />
-              </div>
-              <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-slate-900 border border-white/10 rounded-full flex items-center justify-center shadow-xl">
-                <Lock className="w-3 h-3 text-secondary" />
-              </div>
-            </div>
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/10 p-8 md:p-12 rounded-[40px] shadow-[0_0_100px_-20px_rgba(75,194,211,0.15)] relative overflow-hidden group">
+          {/* Internal Glow */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/10 blur-3xl rounded-full" />
+          
+          {/* Logo & Header */}
+          <div className="flex flex-col items-center mb-12">
+            <motion.div 
+              whileHover={{ scale: 1.05 }}
+              className="mb-8"
+            >
+              <img 
+                src="/uploads/logo.png" 
+                alt="Digital Point Logo" 
+                className="h-[120px] md:h-[150px] w-auto object-contain drop-shadow-[0_0_20px_rgba(75,194,211,0.3)]"
+              />
+            </motion.div>
             
-            <h1 className="text-2xl font-black text-white tracking-tighter uppercase mb-2">
-              {mode === 'login' ? "Admin Terminal" : "Recovery Mode"}
-            </h1>
-            <div className="flex items-center gap-2 px-3 py-1 bg-secondary/10 rounded-full border border-secondary/20">
-              <div className="w-1.5 h-1.5 bg-secondary rounded-full animate-pulse" />
-              <p className="text-secondary text-[8px] font-black uppercase tracking-[0.2em]">
-                Secure Authorization Layer
-              </p>
+            <div className="text-center space-y-3">
+              <h1 className="text-3xl md:text-4xl font-black text-white tracking-tighter uppercase leading-none">
+                {mode === 'login' ? "Admin Terminal" : "Recovery Mode"}
+              </h1>
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-secondary/10 rounded-full border border-secondary/20 shadow-inner">
+                <Sparkles className="w-3.5 h-3.5 text-secondary animate-pulse" />
+                <p className="text-secondary text-[10px] font-black uppercase tracking-[0.25em]">
+                  Secure Authorization Layer
+                </p>
+              </div>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5 text-left">
-            <div className="space-y-1.5">
-              <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Administrator Email</label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-4">Administrator Email</label>
+              <div className="relative group">
+                <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-secondary transition-colors" />
                 <input
                   type="email"
                   placeholder="admin@digitalpoint.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white font-bold placeholder:text-slate-700 focus:outline-none focus:border-secondary/50 focus:bg-white/[0.05] transition-all"
+                  className="w-full bg-white/[0.05] border border-white/10 rounded-2xl py-5 pl-14 pr-6 text-white font-bold placeholder:text-slate-600 focus:outline-none focus:border-secondary/40 focus:bg-white/[0.08] transition-all duration-300 shadow-inner"
                   required
                 />
               </div>
             </div>
 
             {mode === 'login' && (
-              <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Secure Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
+              <div className="space-y-2">
+                <div className="flex justify-between items-center px-4">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Secure Password</label>
+                </div>
+                <div className="relative group">
+                  <Lock className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-secondary transition-colors" />
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-4 pl-12 pr-12 text-white font-bold placeholder:text-slate-700 focus:outline-none focus:border-secondary/50 focus:bg-white/[0.05] transition-all"
+                    className="w-full bg-white/[0.05] border border-white/10 rounded-2xl py-5 pl-14 pr-14 text-white font-bold placeholder:text-slate-600 focus:outline-none focus:border-secondary/40 focus:bg-white/[0.08] transition-all duration-300 shadow-inner"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition-colors border-none bg-transparent cursor-pointer p-1"
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors border-none bg-transparent cursor-pointer p-1"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
               </div>
@@ -119,64 +136,77 @@ export default function Login({ onLogin, onBack }: { onLogin: () => void, onBack
             <AnimatePresence mode="wait">
               {message && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`flex items-center gap-3 p-4 rounded-xl border ${
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className={`flex items-center gap-3 p-5 rounded-2xl border ${
                     message.type === 'error' 
                       ? 'bg-red-500/10 border-red-500/20 text-red-400' 
-                      : 'bg-green-500/10 border-green-500/20 text-green-400'
+                      : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                   }`}
                 >
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">{message.text}</span>
+                  <ShieldAlert className="w-5 h-5 shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider leading-relaxed">{message.text}</span>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-secondary hover:bg-secondary/90 active:scale-[0.98] disabled:opacity-50 text-white py-5 rounded-xl font-black text-xs uppercase tracking-[0.3em] transition-all flex items-center justify-center gap-3 border-none cursor-pointer shadow-xl shadow-secondary/10 mt-2"
-            >
-              {loading ? "Verifying..." : mode === 'login' ? "Login" : "Request Reset"}
-              {!loading && (mode === 'login' ? <LogIn className="w-4 h-4" /> : <HelpCircle className="w-4 h-4" />)}
-            </button>
+            <div className="flex justify-center">
+              <button
+                type="submit"
+                disabled={loading}
+                className="group relative overflow-hidden rounded-full p-px font-black uppercase tracking-[0.2em] text-white shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer border-none"
+              >
+                <div className="absolute inset-0 bg-secondary transition-all group-hover:bg-brand transition-all duration-300" />
+                <div className="relative flex items-center justify-center gap-3 py-2.5 px-10 bg-transparent text-[10px]">
+                  {loading ? "Verifying..." : mode === 'login' ? "Login" : "Request Reset"}
+                  {!loading && (mode === 'login' ? <LogIn className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" /> : <HelpCircle className="w-3.5 h-3.5" />)}
+                </div>
+              </button>
+            </div>
           </form>
 
-          {/* Controls */}
-          <div className="mt-10 flex flex-col items-center gap-6">
+          {/* Footer Actions */}
+          <div className="mt-12 space-y-8 flex flex-col items-center">
             {mode === 'login' ? (
               <button
                 onClick={() => { setMode('forgot'); setMessage(null); }}
-                className="text-slate-500 hover:text-white text-[9px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
+                className="text-slate-500 hover:text-secondary text-[10px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer flex items-center gap-2"
               >
-                Forget Password
+                Reset Access Protocol
               </button>
             ) : (
               <button
                 onClick={() => { setMode('login'); setMessage(null); }}
-                className="flex items-center gap-2 text-slate-500 hover:text-white text-[9px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
+                className="flex items-center gap-2 text-slate-500 hover:text-white text-[10px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
               >
-                <ArrowLeft className="w-3 h-3" /> Return to Terminal
+                <ArrowLeft className="w-4 h-4" /> Return to Terminal
               </button>
             )}
 
-            <div className="w-full pt-6 border-t border-white/5 flex justify-center">
+            <div className="w-full pt-8 border-t border-white/5 flex justify-center">
               <button
                 onClick={onBack}
-                className="text-slate-600 hover:text-secondary text-[9px] font-black uppercase tracking-[0.2em] transition-colors border-none bg-transparent cursor-pointer"
+                className="flex items-center gap-2 text-slate-600 hover:text-brand text-[9px] font-black uppercase tracking-[0.25em] transition-all border-none bg-transparent cursor-pointer"
               >
-                Return Home
+                <ArrowLeft className="w-3 h-3" /> Return Home
               </button>
             </div>
           </div>
         </div>
 
-        {/* Security Footer */}
-        <p className="mt-8 text-center text-[8px] text-slate-700 font-black uppercase tracking-[0.3em]">
-          Classified Digital Point Infrastructure <br />
-          Unauthorized access is strictly monitored
-        </p>
+        {/* Security Tag */}
+        <div className="mt-10 text-center space-y-2">
+          <p className="text-[10px] text-slate-600 font-black uppercase tracking-[0.4em]">
+            Classified Digital Point Infrastructure
+          </p>
+          <div className="flex items-center justify-center gap-2 opacity-30">
+            <ShieldCheck className="w-3 h-3 text-secondary" />
+            <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
+            <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
+            <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
+          </div>
+        </div>
       </motion.div>
     </div>
   );

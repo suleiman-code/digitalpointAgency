@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { Quote, Star, Play, MessageSquarePlus } from "lucide-react";
 import { cn } from "../lib/utils";
 import FeedbackModal from "./FeedbackModal";
@@ -47,10 +47,9 @@ export default function StatsTestimonials() {
       <div className="absolute top-8 right-6 md:top-12 md:right-12 z-20">
         <button 
           onClick={() => setIsFeedbackModalOpen(true)}
-          className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 text-white font-black uppercase tracking-widest text-[10px] rounded-sm overflow-hidden shadow-xl hover:shadow-brand/20 transition-all cursor-pointer border-none"
+          className="group relative inline-flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-white font-black uppercase tracking-[0.2em] text-[8px] rounded-full overflow-hidden shadow-lg hover:bg-brand transition-all cursor-pointer border-none active:scale-95"
         >
-          <div className="absolute inset-0 w-full h-full bg-brand translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
-          <MessageSquarePlus className="w-4 h-4 relative z-10 transition-transform group-hover:scale-110" /> 
+          <MessageSquarePlus className="w-3 h-3 relative z-10 transition-transform group-hover:scale-110" /> 
           <span className="relative z-10 hidden sm:inline">Share Your Experience</span>
           <span className="relative z-10 sm:hidden">Feedback</span>
         </button>
@@ -79,16 +78,16 @@ export default function StatsTestimonials() {
           {/* Right: Testimonial Records */}
           <div className="space-y-6">
             {testimonials.map(t => (
-              <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-8 border border-slate-100 group hover:border-brand/30 transition-all">
+              <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-8 border border-slate-100 group hover:border-secondary/30 transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex gap-1">
                     {[1,2,3,4,5].map(i => (
-                      <Star key={i} className={cn("w-3.5 h-3.5", i <= (t.rating || 5) ? "text-brand fill-brand" : "text-slate-200 fill-slate-200")} />
+                      <Star key={i} className={cn("w-3.5 h-3.5", i <= (t.rating || 5) ? "text-secondary fill-secondary" : "text-slate-200 fill-slate-200")} />
                     ))}
                   </div>
                   {t.video_url && (
-                    <button className="flex items-center gap-2 text-[10px] font-bold text-brand uppercase tracking-widest hover:scale-105 transition-all bg-transparent border-none cursor-pointer">
-                      <Play className="w-3 h-3 fill-brand" /> Play Video
+                    <button className="flex items-center gap-2 text-[10px] font-bold text-secondary uppercase tracking-widest hover:scale-105 transition-all bg-transparent border-none cursor-pointer">
+                      <Play className="w-3 h-3 fill-secondary" /> Play Video
                     </button>
                   )}
                 </div>
@@ -96,7 +95,7 @@ export default function StatsTestimonials() {
                   "{t.content}"
                 </p>
                 <div className="flex items-center gap-4 border-t border-slate-50 pt-6">
-                  <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center font-bold text-brand border border-slate-100 uppercase">
+                  <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center font-bold text-secondary border border-slate-100 uppercase">
                     {t.avatar || t.name.substring(0, 2)}
                   </div>
                   <div>
@@ -119,11 +118,11 @@ export default function StatsTestimonials() {
   );
 }
 
-import React from 'react';
+
 function StatItem({ value, suffix = "", label }: { key?: React.Key, value: number, suffix?: string, label: string }) {
   return (
     <div className="space-y-1">
-      <div className="text-4xl md:text-5xl font-extrabold text-brand tabular-nums">
+      <div className="text-4xl md:text-5xl font-extrabold text-secondary tabular-nums">
         {value}{suffix}
       </div>
       <div className="text-[12px] font-bold text-slate-500 uppercase tracking-wider">

@@ -1,12 +1,16 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, Calendar, ChevronDown, Bookmark } from "lucide-react";
+import { ArrowRight, Calendar, ChevronDown, User } from "lucide-center";
 import { blogPosts } from "./Blogs";
-import { cn } from "../lib/utils";
+import { cn, sanitizeHtml } from "../lib/utils";
+
+// Re-importing icons to ensure they exist
+import { Star, ArrowRight as ArrowIcon, User as UserIcon } from "lucide-react";
 
 export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: number) => void }) {
   const [allBlogs, setAllBlogs] = useState<any[]>([]);
   const [visibleCount, setVisibleCount] = useState(6);
+  const [activeId, setActiveId] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -14,7 +18,12 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
         const res = await fetch("/api/blogs");
         const data = await res.json();
         if (data && data.length > 0) {
-          setAllBlogs(data);
+          const sorted = [...data].sort((a, b) => {
+            if (a.is_pinned && !b.is_pinned) return -1;
+            if (!a.is_pinned && b.is_pinned) return 1;
+            return 0;
+          });
+          setAllBlogs(sorted);
         } else {
           setAllBlogs(blogPosts);
         }
@@ -28,76 +37,100 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
   const visibleBlogs = allBlogs.slice(0, visibleCount);
 
   return (
-    <section id="insights" className="py-12 md:py-20 lg:py-24 bg-white relative overflow-hidden">
-      <div className="container px-4 sm:px-6 mx-auto">
-        <div className="max-w-4xl mx-auto text-center mb-12 md:mb-20 lg:mb-24">
-          <div className="text-secondary text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Latest Intelligence</div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[56px] font-black text-slate-900 tracking-tighter leading-tight mb-4 sm:mb-6 lg:mb-8">
-            Strategic Knowledge <span className="text-brand">Hub.</span>
+    <section id="insights" className="py-20 lg:py-24 bg-white relative overflow-hidden">
+      <div className="max-w-[1200px] mx-auto px-6">
+        <div className="max-w-4xl mx-auto text-center mb-16">
+          <div className="text-secondary text-[12px] font-black uppercase tracking-[0.3em] mb-4">Latest Intelligence</div>
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter leading-tight mb-8">
+            Strategic Knowledge <span className="text-secondary">Hub.</span>
           </h2>
-          <p className="text-sm sm:text-base lg:text-lg text-black font-bold max-w-2xl mx-auto px-2">
+          <p className="text-base lg:text-lg text-slate-600 font-medium max-w-2xl mx-auto">
             Deep-dives into the technical architecture of high-performance marketing
             systems and enterprise scaling protocols.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-12">
-          {visibleBlogs.map((post, idx) => (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: (idx % 3) * 0.1 }}
-              viewport={{ once: true }}
-              onClick={() => onBlogClick(post.id)}
-              className="group bg-white border border-slate-100 rounded-sm overflow-hidden card-shadow-hover flex flex-col h-full cursor-pointer transition-all duration-500 hover:border-brand/30"
-            >
-              <div className="aspect-[16/9] overflow-hidden relative">
-                <img 
-                  src={post.image} 
-                  alt={post.title} 
-                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500" />
-                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-sm text-[9px] font-black uppercase tracking-widest text-slate-900 border border-slate-100 flex items-center gap-2">
-                  <Bookmark className="w-3 h-3 text-brand" />
-                  {post.category}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {visibleBlogs.map((post, idx) => {
+            const isActive = activeId === post.id;
+            return (
+              <motion.div
+                key={post.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: (idx % 3) * 0.1 }}
+                viewport={{ once: true }}
+                onClick={() => {
+                  setActiveId(post.id);
+                  onBlogClick(post.id);
+                }}
+                className={cn(
+                  "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
+                  isActive 
+                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl" 
+                    : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
+                )}
+              >
+                <div className="aspect-[4/3] overflow-hidden relative">
+                  <img 
+                    src={post.image} 
+                    alt={post.title} 
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-[10px] font-bold text-slate-700 uppercase tracking-widest border border-slate-100">
+                    {post.category || "Insight"}
+                  </div>
                 </div>
-              </div>
-              <div className="p-6 sm:p-8 lg:p-10 flex flex-col flex-grow">
-                <div className="flex items-center gap-4 text-[10px] font-bold text-black border-b border-slate-50 pb-4 mb-4 sm:mb-6 uppercase tracking-wider">
-                  <span className="flex items-center gap-2"><Calendar className="w-3 h-3 text-brand" /> {post.date}</span>
+
+                <div className="p-8 flex flex-col flex-grow">
+                  <div className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4">
+                    {post.category || "Professional Article"}
+                  </div>
+
+                  <h3 className={cn(
+                    "text-xl font-black mb-4 line-clamp-2 transition-colors",
+                    isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
+                  )}>
+                    {post.title}
+                  </h3>
+
+                  <div 
+                    className="text-[12px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-3"
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.excerpt || post.desc || post.content || "") }}
+                  />
+
+                  <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[14px] font-black text-slate-900 flex items-center gap-2">
+                      <UserIcon className="w-4 h-4 text-slate-400" />
+                      {post.author}
+                    </span>
+                    <div 
+                      className={cn(
+                        "px-6 py-2.5 font-black text-[12px] rounded-xl transition-all flex items-center gap-2",
+                        isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
+                      )}
+                    >
+                      Details
+                      <ArrowIcon className="w-4 h-4" />
+                    </div>
+                  </div>
                 </div>
-                <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 sm:mb-6 group-hover:text-brand transition-colors leading-tight">
-                  {post.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-black leading-relaxed mb-6 sm:mb-10 font-medium line-clamp-3">
-                  {post.excerpt}
-                </p>
-                <div className="mt-auto pr-4 sm:pr-6 flex items-center justify-between group/read">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-brand group-hover/read:tracking-[0.15em] transition-all flex items-center gap-2">
-                    Access Insight
-                    <ArrowRight className="w-3 h-3" />
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
 
-        <div className="mt-10 sm:mt-12 lg:mt-16 flex flex-col items-center">
-          {visibleCount < allBlogs.length && (
+        {visibleCount < allBlogs.length && (
+          <div className="mt-16 flex justify-center">
             <button
               onClick={() => setVisibleCount(prev => prev + 3)}
-              className="flex items-center gap-3 px-8 sm:px-10 lg:px-12 py-4 sm:py-5 bg-white border-2 border-slate-900 text-slate-900 font-black text-xs sm:text-sm uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all group"
+              className="px-8 py-4 bg-white border-2 border-slate-100 text-slate-900 font-black text-[12px] uppercase tracking-widest rounded-xl hover:border-[#e84e1b] hover:text-[#e84e1b] transition-all cursor-pointer shadow-sm"
             >
-              VIEW MORE BLOGS
-              <ChevronDown className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-y-1 transition-transform" />
+              Load More Protocols
             </button>
-          )}
-
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -19,6 +19,8 @@ import AgencyServicesList from "./components/AgencyServicesList";
 import FeaturedBlogs from "./components/FeaturedBlogs";
 import AdminPanel from "./components/AdminPanel";
 import About from "./components/About";
+import Privacy from "./components/Privacy";
+import Terms from "./components/Terms";
 import Login from "./components/Login";
 import { supabase } from "./lib/supabase";
 
@@ -99,6 +101,11 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Scroll to top on page change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
   if (currentPage === "admin") {
     if (!isLoggedIn) {
       return (
@@ -111,9 +118,19 @@ export default function App() {
     return (
       <AdminPanel 
         onLogout={async () => {
-          await supabase.auth.signOut();
-          setIsLoggedIn(false);
-          setCurrentPage("home");
+          try {
+            await supabase.auth.signOut();
+            // Force state update regardless of event listener
+            setIsLoggedIn(false);
+            setCurrentPage("home");
+            // Clear any local storage that might be persisting
+            localStorage.removeItem("digitalPoint_currentPage");
+          } catch (err) {
+            console.error("Logout Error:", err);
+            // Fallback: just clear state locally
+            setIsLoggedIn(false);
+            setCurrentPage("home");
+          }
         }} 
       />
     );
@@ -127,12 +144,14 @@ export default function App() {
            currentPage === "admin" ? "Admin Access | Digital Point" :
            currentPage === "blog" ? "Insights & Strategy | Digital Point Blog" :
            currentPage === "about" ? "About Our Agency | Digital Point" :
-           "Services & Growth Protocols | Digital Point"}
+           currentPage === "privacy" ? "Privacy & Security | Digital Point" :
+           currentPage === "terms" ? "Terms & Conditions | Digital Point" :
+           "Services & Growth Solutions | Digital Point"}
         </title>
         <meta name="description" content={
           currentPage === "home" ? "Digital Point is a premier marketing agency specializing in SEO, PPC, and high-performance digital systems." :
-          currentPage === "blog" ? "Explore technical deep-dives into marketing infrastructure and enterprise scaling strategies." :
-          "Technical specifications for Digital Point's performance marketing growth protocols."
+          currentPage === "blog" ? "Explore deep-dives into marketing and growth strategies." :
+          "Overview of Digital Point's performance marketing services."
         } />
       </Helmet>
       <Navbar 
@@ -174,6 +193,10 @@ export default function App() {
           />
         ) : currentPage === "about" ? (
           <About onBack={() => setCurrentPage("home")} />
+        ) : currentPage === "privacy" ? (
+          <Privacy onBack={() => setCurrentPage("home")} />
+        ) : currentPage === "terms" ? (
+          <Terms onBack={() => setCurrentPage("home")} />
         ) : (
           <ServicesDashboard 
             onBack={() => goBack("services")} 
@@ -187,6 +210,9 @@ export default function App() {
         onServicesClick={() => navigateToDashboard()}
         onBlogClick={() => navigateToBlogs()}
         onSectionClick={scrollToSection}
+        onAdminClick={() => setCurrentPage("admin")}
+        onPrivacyClick={() => setCurrentPage("privacy")}
+        onTermsClick={() => setCurrentPage("terms")}
       />
     </div>
   );

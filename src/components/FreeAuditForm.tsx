@@ -37,7 +37,7 @@ export default function FreeAuditForm() {
     <div className="mt-16 border-t border-slate-100 pt-12 pb-12 bg-white">
       <div className="container mx-auto px-6 text-center">
         <h2 className="text-4xl font-black text-slate-900 tracking-tighter mb-4">
-          Book <span className="text-brand">Free Audit</span>
+          Book <span className="text-secondary">Free Audit</span>
         </h2>
         <p className="text-slate-500 font-bold text-base mb-10">
           Let's discover how we can elevate your business.
@@ -59,7 +59,7 @@ export default function FreeAuditForm() {
                   name="name"
                   required
                   placeholder="John Doe"
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
                 />
               </div>
               <div>
@@ -69,7 +69,7 @@ export default function FreeAuditForm() {
                   name="url"
                   required
                   placeholder="https://yourcompany.com"
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
                 />
               </div>
               <div>
@@ -79,7 +79,7 @@ export default function FreeAuditForm() {
                   name="company"
                   required
                   placeholder="Acme Corp"
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
                 />
               </div>
               <div>
@@ -89,13 +89,13 @@ export default function FreeAuditForm() {
                   name="goal"
                   placeholder="What are you trying to achieve? (e.g. Scaling ROAS, Better SEO, etc.)"
                   rows={4}
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all placeholder:text-slate-300 resize-none"
+                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300 resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-5 bg-brand text-white font-black text-sm uppercase tracking-widest hover:bg-slate-900 transition-all rounded-sm shadow-xl shadow-brand/20 flex items-center justify-center gap-2 group mt-4"
+                className="w-full py-5 bg-secondary text-white font-black text-sm uppercase tracking-widest hover:bg-brand transition-all rounded-sm shadow-xl shadow-secondary/20 flex items-center justify-center gap-2 group mt-4 border-none cursor-pointer"
               >
                 Submit Audit Request
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

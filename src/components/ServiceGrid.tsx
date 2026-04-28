@@ -23,13 +23,13 @@ const marketingPillars = [
 
 export default function ServiceGrid() {
   return (
-    <section id="services" className="py-8 md:py-12 lg:py-16 bg-white relative overflow-hidden">
+    <section id="growth-framework" className="py-8 md:py-12 lg:py-16 bg-white relative overflow-hidden">
       <div className="container px-4 sm:px-6 mx-auto">
         <div
           className="text-center mb-8 md:mb-10 lg:mb-12"
         >
-          <div className="text-brand text-[10px] sm:text-[12px] font-bold uppercase tracking-widest mb-3 sm:mb-4">The Growth Framework</div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[52px] font-extrabold tracking-tight text-slate-900 leading-tight">How We Scale Your <span className="text-brand">Revenue.</span></h2>
+          <div className="text-secondary text-[10px] sm:text-[12px] font-bold uppercase tracking-widest mb-3 sm:mb-4">The Growth Framework</div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[52px] font-extrabold tracking-tight text-slate-900 leading-tight">How We Scale Your <span className="text-secondary">Revenue.</span></h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
@@ -39,7 +39,7 @@ export default function ServiceGrid() {
               className="group p-6 sm:p-8 lg:p-10 bg-slate-50 rounded-lg border border-slate-100 hover:border-brand/40 transition-all duration-300 card-shadow-hover"
             >
               <div className="flex justify-between items-start mb-6 sm:mb-8">
-                <div className="w-12 sm:w-14 h-12 sm:h-14 bg-white border border-slate-200 flex items-center justify-center text-brand rounded-md group-hover:bg-brand group-hover:text-white transition-colors">
+                <div className="w-12 sm:w-14 h-12 sm:h-14 bg-white border border-slate-200 flex items-center justify-center text-secondary rounded-md group-hover:bg-brand group-hover:text-white transition-colors">
                   <pillar.icon className="w-6 sm:w-7 h-6 sm:h-7" />
                 </div>
                 <span className="text-[11px] sm:text-[12px] font-bold text-slate-300 tracking-widest">0{index + 1}</span>

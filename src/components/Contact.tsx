@@ -40,15 +40,15 @@ export default function Contact() {
       <div className="container px-4 sm:px-6 mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
           <div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl mb-6 sm:mb-8 tracking-tighter font-extrabold text-slate-900 leading-tight">Ready to <span className="text-brand">Scale?</span></h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl mb-6 sm:mb-8 tracking-tighter font-extrabold text-slate-900 leading-tight">Ready to <span className="text-secondary">Scale?</span></h2>
             <p className="text-base sm:text-lg lg:text-xl text-slate-500 mb-8 sm:mb-12 font-medium max-w-lg leading-relaxed">
               Book your free audit today. Our team will identify
               the specific systems needed to capture your next market segment.
             </p>
 
             <div className="space-y-6 sm:space-y-8">
-              <ContactInfoItem icon={Mail} label="Performance Inquiry" value="growth@nexus.agency" />
-              <ContactInfoItem icon={Phone} label="Priority Support" value="+1 (555) 000-NEXUS" />
+              <ContactInfoItem icon={Mail} label="Performance Inquiry" value="command@digitalpoint.systems" />
+              <ContactInfoItem icon={Phone} label="Priority Support" value="+1 (555) 000-DPNT" />
               <ContactInfoItem icon={MapPin} label="Agency HQ" value="100 Tech Plaza, San Francisco, CA" />
             </div>
           </div>
@@ -87,14 +87,14 @@ export default function Contact() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand transition-colors resize-none"
+                  className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-secondary transition-colors resize-none"
                   required
                 />
               </div>
 
               <button 
                 disabled={status === "loading"}
-                className="py-3 px-8 bg-brand text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider hover:bg-brand/90 transition-all inline-flex items-center justify-center gap-3 group rounded-[4px] shadow-lg shadow-brand/10 disabled:opacity-50 border-none cursor-pointer"
+                className="py-3 px-8 bg-secondary text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider hover:bg-brand transition-all inline-flex items-center justify-center gap-3 group rounded-[4px] shadow-lg shadow-secondary/10 disabled:opacity-50 border-none cursor-pointer"
               >
                 {status === "loading" ? "Processing..." : status === "success" ? "Protocol Initiated!" : "Submit Audit"}
                 <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
@@ -111,7 +111,7 @@ export default function Contact() {
 function ContactInfoItem({ icon: Icon, label, value }: any) {
   return (
     <div className="flex items-center gap-4 sm:gap-6 group">
-      <div className="w-10 sm:w-12 h-10 sm:h-12 bg-slate-50 rounded-full flex items-center justify-center text-brand border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
+      <div className="w-10 sm:w-12 h-10 sm:h-12 bg-slate-50 rounded-full flex items-center justify-center text-secondary border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
         <Icon className="w-4 sm:w-5 h-4 sm:h-5" />
       </div>
       <div>
@@ -132,7 +132,7 @@ function FormInput({ label, placeholder, type, value, onChange }: any) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
-        className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand transition-colors"
+        className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-secondary transition-colors"
       />
     </div>
   );

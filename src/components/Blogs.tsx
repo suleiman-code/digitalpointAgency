@@ -128,6 +128,8 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   <span>{activePost.category}</span>
                   <span className="w-1 h-1 rounded-full bg-slate-300" />
                   <span>{activePost.date}</span>
+                  <span className="w-1 h-1 rounded-full bg-slate-300" />
+                  <span className="text-slate-500">By {activePost.author}</span>
                 </div>
 
                 <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-12 leading-tight">
@@ -177,20 +179,20 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   setIsReading(true);
                 }}
                 className={cn(
-                  "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
-                  isActive
-                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl"
-                    : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
+                  "rounded-[2.5rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
+                  isActive 
+                    ? "ring-2 ring-brand ring-offset-4 border-brand shadow-xl" 
+                    : "border-sky-100 hover:border-brand shadow-sm hover:shadow-lg"
                 )}
               >
                 <div className="aspect-[4/3] overflow-hidden relative">
-                  <img
-                    src={post.image}
-                    alt={post.title}
+                  <img 
+                    src={post.image} 
+                    alt={post.title} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />
-                  <motion.div
+                  <motion.div 
                     initial={{ opacity: 0, x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.3 }}
@@ -201,7 +203,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 </div>
 
                 <div className="p-5 md:p-8 flex flex-col flex-grow">
-                  <motion.div
+                  <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
@@ -212,13 +214,13 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
 
                   <h2 className={cn(
                     "text-lg font-extrabold mb-4 line-clamp-2 transition-colors",
-                    isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
+                    isActive ? "text-brand" : "text-slate-900 group-hover:text-brand"
                   )}>
                     {post.title}
                   </h2>
 
-                  <div
-                    className="text-[12px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-3"
+                  <div 
+                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-3"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.excerpt || post.desc || post.content || "") }}
                   />
 
@@ -227,10 +229,10 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                       <User className="w-4 h-4 text-slate-400" />
                       {post.author}
                     </span>
-                    <div
+                    <div 
                       className={cn(
                         "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
-                        isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
+                        isActive ? "bg-brand text-white" : "bg-sky-50 text-sky-600 group-hover:bg-brand group-hover:text-white"
                       )}
                     >
                       Details

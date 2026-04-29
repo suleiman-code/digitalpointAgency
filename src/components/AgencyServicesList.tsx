@@ -97,8 +97,8 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                 className={cn(
                   "rounded-[2.5rem] overflow-hidden shadow-[0_10px_40px_-15px_rgba(0,0,0,0.08)] transition-all duration-700 flex flex-col h-full border cursor-pointer group bg-white",
                   isActive 
-                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-2xl" 
-                    : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-xl"
+                    ? "ring-2 ring-brand ring-offset-4 border-brand shadow-2xl" 
+                    : "border-secondary/30 hover:border-brand shadow-sm hover:shadow-xl"
                 )}
               >
                 {/* Image with Category Badge */}
@@ -127,7 +127,7 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
 
                   <h3 className={cn(
                     "text-xl font-black mb-4 line-clamp-1 transition-colors",
-                    isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
+                    isActive ? "text-brand" : "text-slate-900 group-hover:text-brand"
                   )}>
                     {service.title}
                   </h3>
@@ -143,7 +143,7 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                     <div 
                       className={cn(
                         "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
-                        isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
+                        isActive ? "bg-brand text-white" : "bg-secondary/10 text-secondary group-hover:bg-brand group-hover:text-white"
                       )}
                     >
                       Details

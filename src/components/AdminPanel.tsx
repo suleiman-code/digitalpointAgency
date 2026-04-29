@@ -101,7 +101,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    
+
     const isNew = !currentItem.id;
     const method = isNew ? "POST" : "PUT";
     const url = isNew ? `/api/${activeTab}` : `/api/${activeTab}/${currentItem.id}`;
@@ -148,7 +148,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       const headers = await getAuthHeaders();
       const res = await fetch(`/api/${activeTab}/${item.id}`, {
         method: 'PUT',
-        headers: { 
+        headers: {
           ...headers,
           'Content-Type': 'application/json'
         },
@@ -171,7 +171,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const setStatus = async (item: any, status: 'approved' | 'rejected') => {
     // Optimistic update
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, approved: status === 'approved' } : i));
-    
+
     try {
       const headers = await getAuthHeaders();
       const res = await fetch(`/api/testimonials/${item.id}`, {
@@ -275,10 +275,10 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         <div className="p-8 hidden md:block text-left">
           <div className="flex flex-col items-center mb-6">
             <div className="p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl mb-4 group transition-all hover:bg-white/20">
-              <img 
-                src="/uploads/logo.png" 
-                alt="Digital Point Logo" 
-                className="h-20 w-auto object-contain filter brightness-0 invert cursor-pointer" 
+              <img
+                src="/uploads/logo.png"
+                alt="Digital Point Logo"
+                className="h-20 w-auto object-contain filter brightness-0 invert cursor-pointer"
                 onClick={() => window.location.reload()}
               />
             </div>
@@ -302,8 +302,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               onClick={() => { setActiveTab(tab.id as any); setIsSidebarOpen(false); }}
               className={cn(
                 "w-full flex items-center justify-between px-5 py-4 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all border-none cursor-pointer text-left group",
-                activeTab === tab.id 
-                  ? "bg-brand text-white shadow-lg shadow-brand/20 translate-x-2" 
+                activeTab === tab.id
+                  ? "bg-brand text-white shadow-lg shadow-brand/20 translate-x-2"
                   : "text-white/60 hover:text-white hover:bg-white/10 bg-transparent"
               )}
             >
@@ -347,7 +347,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
         {/* Subtle Background Pattern */}
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.03] pointer-events-none" />
-        
+
         <div className="max-w-6xl mx-auto relative z-10">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 mb-12 md:mb-20 text-left">
             <div>
@@ -361,7 +361,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 </p>
               </div>
             </div>
-            
+
             <div className="flex flex-wrap items-center gap-4">
               {activeTab === "testimonials" && (
                 <div className="flex bg-slate-100/80 p-1 rounded-full gap-1">
@@ -416,68 +416,68 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   return true;
                 })
                 .map((item) => (
-                <div key={item.id} className="group bg-white border border-slate-100/80 p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20 gap-6">
-                  <div className="flex items-center gap-4 md:gap-8 text-left w-full">
-                    {activeTab !== "stats" && activeTab !== "testimonials" && activeTab !== "brands" && (
-                      <div className="w-16 h-12 md:w-24 md:h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 group-hover:scale-105 transition-transform">
-                        <img src={item.image} className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-3 mb-1">
-                        <h3 className="text-[13px] font-extrabold text-slate-900 uppercase tracking-tight truncate">{item.title || item.name || item.label}</h3>
-                        {activeTab === "testimonials" && (!item.status || item.status === "pending") && (
-                          <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" title="Pending Review" />
-                        )}
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                          {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.role || "Entry"}
-                        </span>
+                  <div key={item.id} className="group bg-white border border-slate-100/80 p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20 gap-6">
+                    <div className="flex items-center gap-4 md:gap-8 text-left w-full">
+                      {activeTab !== "stats" && activeTab !== "testimonials" && activeTab !== "brands" && (
+                        <div className="w-16 h-12 md:w-24 md:h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 group-hover:scale-105 transition-transform">
+                          <img src={item.image} className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-3 mb-1">
+                          <h3 className="text-[13px] font-extrabold text-slate-900 uppercase tracking-tight truncate">{item.title || item.name || item.label}</h3>
+                          {activeTab === "testimonials" && (!item.status || item.status === "pending") && (
+                            <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" title="Pending Review" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
+                            {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.role || "Entry"}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 mt-6 sm:mt-0 transition-opacity">
-                    {activeTab === "testimonials" && !item.approved && (
-                      <div className="flex items-center bg-slate-50 p-1 rounded-full gap-1">
-                        <button onClick={() => setStatus(item, 'approved')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-green-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
-                          <CheckCircle2 className="w-4 h-4" />
+
+                    <div className="flex items-center gap-3 mt-6 sm:mt-0 transition-opacity">
+                      {activeTab === "testimonials" && !item.approved && (
+                        <div className="flex items-center bg-slate-50 p-1 rounded-full gap-1">
+                          <button onClick={() => setStatus(item, 'approved')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-green-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                            <CheckCircle2 className="w-4 h-4" />
+                          </button>
+                          <button onClick={() => setStatus(item, 'rejected')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-full">
+                        {(activeTab === 'blogs' || activeTab === 'services') && (
+                          <button
+                            onClick={() => toggleFeatured(item)}
+                            className={cn(
+                              "w-10 h-10 flex items-center justify-center rounded-full transition-all border-none bg-transparent cursor-pointer",
+                              item.is_pinned ? "text-secondary bg-white shadow-sm" : "text-slate-400 hover:text-secondary hover:bg-white"
+                            )}
+                            title={item.is_pinned ? "Unpin from Featured" : "Pin to Featured"}
+                          >
+                            <Pin className={cn("w-4 h-4", item.is_pinned && "fill-current")} />
+                          </button>
+                        )}
+                        <button onClick={() => { setCurrentItem(item); setIsViewing(true); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                          <Eye className="w-4 h-4" />
                         </button>
-                        <button onClick={() => setStatus(item, 'rejected')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                        {activeTab !== "brands" && activeTab !== "testimonials" && (
+                          <button onClick={() => { setCurrentItem(item); setIsEditing(true); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button onClick={() => handleDelete(item.id)} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
-                    )}
-                    
-                    <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-full">
-                      {(activeTab === 'blogs' || activeTab === 'services') && (
-                        <button 
-                          onClick={() => toggleFeatured(item)} 
-                          className={cn(
-                            "w-10 h-10 flex items-center justify-center rounded-full transition-all border-none bg-transparent cursor-pointer",
-                            item.is_pinned ? "text-secondary bg-white shadow-sm" : "text-slate-400 hover:text-secondary hover:bg-white"
-                          )}
-                          title={item.is_pinned ? "Unpin from Featured" : "Pin to Featured"}
-                        >
-                          <Pin className={cn("w-4 h-4", item.is_pinned && "fill-current")} />
-                        </button>
-                      )}
-                      <button onClick={() => { setCurrentItem(item); setIsViewing(true); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      {activeTab !== "brands" && activeTab !== "testimonials" && (
-                        <button onClick={() => { setCurrentItem(item); setIsEditing(true); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                      )}
-                      <button onClick={() => handleDelete(item.id)} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
                     </div>
                   </div>
-                </div>
-              ))
+                ))
             )}
           </div>
         </div>
@@ -486,7 +486,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       {/* Minimalist Editor Drawer */}
       {isEditing && (
         <div className="fixed inset-0 z-[2000] bg-white">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full flex flex-col h-full overflow-hidden"
@@ -527,15 +527,15 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
                       {activeTab === "brands" ? "Company Name" : "Core Title"}
                     </label>
-                    <input 
-                      required 
-                      value={currentItem.title || currentItem.name} 
-                      onChange={(e) => setCurrentItem({ ...currentItem, title: e.target.value, name: e.target.value })} 
-                      className="w-full text-3xl font-black text-slate-950 border-b-2 border-slate-100 focus:border-secondary transition-all pb-4 bg-transparent outline-none placeholder:text-slate-100" 
-                      placeholder={activeTab === "brands" ? "e.g. Google Cloud" : "Enter headline..."} 
+                    <input
+                      required
+                      value={currentItem.title || currentItem.name}
+                      onChange={(e) => setCurrentItem({ ...currentItem, title: e.target.value, name: e.target.value })}
+                      className="w-full text-3xl font-black text-slate-950 border-b-2 border-slate-100 focus:border-secondary transition-all pb-4 bg-transparent outline-none placeholder:text-slate-100"
+                      placeholder={activeTab === "brands" ? "e.g. Google Cloud" : "Enter headline..."}
                     />
                   </div>
-                  
+
                   {activeTab !== "brands" && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                       <div className="space-y-3">
@@ -560,12 +560,12 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   {activeTab === "blogs" && (
                     <div className="space-y-3">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Short Excerpt (Preview Text)</label>
-                      <textarea 
-                        required 
-                        value={currentItem.excerpt || ""} 
-                        onChange={(e) => setCurrentItem({ ...currentItem, excerpt: e.target.value })} 
-                        className="w-full font-bold text-slate-900 border border-slate-100 rounded-xl focus:border-secondary transition-all p-4 bg-transparent outline-none resize-none" 
-                        placeholder="Write a short 1-2 sentence summary for blog cards..." 
+                      <textarea
+                        required
+                        value={currentItem.excerpt || ""}
+                        onChange={(e) => setCurrentItem({ ...currentItem, excerpt: e.target.value })}
+                        className="w-full font-bold text-slate-900 border border-slate-100 rounded-xl focus:border-secondary transition-all p-4 bg-transparent outline-none resize-none"
+                        placeholder="Write a short 1-2 sentence summary for blog cards..."
                         rows={3}
                       />
                     </div>
@@ -578,7 +578,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                         <span className="text-[8px] opacity-60">Rich Text Editor Ready</span>
                       </label>
                       <div className="rich-editor-wrapper bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-                        <ReactQuill 
+                        <ReactQuill
                           theme="snow"
                           value={currentItem.content || currentItem.desc || ""}
                           onChange={(c) => {
@@ -592,7 +592,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                               [{ 'size': ['10px', '12px', '13px', '14px', '16px', '18px', '20px', '24px', '32px', '48px'] }],
                               ['bold', 'italic', 'underline', 'strike'],
                               [{ 'color': [] }, { 'background': [] }],
-                              [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                              [{ 'list': 'ordered' }, { 'list': 'bullet' }],
                               ['link', 'clean']
                             ],
                           }}
@@ -600,8 +600,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                         />
                         <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Live Editor Ready</span>
+                            <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Live Editor Ready</span>
                           </div>
                           <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
                             Words: {(currentItem.desc || currentItem.excerpt || "").split(/\s+/).filter(Boolean).length}
@@ -631,17 +631,17 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
             </form>
 
             <div className="p-8 md:p-12 border-t border-slate-50 bg-slate-50/30 flex justify-center items-center gap-6">
-              <button 
-                type="button" 
-                onClick={() => setIsEditing(false)} 
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
                 className="px-8 py-3 bg-white text-slate-400 hover:text-slate-900 font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-100 transition-all rounded-full border border-slate-200 cursor-pointer"
               >
                 Cancel Protocol
               </button>
-              <button 
-                type="button" 
-                disabled={uploading || isSaving} 
-                onClick={handleSave} 
+              <button
+                type="button"
+                disabled={uploading || isSaving}
+                onClick={handleSave}
                 className="px-12 py-3 bg-secondary text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-brand transition-all rounded-full flex items-center justify-center gap-3 border border-secondary hover:border-brand cursor-pointer disabled:bg-slate-200 shadow-lg shadow-secondary/10"
               >
                 {uploading ? "Uploading Asset..." : isSaving ? "Synchronizing..." : "Commit Changes"} <Save className="w-3.5 h-3.5" />
@@ -686,7 +686,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     </p>
                     {activeTab === "testimonials" && (
                       <div className="flex gap-0.5">
-                        {[1,2,3,4,5].map(i => (
+                        {[1, 2, 3, 4, 5].map(i => (
                           <Star key={i} className={cn("w-3 h-3", i <= (currentItem.rating || 5) ? "text-brand fill-brand" : "text-slate-100 fill-slate-100")} />
                         ))}
                       </div>
@@ -696,7 +696,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               </div>
 
               <div className="space-y-6">
-                <div 
+                <div
                   className="text-slate-700 text-xl font-medium leading-relaxed border-l-4 border-slate-100 pl-8 prose max-w-none"
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentItem.content || currentItem.desc || currentItem.excerpt || "") }}
                 />
@@ -711,13 +711,13 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               <div className="flex gap-4 pt-6">
                 {activeTab === "testimonials" && (!currentItem.status || currentItem.status === 'pending') ? (
                   <>
-                    <button 
+                    <button
                       onClick={() => { setStatus(currentItem, 'approved'); setIsViewing(false); }}
                       className="flex-1 py-5 bg-slate-950 text-white font-black text-[10px] uppercase tracking-widest hover:bg-secondary hover:text-slate-950 transition-all rounded-full border-none cursor-pointer shadow-xl shadow-slate-950/20"
                     >
                       Authorize & Deploy
                     </button>
-                    <button 
+                    <button
                       onClick={() => { setStatus(currentItem, 'rejected'); setIsViewing(false); }}
                       className="flex-1 py-5 bg-white text-red-500 font-black text-[10px] uppercase tracking-widest hover:bg-red-50 transition-all rounded-full border border-red-100 cursor-pointer"
                     >

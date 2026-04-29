@@ -75,7 +75,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
 
               {/* Managed Image Box */}
               <div className="relative mb-20 max-w-3xl mx-auto">
-                <div 
+                <div
                   className="w-full h-[250px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl bg-slate-50 border border-slate-100 cursor-zoom-in relative group"
                   onClick={() => setIsFullscreenImage(true)}
                 >
@@ -91,7 +91,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Repositioned Floating Icon */}
                 <div className="absolute -bottom-6 left-8 w-16 h-16 bg-slate-900 text-secondary flex items-center justify-center rounded-xl shadow-2xl z-20 border-4 border-white">
                   {(() => {
@@ -138,7 +138,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   {activeServiceData.title}
                 </h1>
 
-                <div 
+                <div
                   className="text-[14px] text-slate-700 font-medium leading-[1.8] mb-16 prose prose-slate max-w-none"
                   style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeServiceData.content || activeServiceData.desc || "") }}
@@ -251,7 +251,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   </div>
                 </div>
                 <div className="p-8 flex-grow">
-                  <div 
+                  <div
                     className="text-sm text-black font-bold leading-relaxed mb-6 prose prose-sm line-clamp-3"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(service.desc) }}
                   />

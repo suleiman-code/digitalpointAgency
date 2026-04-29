@@ -139,7 +139,8 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                 </h1>
 
                 <div 
-                  className="text-slate-700 font-medium leading-[1.8] mb-16 prose prose-slate max-w-none"
+                  className="text-[14px] text-slate-700 font-medium leading-[1.8] mb-16 prose prose-slate max-w-none"
+                  style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeServiceData.content || activeServiceData.desc || "") }}
                 />
 

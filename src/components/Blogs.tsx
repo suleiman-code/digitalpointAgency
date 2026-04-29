@@ -70,7 +70,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
             exit={{ opacity: 0, scale: 0.98 }}
             className="fixed inset-0 z-[100] bg-white overflow-y-auto"
           >
-            <div className="max-w-[1000px] mx-auto px-6 py-20">
+            <div className="max-w-[1000px] mx-auto px-4 py-8 md:px-6 md:py-20">
               <button
                 onClick={() => setIsReading(false)}
                 className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-12 transition-colors group border-none bg-transparent cursor-pointer"
@@ -80,7 +80,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
               </button>
 
               <div className="relative mb-20 max-w-3xl mx-auto">
-                <div 
+                <div
                   className="w-full h-[250px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl bg-slate-50 border border-slate-100 cursor-zoom-in relative group"
                   onClick={() => setIsFullscreenImage(true)}
                 >
@@ -134,13 +134,15 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   {activePost.title}
                 </h1>
 
-                <div className="prose prose-slate max-w-none">
+                <div className="prose prose-slate max-w-none overflow-hidden">
                   <div 
-                    className="text-[12px] text-black font-bold leading-relaxed mb-12 border-l-4 border-secondary pl-8"
+                    className="text-[14px] text-black font-bold leading-relaxed mb-12 border-l-4 border-secondary pl-8"
+                    style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.excerpt) }}
                   />
                   <div 
-                    className="text-[12px] text-slate-700 leading-relaxed font-medium"
+                    className="text-[14px] text-slate-700 leading-relaxed font-medium"
+                    style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.desc || activePost.content || "") }}
                   />
                 </div>
@@ -176,19 +178,19 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 }}
                 className={cn(
                   "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
-                  isActive 
-                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl" 
+                  isActive
+                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl"
                     : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
                 )}
               >
                 <div className="aspect-[4/3] overflow-hidden relative">
-                  <img 
-                    src={post.image} 
-                    alt={post.title} 
+                  <img
+                    src={post.image}
+                    alt={post.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.3 }}
@@ -199,7 +201,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 </div>
 
                 <div className="p-5 md:p-8 flex flex-col flex-grow">
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
@@ -215,7 +217,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                     {post.title}
                   </h2>
 
-                  <div 
+                  <div
                     className="text-[12px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-3"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.excerpt || post.desc || post.content || "") }}
                   />
@@ -225,7 +227,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                       <User className="w-4 h-4 text-slate-400" />
                       {post.author}
                     </span>
-                    <div 
+                    <div
                       className={cn(
                         "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
                         isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"

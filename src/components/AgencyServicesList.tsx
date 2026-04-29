@@ -133,7 +133,8 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   </h3>
 
                   <div 
-                    className="text-[12px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-2"
+                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-2"
+                    style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(service.desc) }}
                   />
 

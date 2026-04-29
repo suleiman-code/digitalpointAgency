@@ -66,14 +66,15 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           
           {/* Left Content */}
-          <div className="max-w-xl order-2 lg:order-1">
-            <AnimatePresence mode="wait">
+          <div className="max-w-xl order-2 lg:order-1 relative min-h-[350px] flex items-center">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={current}
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, x: -50 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, x: 50, position: "absolute" }}
+                transition={{ duration: 1.5, ease: "easeInOut" }}
+                className="w-full"
               >
                 <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-[2.85rem] font-black leading-[1.15] tracking-tighter text-[#1e293b] mb-6">
                   {slides[current].titlePart1}{" "}
@@ -112,15 +113,15 @@ export default function Hero() {
           </div>
 
           {/* Right Image with Feathered Edges */}
-          <div className="relative order-1 lg:order-2 flex justify-start lg:-ml-12">
-            <AnimatePresence mode="wait">
+          <div className="relative order-1 lg:order-2 flex justify-start lg:-ml-12 min-h-[300px] md:min-h-[400px] items-center">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={current}
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, x: -50 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                className="relative z-10 w-full max-w-[550px]"
+                exit={{ opacity: 0, x: 50, position: "absolute" }}
+                transition={{ duration: 1.5, ease: "easeInOut" }}
+                className="z-10 w-full max-w-[550px]"
               >
                 <div 
                   className="relative overflow-hidden aspect-[4/3] flex items-center justify-center"

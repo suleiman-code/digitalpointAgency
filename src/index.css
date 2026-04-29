@@ -111,7 +111,7 @@
   .prose {
     color: var(--color-slate-800);
     line-height: 1.8;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .prose p {
@@ -161,6 +161,13 @@
     color: var(--color-slate-600);
     margin: 2em 0;
     font-weight: 500;
+  }
+
+  /* Global fix for word cutting */
+  .prose, .prose * {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
   }
 }
 

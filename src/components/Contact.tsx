@@ -5,7 +5,8 @@ export default function Contact() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    company: "",
+    companyName: "",
+    url: "",
     message: ""
   });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -25,7 +26,7 @@ export default function Contact() {
 
       if (response.ok) {
         setStatus("success");
-        setFormData({ name: "", email: "", company: "", message: "" });
+        setFormData({ name: "", email: "", companyName: "", url: "", message: "" });
       } else {
         setStatus("error");
       }
@@ -47,9 +48,9 @@ export default function Contact() {
             </p>
 
             <div className="space-y-6 sm:space-y-8">
-              <ContactInfoItem icon={Mail} label="Performance Inquiry" value="command@digitalpoint.systems" />
-              <ContactInfoItem icon={Phone} label="Priority Support" value="+1 (555) 000-DPNT" />
-              <ContactInfoItem icon={MapPin} label="Agency HQ" value="100 Tech Plaza, San Francisco, CA" />
+              <ContactInfoItem icon={Mail} label="Performance Inquiry" value="info@digitalpointllc.com" />
+              <ContactInfoItem icon={Phone} label="Priority Support" value="+1 267 452 3317" />
+              <ContactInfoItem icon={MapPin} label="Agency HQ" value="325 CHESTNUT ST SUITE 876 #232, PHILADELPHIA, PA 19106" />
             </div>
           </div>
 
@@ -72,13 +73,24 @@ export default function Contact() {
                 />
               </div>
               
-              <FormInput 
-                label="Company / Website URL" 
-                placeholder="https://company.com" 
-                type="text" 
-                value={formData.company}
-                onChange={(val: string) => setFormData({ ...formData, company: val })}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormInput 
+                  label="Company Name" 
+                  placeholder="Acme Corp" 
+                  type="text" 
+                  value={formData.companyName}
+                  onChange={(val: string) => setFormData({ ...formData, companyName: val })}
+                  required={true}
+                />
+                <FormInput 
+                  label="Company / Website URL" 
+                  placeholder="https://company.com (Optional)" 
+                  type="text" 
+                  value={formData.url}
+                  onChange={(val: string) => setFormData({ ...formData, url: val })}
+                  required={false}
+                />
+              </div>
 
               <div className="space-y-2">
                 <label className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">Message</label>
@@ -122,7 +134,7 @@ function ContactInfoItem({ icon: Icon, label, value }: any) {
   );
 }
 
-function FormInput({ label, placeholder, type, value, onChange }: any) {
+function FormInput({ label, placeholder, type, value, onChange, required = true }: any) {
   return (
     <div className="space-y-2">
       <label className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
@@ -131,7 +143,7 @@ function FormInput({ label, placeholder, type, value, onChange }: any) {
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        required
+        required={required}
         className="w-full bg-white border border-slate-200 rounded-[4px] px-3 sm:px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-secondary transition-colors"
       />
     </div>

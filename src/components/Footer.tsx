@@ -23,22 +23,6 @@ export default function Footer({ onHomeClick, onAboutClick, onServicesClick, onB
               Engineering high-performance marketing protocols for global enterprise brands. 
               The architectural backbone of modern digital growth.
             </p>
-            <div className="flex gap-4">
-              {[
-                { Icon: Twitter, href: "#" },
-                { Icon: Linkedin, href: "#" },
-                { Icon: Github, href: "#" },
-                { Icon: Instagram, href: "#" }
-              ].map((social, i) => (
-                <a 
-                  key={i} 
-                  href={social.href}
-                  className="w-12 h-12 rounded-full bg-slate-900/10 border border-slate-900/20 flex items-center justify-center hover:bg-brand hover:border-brand hover:scale-110 transition-all duration-300 group"
-                >
-                  <social.Icon className="w-5 h-5 text-slate-800 group-hover:text-white transition-colors" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Quick Links */}
@@ -70,13 +54,17 @@ export default function Footer({ onHomeClick, onAboutClick, onServicesClick, onB
           <div className="lg:col-span-4">
             <h4 className="text-slate-900 text-[11px] font-black uppercase tracking-[0.4em] mb-8">Direct Access</h4>
             <ul className="space-y-6">
-              <li className="flex items-start gap-4">
+              <li className="flex items-start gap-4 group">
                 <Mail className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
-                <div className="text-sm font-black text-slate-800 break-all">command@digitalpoint.systems</div>
+                <a href="mailto:info@digitalpointllc.com" className="text-sm font-black text-slate-800 hover:text-brand transition-colors no-underline">info@digitalpointllc.com</a>
+              </li>
+              <li className="flex items-start gap-4 group">
+                <Phone className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
+                <a href="tel:+12674523317" className="text-sm font-black text-slate-800 hover:text-brand transition-colors no-underline">+1 267 452 3317</a>
               </li>
               <li className="flex items-start gap-4">
                 <MapPin className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
-                <div className="text-sm font-black text-slate-800 leading-relaxed uppercase tracking-wider">Global Operations Hub <br />Digital Corridor</div>
+                <div className="text-sm font-black text-slate-800 leading-relaxed uppercase tracking-wider">325 CHESTNUT ST SUITE 876 #232, <br />PHILADELPHIA, PA 19106</div>
               </li>
             </ul>
           </div>

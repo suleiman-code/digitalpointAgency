@@ -137,7 +137,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate-50">
       <Helmet>
         <title>
           {currentPage === "home" ? "Digital Point | Performance Marketing Agency" : 

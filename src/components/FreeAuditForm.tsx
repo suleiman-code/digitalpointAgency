@@ -9,6 +9,7 @@ export default function FreeAuditForm() {
     const form = e.target as HTMLFormElement;
     const formData = {
       name: (form.elements.namedItem('name') as HTMLInputElement).value,
+      email: (form.elements.namedItem('email') as HTMLInputElement).value,
       url: (form.elements.namedItem('url') as HTMLInputElement).value,
       company: (form.elements.namedItem('company') as HTMLInputElement).value,
       goal: (form.elements.namedItem('goal') as HTMLTextAreaElement).value,
@@ -52,42 +53,57 @@ export default function FreeAuditForm() {
         ) : (
           <form onSubmit={handleSubmit} className="bg-slate-50 p-6 md:p-10 rounded-sm shadow-sm border border-slate-100 max-w-2xl mx-auto text-left">
             <div className="space-y-6">
-              <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="John Doe"
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="John Doe"
+                    className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Work Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="john@company.com"
+                    className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Website URL</label>
-                <input
-                  type="url"
-                  name="url"
-                  required
-                  placeholder="https://yourcompany.com"
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
-                />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Company Name</label>
+                  <input
+                    type="text"
+                    name="company"
+                    required
+                    placeholder="Acme Corp"
+                    className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Company / Website URL (Optional)</label>
+                  <input
+                    type="url"
+                    name="url"
+                    placeholder="https://company.com"
+                    className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
+                  />
+                </div>
               </div>
+
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Company / Agency Name</label>
-                <input
-                  type="text"
-                  name="company"
-                  required
-                  placeholder="Acme Corp"
-                  className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Primary Goal</label>
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Message</label>
                 <textarea
                   required
                   name="goal"
-                  placeholder="What are you trying to achieve? (e.g. Scaling ROAS, Better SEO, etc.)"
+                  placeholder="Tell us about your current marketing goals..."
                   rows={4}
                   className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300 resize-none"
                 />
@@ -97,7 +113,7 @@ export default function FreeAuditForm() {
                 type="submit"
                 className="w-full py-5 bg-secondary text-white font-black text-sm uppercase tracking-widest hover:bg-brand transition-all rounded-sm shadow-xl shadow-secondary/20 flex items-center justify-center gap-2 group mt-4 border-none cursor-pointer"
               >
-                Submit Audit Request
+                Submit Audit
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

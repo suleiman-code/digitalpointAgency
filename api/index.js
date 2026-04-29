@@ -61,7 +61,7 @@ const pick = (obj, keys) => {
 const ALLOWED_FIELDS = {
   services: ['title', 'desc', 'content', 'image', 'category', 'is_pinned'],
   blogs: ['title', 'excerpt', 'desc', 'content', 'category', 'image', 'author', 'date', 'is_pinned'],
-  testimonials: ['name', 'role', 'content', 'avatar', 'rating', 'video_url', 'status', 'approved', 'date', 'featured'],
+  testimonials: ['name', 'role', 'content', 'avatar', 'video_url', 'approved', 'is_pinned'],
   stats: ['label', 'value', 'suffix'],
   brands: ['name'],
 };
@@ -84,8 +84,8 @@ const diskStorage = multer.diskStorage({
 const memoryStorage = multer.memoryStorage();
 
 // Logic to decide storage based on environment
-const upload = multer({ 
-  storage: process.env.SUPABASE_URL ? memoryStorage : diskStorage 
+const upload = multer({
+  storage: process.env.SUPABASE_URL ? memoryStorage : diskStorage
 });
 
 // --- Supabase Client Initialization (Secure) ---
@@ -154,7 +154,7 @@ app.post('/api/services', requireAuth, async (req, res) => {
     try {
       const { data, error } = await supabase.from('services').insert([body]).select();
       if (!error && data) return res.status(201).json(data[0]);
-      
+
       if (error && error.code === 'PGRST204') {
         const altBody = { ...body };
         if (error.message.includes("'desc'")) delete altBody.desc;
@@ -177,7 +177,7 @@ app.put('/api/services/:id', requireAuth, async (req, res) => {
     try {
       const { data, error } = await supabase.from('services').update(body).eq('id', id).select();
       if (!error && data) return res.json(data[0] || { success: true });
-      
+
       if (error && error.code === 'PGRST204') {
         const altBody = { ...body };
         if (error.message.includes("'desc'")) delete altBody.desc;
@@ -224,7 +224,7 @@ app.post('/api/blogs', requireAuth, async (req, res) => {
     try {
       const { data, error } = await supabase.from('blogs').insert([body]).select();
       if (!error && data) return res.status(201).json(data[0]);
-      
+
       if (error && error.code === 'PGRST204') {
         const altBody = { ...body };
         if (error.message.includes("'desc'")) delete altBody.desc;
@@ -246,7 +246,7 @@ app.put('/api/blogs/:id', requireAuth, async (req, res) => {
     try {
       const { data, error } = await supabase.from('blogs').update(body).eq('id', req.params.id).select();
       if (!error && data) return res.json(data[0]);
-      
+
       if (error && error.code === 'PGRST204') {
         const altBody = { ...body };
         if (error.message.includes("'desc'")) delete altBody.desc;
@@ -292,7 +292,10 @@ app.get('/api/testimonials', async (req, res) => {
     try {
       // Sort by id descending to show newest submissions first
       const { data, error } = await supabase.from('testimonials').select('*').order('id', { ascending: false });
-      if (!error && data) return res.json(data);
+      if (!error && data) {
+        console.log(`FETCHED ${data.length} testimonials from Supabase`);
+        return res.json(data);
+      }
       console.error('Testimonials fetch error:', error);
     } catch (err) { console.error('Testimonials exception:', err); }
   }
@@ -301,10 +304,11 @@ app.get('/api/testimonials', async (req, res) => {
 
 app.post('/api/testimonials', async (req, res) => {
   const body = pick(req.body, ALLOWED_FIELDS.testimonials);
-  body.status = 'pending';
   body.approved = false;
+  body.is_pinned = false;
   if (isSupabaseConfigured) {
     try {
+      console.log("FINAL INSERT BODY:", body);
       const { data, error } = await supabase.from('testimonials').insert([body]).select();
       if (!error && data) return res.status(201).json(data[0]);
       console.error('Testimonial insert error:', error);
@@ -324,7 +328,7 @@ app.put('/api/testimonials/:id', requireAuth, async (req, res) => {
     if (!error) return res.json({ success: true });
     console.error('Supabase update error:', error);
   }
-  
+
   const numId = parseInt(id);
   testimonials = testimonials.map(t => t.id === numId ? { ...t, ...updateData } : t);
   res.json({ success: true });
@@ -364,8 +368,8 @@ app.put('/api/stats/:id', requireAuth, async (req, res) => {
 
 // Brands
 let brands = [
-  { id: 1, name: "TECHNOCORE" }, { id: 2, name: "LUMINA" }, { id: 3, name: "AXIS" }, 
-  { id: 4, name: "VERTEX" }, { id: 5, name: "OMNICRON" }, { id: 6, name: "SPECTRA" }, 
+  { id: 1, name: "TECHNOCORE" }, { id: 2, name: "LUMINA" }, { id: 3, name: "AXIS" },
+  { id: 4, name: "VERTEX" }, { id: 5, name: "OMNICRON" }, { id: 6, name: "SPECTRA" },
   { id: 7, name: "NEVADA" }, { id: 8, name: "QUANTUM" }, { id: 9, name: "NEXUS" }, { id: 10, name: "ORIZON" }
 ];
 
@@ -454,7 +458,7 @@ app.post('/api/upload', requireAuth, upload.single('file'), async (req, res) => 
     const fileUrl = `/uploads/${req.file.filename}`;
     return res.json({ url: fileUrl });
   }
-  
+
   res.status(400).json({ error: 'Upload failed and cloud storage not configured' });
 });
 

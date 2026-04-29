@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, Calendar, ChevronDown, User } from "lucide-center";
+import { ArrowRight, Calendar, ChevronDown, User } from "lucide-react";
 import { blogPosts } from "./Blogs";
 import { cn, sanitizeHtml } from "../lib/utils";
 
@@ -8,7 +8,7 @@ import { cn, sanitizeHtml } from "../lib/utils";
 import { Star, ArrowRight as ArrowIcon, User as UserIcon } from "lucide-react";
 
 export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: number) => void }) {
-  const [allBlogs, setAllBlogs] = useState<any[]>([]);
+  const [allBlogs, setAllBlogs] = useState<any[]>(blogPosts);
   const [visibleCount, setVisibleCount] = useState(6);
   const [activeId, setActiveId] = useState<number | null>(null);
 
@@ -78,15 +78,25 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-[10px] font-bold text-slate-700 uppercase tracking-widest border border-slate-100">
+                  <motion.div 
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ delay: (idx % 3) * 0.1 + 0.3 }}
+                    className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-[10px] font-bold text-slate-700 uppercase tracking-widest border border-slate-100"
+                  >
                     {post.category || "Insight"}
-                  </div>
+                  </motion.div>
                 </div>
 
-                <div className="p-8 flex flex-col flex-grow">
-                  <div className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4">
+                <div className="p-5 md:p-8 flex flex-col flex-grow">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: (idx % 3) * 0.1 + 0.4 }}
+                    className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4"
+                  >
                     {post.category || "Professional Article"}
-                  </div>
+                  </motion.div>
 
                   <h3 className={cn(
                     "text-xl font-black mb-4 line-clamp-2 transition-colors",
@@ -107,7 +117,7 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                     </span>
                     <div 
                       className={cn(
-                        "px-6 py-2.5 font-black text-[12px] rounded-xl transition-all flex items-center gap-2",
+                        "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
                         isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
                       )}
                     >

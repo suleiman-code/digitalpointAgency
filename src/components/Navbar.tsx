@@ -13,7 +13,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
           <img
             src="/uploads/logo.png"
             alt="Digital Point Logo"
-            className="h-[94px] md:h-[190px] w-auto object-contain transition-all duration-300"
+            className="h-12 md:h-[190px] w-auto object-contain transition-all duration-300"
           />
         </div>
 

@@ -64,10 +64,10 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
             exit={{ opacity: 0, scale: 0.98 }}
             className="fixed inset-0 z-[100] bg-white overflow-y-auto"
           >
-            <div className="max-w-[1000px] mx-auto px-6 py-12 md:py-20">
+            <div className="max-w-[1000px] mx-auto px-4 py-8 md:px-6 md:py-20">
               <button
                 onClick={() => setIsViewingDetail(false)}
-                className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-12 transition-colors group border-none bg-transparent cursor-pointer"
+                className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-[10px] md:text-xs uppercase tracking-widest mb-8 md:mb-12 transition-colors group border-none bg-transparent cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
                 Return to Dashboard
@@ -134,7 +134,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   <div className="text-secondary text-[12px] font-black uppercase tracking-[0.4em]">Service Overview</div>
                 </div>
 
-                <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-12 leading-tight">
+                <h1 className="text-2xl md:text-5xl font-black text-slate-900 tracking-tighter mb-8 md:mb-12 leading-tight">
                   {activeServiceData.title}
                 </h1>
 

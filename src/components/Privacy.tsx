@@ -63,7 +63,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
           <div className="p-8 bg-slate-50 border border-slate-100 rounded-sm mt-16">
             <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest mb-4 text-left">Compliance Standards</h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Our operations are fully compliant with GDPR, CCPA, and global digital safety standards. For specific data requests or deletion inquiries, please contact our Security Hub at command@digitalpoint.systems.
+              Our operations are fully compliant with GDPR, CCPA, and global digital safety standards. For specific data requests or deletion inquiries, please contact our Security Hub at info@digitalpointllc.com.
             </p>
           </div>
         </div>

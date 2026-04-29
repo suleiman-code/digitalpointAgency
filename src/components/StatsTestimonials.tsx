@@ -12,13 +12,17 @@ export default function StatsTestimonials() {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        console.log("Fetching testimonials from API...");
         const [tRes, sRes] = await Promise.all([
           fetch('/api/testimonials'),
           fetch('/api/stats')
         ]);
         const tData = await tRes.json();
         const sData = await sRes.json();
-        setTestimonials(tData.filter((t: any) => t.approved));
+        console.log(`Retrieved ${tData.length} total testimonials. Filtering for approved ones...`);
+        const approvedOnly = tData.filter((t: any) => t.approved);
+        console.log(`${approvedOnly.length} testimonials are approved and will be displayed.`);
+        setTestimonials(approvedOnly);
         setStats(sData);
       } catch (err) {
         console.error("Failed to fetch results:", err);

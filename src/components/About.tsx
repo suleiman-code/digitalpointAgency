@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Target, Users, Shield, Zap, ArrowLeft, Trophy, Heart, Globe } from 'lucide-react';
+import { ArrowLeft, Heart, Globe, BarChart3, Rocket, MapPin, Phone, Mail } from 'lucide-react';
+import FreeAuditForm from './FreeAuditForm';
 
 interface AboutProps {
   onBack: () => void;
@@ -8,38 +9,17 @@ interface AboutProps {
 
 export default function About({ onBack }: AboutProps) {
   const stats = [
-    { label: "Successful Projects", value: "250+", icon: Trophy },
-    { label: "Expert Personnel", value: "45+", icon: Users },
-    { label: "Global Reach", value: "12+", icon: Globe },
-    { label: "Happy Partners", value: "100%", icon: Heart }
-  ];
-
-  const values = [
-    {
-      title: "Data-Driven Precision",
-      desc: "We don't guess. Every strategy is backed by deep analytics and performance metrics to ensure maximum ROI.",
-      icon: Target,
-      color: "text-secondary"
-    },
-    {
-      title: "Enterprise Security",
-      desc: "Your data and reputation are protected by our advanced security protocols and ethical marketing standards.",
-      icon: Shield,
-      color: "text-blue-500"
-    },
-    {
-      title: "Rapid Execution",
-      desc: "In the digital age, speed is everything. We deploy high-performance systems with lightning fast turnaround.",
-      icon: Zap,
-      color: "text-amber-500"
-    }
+    { label: "Revenue Managed", value: "$50M+", icon: BarChart3 },
+    { label: "Growth Protocols", value: "150+", icon: Rocket },
+    { label: "Global Markets", value: "12+", icon: Globe },
+    { label: "Partner Retention", value: "98%", icon: Heart }
   ];
 
   return (
     <div className="min-h-screen bg-white pt-24 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
-        <button 
+        <button
           onClick={onBack}
           className="flex items-center gap-2 text-slate-400 hover:text-secondary transition-colors mb-8 font-black text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
         >
@@ -47,57 +27,80 @@ export default function About({ onBack }: AboutProps) {
         </button>
 
         {/* Hero Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-12">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="text-left"
           >
-            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.3em] mb-4 block">Our Origin Story</span>
+            <span className="text-[10px] font-black text-brand uppercase tracking-[0.3em] mb-4 block">Digital Growth Studio</span>
             <h1 className="text-5xl sm:text-7xl font-black text-slate-900 uppercase tracking-tighter leading-[0.9] mb-8">
-              Architecting <br /> <span className="text-secondary">Digital</span> Superiority.
+              Engineered for <br /> <span className="text-secondary">Market</span> Domination.
             </h1>
-            <p className="text-lg text-slate-600 font-medium leading-relaxed mb-8 max-w-xl">
-              Founded in 2018, Digital Point emerged as a response to the chaotic landscape of traditional marketing. We saw a need for a more technical, surgical approach to digital growth.
+            <p className="text-lg text-slate-600 font-medium leading-relaxed mb-6 max-w-xl">
+              We deploy a high-performance suite of growth protocols engineered to command authority across the digital landscape:
             </p>
-            <p className="text-slate-500 leading-relaxed mb-12 max-w-xl">
-              Today, we are a high-performance agency that combines software engineering principles with advanced psychology to build marketing systems that don't just "advertise"—they dominate.
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-10 max-w-xl">
+              {[
+                "SEO Services",
+                "PPC/Paid Advertising",
+                "Social Media Marketing",
+                "Content Marketing",
+                "Web Design & Development",
+                "Email & SMS Marketing",
+                "AI Services"
+              ].map((service, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-brand" />
+                  <span className="text-sm font-black text-slate-800 uppercase tracking-wide">{service}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-slate-500 leading-relaxed max-w-xl">
+              Our architectural approach ensures surgical execution across every specialized discipline, transforming your digital presence into a revenue engine.
             </p>
           </motion.div>
 
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className="relative"
           >
-            <div className="aspect-square bg-slate-100 rounded-sm overflow-hidden relative shadow-2xl">
-              <motion.img 
+            <div
+              className="aspect-square bg-slate-100 rounded-sm overflow-hidden relative shadow-2xl"
+              style={{
+                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
+                maskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
+                WebkitMaskComposite: 'source-in',
+                maskComposite: 'intersect'
+              }}
+            >
+              <motion.img
                 initial={{ scale: 1.1 }}
                 whileInView={{ scale: 1 }}
                 transition={{ duration: 1.5 }}
-                src="/about.png" 
-                alt="Our Team"
+                src="/SEO.png"
+                alt="SEO Strategy Visualization"
                 className="w-full h-full object-cover transition-all duration-700"
               />
-              <div className="absolute inset-0 bg-secondary/10 mix-blend-overlay" />
+              <div className="absolute inset-0 bg-secondary/5 mix-blend-overlay" />
             </div>
-            {/* Floating Monitoring Badge */}
-            <motion.div 
+            <motion.div
               initial={{ y: 20, opacity: 0 }}
               whileInView={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="absolute -top-10 -right-10 bg-secondary p-8 shadow-2xl rounded-sm hidden sm:block"
+              className="absolute -top-10 -right-10 bg-slate-900 p-8 shadow-2xl rounded-sm hidden sm:block border-4 border-white"
             >
-              <div className="text-4xl font-black text-white mb-1">24/7</div>
-              <div className="text-[10px] font-black text-white/70 uppercase tracking-widest">System Monitoring</div>
+              <div className="text-4xl font-black text-secondary mb-1">99.9%</div>
+              <div className="text-[10px] font-black text-white/70 uppercase tracking-widest">Efficiency Rating</div>
             </motion.div>
           </motion.div>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-32">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
           {stats.map((stat, i) => (
-            <motion.div 
+            <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -105,48 +108,49 @@ export default function About({ onBack }: AboutProps) {
               transition={{ delay: i * 0.1 }}
               className="bg-slate-50 p-8 rounded-sm border border-slate-100 text-center"
             >
-              <stat.icon className="w-8 h-8 text-secondary mx-auto mb-4" />
+              <stat.icon className="w-8 h-8 text-brand mx-auto mb-4" />
               <div className="text-3xl font-black text-slate-900 mb-1">{stat.value}</div>
               <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</div>
             </motion.div>
           ))}
         </div>
 
-        {/* Values Section */}
-        <div className="bg-secondary/10 rounded-sm p-12 sm:p-20 text-center relative overflow-hidden mb-32 border border-secondary/20">
-          <div className="relative z-10">
-            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.3em] mb-4 block">Our Core DNA</span>
-            <h2 className="text-4xl sm:text-6xl font-black text-slate-900 uppercase tracking-tighter mb-16">Principles that Drive Growth</h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-              {values.map((val, i) => (
-                <div key={i} className="space-y-6 text-center md:text-left">
-                <motion.div
-                  whileHover={{ y: -10 }}
-                  className={`w-16 h-16 ${val.color} bg-white/5 rounded-sm flex items-center justify-center mx-auto md:mx-0 transition-transform`}
-                >
-                  <val.icon className="w-8 h-8" />
-                </motion.div>
-                  <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">{val.title}</h3>
-                  <p className="text-slate-600 text-sm leading-relaxed font-medium">
-                    {val.desc}
-                  </p>
-                </div>
-              ))}
+        {/* Connect Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16 border-y border-slate-100 py-12">
+          <div className="flex items-center gap-6 group">
+            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-brand border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
+              <Mail className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Performance Inquiry</div>
+              <a href="mailto:info@digitalpointllc.com" className="text-lg font-black text-slate-900 hover:text-brand transition-colors no-underline">info@digitalpointllc.com</a>
             </div>
           </div>
-          {/* Abstract Background Element */}
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-secondary/5 -skew-x-12 translate-x-1/2" />
+
+          <div className="flex items-center gap-6 group">
+            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-brand border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
+              <Phone className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Priority Support</div>
+              <a href="tel:+12674523317" className="text-lg font-black text-slate-900 hover:text-brand transition-colors no-underline">+1 267 452 3317</a>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-6 group">
+            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-brand border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Agency HQ</div>
+              <div className="text-sm font-black text-slate-900 uppercase leading-tight">325 CHESTNUT ST SUITE 876 #232, PHILADELPHIA, PA 19106</div>
+            </div>
+          </div>
         </div>
 
-        {/* Mission Statement */}
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-8">
-            Mission: To accelerate the digital transformation of world-changing brands.
-          </h2>
-          <p className="text-slate-500 font-medium leading-relaxed">
-            We don't just provide services; we build partnerships based on radical transparency and measurable success. Our goal is to make every brand we touch the undisputed leader in its category.
-          </p>
+        {/* Free Audit Section */}
+        <div className="mb-20">
+          <FreeAuditForm />
         </div>
       </div>
     </div>

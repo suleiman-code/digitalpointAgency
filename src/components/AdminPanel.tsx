@@ -138,36 +138,46 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   };
 
   const toggleFeatured = async (item: any) => {
-    const isBlog = activeTab === 'blogs' || activeTab === 'services';
-    const fieldName = isBlog ? 'is_pinned' : 'featured';
+    const fieldName = 'is_pinned';
     const newValue = !item[fieldName];
+
+    // Optimistic Update: Update UI immediately
+    setItems(prev => prev.map(i => i.id === item.id ? { ...i, [fieldName]: newValue } : i));
+
     try {
+      const headers = await getAuthHeaders();
       const res = await fetch(`/api/${activeTab}/${item.id}`, {
         method: 'PUT',
         headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+          ...headers,
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ ...item, [fieldName]: newValue }),
       });
       if (res.ok) {
-        setItems(items.map(i => i.id === item.id ? { ...i, [fieldName]: newValue } : i));
         setNotification({ type: 'success', message: `Entry ${newValue ? 'pinned' : 'unpinned'} successfully` });
+      } else {
+        // Revert on error
+        setItems(prev => prev.map(i => i.id === item.id ? { ...i, [fieldName]: !newValue } : i));
+        setNotification({ type: 'error', message: 'Failed to update status' });
       }
     } catch (e) {
-      setNotification({ type: 'error', message: 'Failed to update status' });
+      // Revert on error
+      setItems(prev => prev.map(i => i.id === item.id ? { ...i, [fieldName]: !newValue } : i));
+      setNotification({ type: 'error', message: 'Network error' });
     }
   };
 
   const setStatus = async (item: any, status: 'approved' | 'rejected') => {
-    setItems(prev => prev.map(i => i.id === item.id ? { ...i, status, approved: status === 'approved' } : i));
+    // Optimistic update
+    setItems(prev => prev.map(i => i.id === item.id ? { ...i, approved: status === 'approved' } : i));
     
     try {
       const headers = await getAuthHeaders();
       const res = await fetch(`/api/testimonials/${item.id}`, {
         method: "PUT",
         headers,
-        body: JSON.stringify({ ...item, status, approved: status === 'approved' }),
+        body: JSON.stringify({ ...item, approved: status === 'approved' }),
       });
       if (!res.ok) fetchItems();
     } catch (e) {
@@ -240,12 +250,12 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       `}</style>
 
       {/* Mobile Header */}
-      <div className="md:hidden bg-white border-b border-slate-100 p-6 flex justify-between items-center sticky top-0 z-[1100]">
-        <div className="flex items-baseline gap-0.5">
-          <span className="text-xl font-black tracking-tighter text-slate-900">DIGITAL</span>
-          <span className="text-xl font-black tracking-tighter text-brand">POINT</span>
+      <div className="md:hidden bg-secondary border-b border-white/10 p-4 flex justify-between items-center sticky top-0 z-[1100]">
+        <div className="flex items-center gap-2">
+          <img src="/uploads/logo.png" className="h-8 w-auto filter brightness-0 invert" alt="DP" />
+          <span className="text-sm font-black tracking-widest text-white uppercase">Studio</span>
         </div>
-        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 text-slate-400 hover:text-slate-900 border-none bg-transparent cursor-pointer transition-colors">
+        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 text-white/60 hover:text-white border border-white/10 bg-white/5 rounded-lg cursor-pointer transition-colors">
           <Layout className="w-5 h-5" />
         </button>
       </div>
@@ -255,14 +265,21 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         "fixed inset-0 z-[1050] bg-secondary border-r border-white/10 flex flex-col transition-transform duration-500 md:relative md:translate-x-0 md:w-72 md:inset-auto shadow-2xl overflow-y-auto custom-scrollbar",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
+        {/* Mobile Sidebar Close */}
+        <div className="md:hidden flex justify-end p-6">
+          <button onClick={() => setIsSidebarOpen(false)} className="p-3 text-white/40 hover:text-white border border-white/10 rounded-full">
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
         <div className="p-8 hidden md:block text-left">
           <div className="flex flex-col items-center mb-6">
             <div className="p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl mb-4 group transition-all hover:bg-white/20">
               <img 
                 src="/uploads/logo.png" 
                 alt="Digital Point Logo" 
-                className="h-20 w-auto object-contain filter brightness-0 invert" 
-                onClick={onLogout}
+                className="h-20 w-auto object-contain filter brightness-0 invert cursor-pointer" 
+                onClick={() => window.location.reload()}
               />
             </div>
             <p className="text-[10px] text-white/60 font-black uppercase tracking-[0.3em] flex items-center gap-2">
@@ -309,7 +326,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {/* Content Area */}
-      <div className="flex-grow p-8 md:p-16 overflow-y-auto bg-slate-50/50 relative">
+      <div className="flex-grow p-6 md:p-12 lg:p-16 overflow-y-auto bg-slate-50/50 relative">
         {/* Notifications */}
         <AnimatePresence>
           {notification && (
@@ -332,15 +349,15 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.03] pointer-events-none" />
         
         <div className="max-w-6xl mx-auto relative z-10">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-8 mb-20 text-left">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 mb-12 md:mb-20 text-left">
             <div>
-              <h1 className="text-4xl md:text-5xl font-black text-slate-950 tracking-tighter uppercase leading-none">
+              <h1 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tighter uppercase leading-none">
                 {activeTab === "blogs" ? "Insights" : activeTab === "services" ? "Capabilities" : activeTab}
               </h1>
               <div className="flex items-center gap-3 mt-4">
                 <div className="h-[1px] w-8 bg-secondary" />
                 <p className="text-slate-400 font-bold text-[10px] uppercase tracking-[0.2em]">
-                  Managing {items.length} active entries
+                  {items.length} active entries
                 </p>
               </div>
             </div>
@@ -399,42 +416,30 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   return true;
                 })
                 .map((item) => (
-                <div key={item.id} className="group bg-white border border-slate-100/80 p-8 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20">
-                  {/* ... rest of the item mapping ... */}
-                  <div className="flex items-center gap-8 text-left">
+                <div key={item.id} className="group bg-white border border-slate-100/80 p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20 gap-6">
+                  <div className="flex items-center gap-4 md:gap-8 text-left w-full">
                     {activeTab !== "stats" && activeTab !== "testimonials" && activeTab !== "brands" && (
-                      <div className="w-24 h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 group-hover:scale-105 transition-transform">
+                      <div className="w-16 h-12 md:w-24 md:h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 group-hover:scale-105 transition-transform">
                         <img src={item.image} className="w-full h-full object-cover" />
                       </div>
                     )}
-                    <div>
+                    <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-3 mb-1">
-                        <h3 className="text-lg font-black text-slate-900 uppercase tracking-tighter">{item.title || item.name || item.label}</h3>
+                        <h3 className="text-[13px] font-extrabold text-slate-900 uppercase tracking-tight truncate">{item.title || item.name || item.label}</h3>
                         {activeTab === "testimonials" && (!item.status || item.status === "pending") && (
                           <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" title="Pending Review" />
                         )}
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
                           {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.role || "Entry"}
                         </span>
-                        {item.date && (
-                          <>
-                            <div className="w-1 h-1 bg-slate-200 rounded-full" />
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{item.date}</span>
-                          </>
-                        )}
                       </div>
-                      {(activeTab === 'blogs' || activeTab === 'testimonials') && (
-                        <p className="text-[11px] text-slate-500 mt-2 line-clamp-1 max-w-md font-medium">
-                          {item.excerpt || (item.content ? item.content.replace(/<[^>]*>/g, '') : '') || (item.desc ? item.desc.replace(/<[^>]*>/g, '') : '')}
-                        </p>
-                      )}
                     </div>
                   </div>
                   
-                  <div className="flex items-center gap-3 mt-6 sm:mt-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {activeTab === "testimonials" && (!item.status || item.status === 'pending') && (
+                  <div className="flex items-center gap-3 mt-6 sm:mt-0 transition-opacity">
+                    {activeTab === "testimonials" && !item.approved && (
                       <div className="flex items-center bg-slate-50 p-1 rounded-full gap-1">
                         <button onClick={() => setStatus(item, 'approved')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-green-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
                           <CheckCircle2 className="w-4 h-4" />

@@ -217,6 +217,3 @@ export default function App() {
     </div>
   );
 }
-
-/ /   T r i g g e r i n g   V e r c e l   b u i l d  
- 

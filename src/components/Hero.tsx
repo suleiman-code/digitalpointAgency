@@ -11,14 +11,6 @@ const slides = [
     accent: "#e84e1b"
   },
   {
-    titlePart1: "Scalable",
-    titleHighlight: "Web Architecture",
-    titlePart2: "Systems: Engineering Modern Growth",
-    desc: "Delivering high-performance digital platforms that power global brands with advanced technical architecture.",
-    image: "/web.png",
-    accent: "#4bc2d3"
-  },
-  {
     titlePart1: "Algorithmic",
     titleHighlight: "Social Media",
     titlePart2: "Protocols: Building Brand Equity",
@@ -41,6 +33,14 @@ const slides = [
     desc: "Advanced email automation and sequence engineering designed to capture high-intent leads and drive conversions.",
     image: "/Email.png",
     accent: "#e84e1b"
+  },
+  {
+    titlePart1: "Scalable",
+    titleHighlight: "Web Architecture",
+    titlePart2: "Systems: Engineering Modern Growth",
+    desc: "Delivering high-performance digital platforms that power global brands with advanced technical architecture.",
+    image: "/web.png",
+    accent: "#4bc2d3"
   }
 ];
 

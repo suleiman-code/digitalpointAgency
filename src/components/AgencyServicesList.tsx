@@ -10,12 +10,7 @@ export const services = [
     image: "/SEO.png",
     category: "Search Engine"
   },
-  {
-    title: "Web Solutions",
-    desc: "Precision-engineered digital platforms and high-performance architecture designed for massive scale.",
-    image: "/web.png",
-    category: "Technical Growth"
-  },
+
   {
     title: "Social Media",
     desc: "Algorithmic distribution of high-impact creative that builds massive brand equity and engagement.",

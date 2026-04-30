@@ -104,10 +104,6 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                 {/* Image with Category Badge */}
                 <div 
                   className="aspect-[4/3] overflow-hidden relative"
-                  style={{
-                    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 25%)',
-                    maskImage: 'linear-gradient(to right, transparent 0%, black 25%)'
-                  }}
                 >
                   <img 
                     src={service.image} 

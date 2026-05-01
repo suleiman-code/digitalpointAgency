@@ -163,11 +163,18 @@
     font-weight: 500;
   }
 
-  /* Global fix for word cutting */
-  .prose, .prose * {
-    word-break: normal !important;
+  /* Global fix for word cutting - Aggressive */
+  *, .prose, .prose *, .line-clamp-2, .line-clamp-3, p, div, span, h1, h2, h3, h4, h5, h6 {
+    word-break: keep-all !important;
     overflow-wrap: break-word !important;
+    word-wrap: break-word !important;
     hyphens: none !important;
+    white-space: normal !important;
+  }
+
+  .no-word-cut {
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
   }
 }
 

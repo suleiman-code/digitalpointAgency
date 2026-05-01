@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import { cn, sanitizeHtml } from "../lib/utils";
+import { cn, sanitizeHtml, stripHtml } from "../lib/utils";
 
 export const services = [
   {
@@ -124,10 +124,10 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   </h3>
 
                   <div 
-                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-2"
-                    style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(service.desc) }}
-                  />
+                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-normal line-clamp-2 no-word-cut"
+                  >
+                    {stripHtml(service.desc)}
+                  </div>
 
                   <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
                     <span className="text-[14px] font-black text-slate-900">Contact Us</span>

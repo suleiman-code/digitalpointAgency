@@ -12,3 +12,19 @@ export function sanitizeHtml(html: string): string {
     ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class', 'style', 'color', 'size'],
   });
 }
+
+/** Strip all HTML tags and return plain text — safe for card previews/excerpts */
+export function stripHtml(html: string): string {
+  if (!html) return '';
+  return html
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/?(p|div|li|h[1-6]|blockquote)[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}

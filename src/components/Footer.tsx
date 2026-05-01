@@ -1,89 +1,102 @@
-import { ArrowRight, Instagram, Twitter, Linkedin, Github, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
 
-export default function Footer({ onHomeClick, onAboutClick, onServicesClick, onBlogClick, onSectionClick, onAdminClick, onPrivacyClick, onTermsClick }: any) {
+export default function Footer() {
   return (
-    <footer className="relative bg-secondary/40 backdrop-blur-md pt-12 pb-8 overflow-hidden">
-      {/* Top Border Line */}
-      <div className="absolute top-0 left-0 w-full h-px bg-slate-900/10" />
-      
-      <div className="container px-6 mx-auto relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-16 mb-8">
-          {/* Brand Column */}
-          <div className="lg:col-span-4">
-            <div className="mb-4 group cursor-pointer" onClick={onHomeClick}>
-              <div className="group-hover:scale-105 transition-transform duration-500">
-                <img 
-                  src="/uploads/logo.png" 
-                  alt="Digital Point Logo" 
-                  className="h-[94px] md:h-[158px] w-auto object-contain transition-all"
-                />
+    <footer className="bg-[#bde4e9] pt-24 pb-12 border-t border-slate-200">
+      <div className="container px-6 mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16 mb-20">
+
+          {/* Brand Section */}
+          <div className="flex flex-col items-start lg:col-span-1">
+            <div className="flex items-center gap-3 mb-10 group cursor-default">
+              <img src="/logo.png" alt="Digital Point" className="h-14 w-auto object-contain" />
+              <div className="text-2xl font-black tracking-tighter leading-none flex items-center">
+                <span className="text-[#4bc2d3]">DIGITAL</span>
+                <span className="text-[#e84e1b]">POINT</span>
               </div>
             </div>
-            <p className="text-slate-800 text-lg font-bold leading-relaxed max-w-sm mb-10 uppercase tracking-wide opacity-80">
-              Engineering high-performance marketing protocols for global enterprise brands. 
-              The architectural backbone of modern digital growth.
+            <p className="text-[#1e293b] text-[14px] md:text-[15px] font-extrabold leading-relaxed max-w-sm mb-8 uppercase tracking-wide">
+              ENGINEERING HIGH-PERFORMANCE MARKETING PROTOCOLS FOR GLOBAL ENTERPRISE BRANDS. THE ARCHITECTURAL BACKBONE OF MODERN DIGITAL GROWTH.
             </p>
           </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-4">
-            <h4 className="text-slate-900 text-[11px] font-black uppercase tracking-[0.4em] mb-8">Navigation</h4>
-            <ul className="space-y-4">
-              {[
-                { label: "Systems Dashboard", action: onServicesClick },
-                { label: "Growth Protocols", action: () => onSectionClick("process") },
-                { label: "Live Statistics", action: () => onSectionClick("results") },
-                { label: "Insights & Logs", action: onBlogClick },
-                { label: "About Our Agency", action: onAboutClick },
-                { label: "Admin Control", action: onAdminClick }
-              ].map((link, i) => (
-                <li key={i}>
-                  <button 
-                    onClick={link.action} 
-                    className="text-slate-800 hover:text-brand transition-colors text-sm font-black uppercase tracking-wider flex items-center gap-3 group border-none bg-transparent cursor-pointer text-left"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-slate-900/20 group-hover:bg-brand transition-all" />
-                    {link.label}
-                  </button>
-                </li>
-              ))}
+          {/* Navigation */}
+          <div className="flex flex-col">
+            <h4 className="text-[13px] font-black uppercase tracking-[0.3em] text-[#1e293b] mb-10">Navigation</h4>
+            <ul className="space-y-5">
+              <FooterLink label="SYSTEMS DASHBOARD" />
+              <FooterLink label="GROWTH PROTOCOLS" />
+              <FooterLink label="LIVE STATISTICS" />
+              <FooterLink label="INSIGHTS & LOGS" />
+              <FooterLink label="ABOUT OUR AGENCY" />
+              <FooterLink label="ADMIN CONTROL" />
             </ul>
           </div>
 
-          {/* Contact Info */}
-          <div className="lg:col-span-4">
-            <h4 className="text-slate-900 text-[11px] font-black uppercase tracking-[0.4em] mb-8">Direct Access</h4>
-            <ul className="space-y-6">
-              <li className="flex items-start gap-4 group">
-                <Mail className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
-                <a href="mailto:info@digitalpointllc.com" className="text-sm font-black text-slate-800 hover:text-brand transition-colors no-underline">info@digitalpointllc.com</a>
+          {/* Direct Access */}
+          <div className="flex flex-col">
+            <h4 className="text-[13px] font-black uppercase tracking-[0.3em] text-[#1e293b] mb-10">Direct Access</h4>
+            <ul className="space-y-8">
+              <li className="flex items-center gap-4 group">
+                <a href="mailto:info@digitalpointllc.com" className="flex items-center gap-4 text-inherit no-underline group-hover:text-[#e84e1b] transition-colors">
+                  <div className="text-[#1e293b] group-hover:text-[#e84e1b] transition-colors">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <span className="text-[13px] text-[#1e293b] font-black tracking-wide uppercase">info@digitalpointllc.com</span>
+                </a>
+              </li>
+              <li className="flex items-center gap-4 group">
+                <a href="tel:+12674523317" className="flex items-center gap-4 text-inherit no-underline group-hover:text-[#e84e1b] transition-colors">
+                  <div className="text-[#1e293b] group-hover:text-[#e84e1b] transition-colors">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <span className="text-[13px] text-[#1e293b] font-black tracking-wide uppercase">+1 267 452 3317</span>
+                </a>
               </li>
               <li className="flex items-start gap-4 group">
-                <Phone className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
-                <a href="tel:+12674523317" className="text-sm font-black text-slate-800 hover:text-brand transition-colors no-underline">+1 267 452 3317</a>
-              </li>
-              <li className="flex items-start gap-4">
-                <MapPin className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
-                <div className="text-sm font-black text-slate-800 leading-relaxed uppercase tracking-wider">325 CHESTNUT ST SUITE 876 #232, <br />PHILADELPHIA, PA 19106</div>
+                <div className="text-[#1e293b] mt-1">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <span className="text-[13px] text-[#1e293b] font-black tracking-wide uppercase leading-relaxed">
+                  325 CHESTNUT ST SUITE 876 #232,<br />
+                  PHILADELPHIA, PA 19106
+                </span>
               </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-slate-900/10 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <p className="text-[10px] font-black text-slate-800 uppercase tracking-[0.3em] opacity-80">
-              © 2026 DIGITAL POINT SYSTEMS GROUP. ALL SYSTEMS OPERATIONAL.
-            </p>
+        <div className="pt-12 border-t border-[#a6d1d7] flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="text-[11px] font-black text-[#1e293b]/60 uppercase tracking-[0.2em] text-center md:text-left">
+            © 2026 DIGITAL POINT MARKETING AGENCY. ALL RIGHTS RESERVED.
           </div>
-          <div className="flex gap-10">
-            <button onClick={onPrivacyClick} className="text-[10px] font-black text-slate-800 hover:text-brand uppercase tracking-[0.2em] transition-colors opacity-80 border-none bg-transparent cursor-pointer">Privacy Security</button>
-            <button onClick={onTermsClick} className="text-[10px] font-black text-slate-800 hover:text-brand uppercase tracking-[0.2em] transition-colors opacity-80 border-none bg-transparent cursor-pointer">Protocol Terms</button>
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
+            <BottomLink label="PRIVACY POLICY" />
+            <BottomLink label="TERMS OF SERVICE" />
+            <BottomLink label="COOKIE POLICY" />
           </div>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterLink({ label }: { label: string }) {
+  return (
+    <li>
+      <a href="#" className="text-[13px] text-[#1e293b] hover:text-[#e84e1b] transition-colors font-black flex items-center gap-3 group no-underline tracking-wide uppercase">
+        <span className="w-2 h-2 bg-slate-400 group-hover:bg-[#e84e1b] transition-colors rounded-full" />
+        {label}
+      </a>
+    </li>
+  );
+}
+
+function BottomLink({ label }: { label: string }) {
+  return (
+    <a href="#" className="text-[11px] font-black text-[#1e293b]/60 hover:text-[#e84e1b] transition-colors no-underline uppercase tracking-[0.2em]">
+      {label}
+    </a>
   );
 }

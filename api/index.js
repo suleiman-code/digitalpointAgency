@@ -61,9 +61,9 @@ const pick = (obj, keys) => {
 const ALLOWED_FIELDS = {
   services: ['title', 'desc', 'content', 'image', 'category', 'is_pinned'],
   blogs: ['title', 'excerpt', 'desc', 'content', 'category', 'image', 'author', 'date', 'is_pinned'],
-  testimonials: ['name', 'role', 'content', 'avatar', 'video_url', 'approved', 'is_pinned'],
+  testimonials: ['name', 'position', 'company_site', 'feedback', 'approved', 'avatar', 'is_pinned'],
   stats: ['label', 'value', 'suffix'],
-  brands: ['name'],
+  brands: ['name', 'logo', 'website'],
 };
 app.use('/uploads', express.static('public/uploads'));
 
@@ -277,12 +277,36 @@ app.delete('/api/blogs/:id', requireAuth, async (req, res) => {
 });
 
 // Contact
-app.post('/api/contact', async (req, res) => {
+let contacts = [
+  { id: 1, name: "Sample Client", email: "client@example.com", companyName: "Acme Corp", message: "Interested in SEO services.", read: false, created_at: new Date().toISOString() }
+];
+
+app.get('/api/contacts', requireAuth, async (req, res) => {
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from('contacts').insert([req.body]);
+    const { data, error } = await supabase.from('contacts').select('*').order('created_at', { ascending: false });
+    if (!error) return res.json(data);
+  }
+  res.json([...contacts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
+});
+
+app.post('/api/contact', async (req, res) => {
+  const body = { ...req.body, read: false, created_at: new Date().toISOString() };
+  if (isSupabaseConfigured) {
+    const { error } = await supabase.from('contacts').insert([body]);
     if (error) console.error('Supabase contact error:', error);
   }
-  console.log('Received contact:', req.body);
+  contacts.push({ id: Date.now(), ...body });
+  console.log('Received contact:', body);
+  res.json({ success: true });
+});
+
+app.put('/api/contacts/:id/read', requireAuth, async (req, res) => {
+  const id = req.params.id;
+  if (isSupabaseConfigured) {
+    const { error } = await supabase.from('contacts').update({ read: true }).eq('id', id);
+    if (!error) return res.json({ success: true });
+  }
+  contacts = contacts.map(c => c.id == id ? { ...c, read: true } : c);
   res.json({ success: true });
 });
 

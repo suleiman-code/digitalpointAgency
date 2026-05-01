@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, CheckCircle2, Zap, Layout, Globe, BarChart3, Rocket, Target, Mail, Cpu, Search, Briefcase, TrendingUp, ShieldCheck, X, Maximize2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { services } from "./AgencyServicesList";
-import { cn, sanitizeHtml } from "../lib/utils";
+import { cn, sanitizeHtml, stripHtml } from "../lib/utils";
 import FreeAuditForm from "./FreeAuditForm";
 
 const iconMap: { [key: string]: any } = {
@@ -252,9 +252,10 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                 </div>
                 <div className="p-8 flex-grow">
                   <div
-                    className="text-sm text-black font-bold leading-relaxed mb-6 prose prose-sm line-clamp-3"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(service.desc) }}
-                  />
+                    className="text-sm text-slate-600 font-normal leading-relaxed mb-6 line-clamp-3 no-word-cut"
+                  >
+                    {stripHtml(service.desc)}
+                  </div>
                 </div>
                 <div className="p-6 bg-slate-50/80 border-t border-slate-100">
                   <button className={cn(

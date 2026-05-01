@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Marquee from "./components/Marquee";
+
 import ServiceGrid from "./components/ServiceGrid";
 import StatsTestimonials from "./components/StatsTestimonials";
 import Process from "./components/Process";
@@ -166,7 +166,7 @@ export default function App() {
         {currentPage === "home" ? (
           <>
             <div id="hero"><Hero /></div>
-            <Marquee />
+
             <div id="services">
               <AgencyServicesList onServiceClick={(title) => navigateToDashboard(title)} />
             </div>

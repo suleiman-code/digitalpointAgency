@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Calendar, ChevronDown, User } from "lucide-react";
 import { blogPosts } from "./Blogs";
-import { cn, sanitizeHtml } from "../lib/utils";
+import { cn, sanitizeHtml, stripHtml } from "../lib/utils";
 
 // Re-importing icons to ensure they exist
 import { Star, ArrowRight as ArrowIcon, User as UserIcon } from "lucide-react";
@@ -106,9 +106,10 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                   </h3>
 
                   <div 
-                    className="text-[12px] text-slate-500 leading-relaxed mb-8 font-medium line-clamp-3"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.excerpt || post.desc || post.content || "") }}
-                  />
+                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-normal line-clamp-3 no-word-cut"
+                  >
+                    {stripHtml(post.excerpt || post.desc || post.content || "")}
+                  </div>
 
                   <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
                     <span className="text-[14px] font-black text-slate-900 flex items-center gap-2">

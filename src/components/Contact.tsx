@@ -58,6 +58,7 @@ export default function Contact() {
             <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormInput 
+                  id="contact-name"
                   label="Full Name" 
                   placeholder="John Doe" 
                   type="text" 
@@ -65,6 +66,7 @@ export default function Contact() {
                   onChange={(val: string) => setFormData({ ...formData, name: val })}
                 />
                 <FormInput 
+                  id="contact-email"
                   label="Work Email" 
                   placeholder="john@company.com" 
                   type="email" 
@@ -75,6 +77,7 @@ export default function Contact() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormInput 
+                  id="contact-company"
                   label="Company Name" 
                   placeholder="Acme Corp" 
                   type="text" 
@@ -83,6 +86,7 @@ export default function Contact() {
                   required={true}
                 />
                 <FormInput 
+                  id="contact-url"
                   label="Company / Website URL" 
                   placeholder="https://company.com (Optional)" 
                   type="text" 
@@ -93,8 +97,9 @@ export default function Contact() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">Message</label>
+                <label htmlFor="contact-message" className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">Message</label>
                 <textarea
+                  id="contact-message"
                   placeholder="Tell us about your current marketing goals..."
                   rows={4}
                   value={formData.message}
@@ -134,11 +139,12 @@ function ContactInfoItem({ icon: Icon, label, value }: any) {
   );
 }
 
-function FormInput({ label, placeholder, type, value, onChange, required = true }: any) {
+function FormInput({ id, label, placeholder, type, value, onChange, required = true }: any) {
   return (
     <div className="space-y-2">
-      <label className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
+      <label htmlFor={id} className="text-[11px] sm:text-[12px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
       <input
+        id={id}
         type={type}
         placeholder={placeholder}
         value={value}

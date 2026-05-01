@@ -34,12 +34,12 @@ export default function Process() {
       <div className="container px-6 mx-auto">
         <div className="max-w-4xl mx-auto text-center mb-32">
           <div className="text-secondary text-[12px] font-black uppercase tracking-[0.3em] mb-6">The Performance Lab</div>
-          <h2 className="text-[36px] md:text-[64px] font-black leading-[1.1] text-slate-900 tracking-tighter mb-8 italic">
+          <h2 className="text-[36px] md:text-[64px] font-black leading-[1.1] text-slate-900 tracking-tighter mb-8">
             Our Scaling <span className="text-secondary">Protocol.</span>
           </h2>
           <p className="text-lg md:text-xl text-slate-500 font-bold leading-relaxed max-w-2xl mx-auto">
             A methodical, three-stage engineering process designed exclusively for 
-            global enterprise growth and high-performance revenue scaling.
+            high-impact business growth and high-performance revenue scaling.
           </p>
         </div>
 

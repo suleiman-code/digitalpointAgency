@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link, Briefcase, Eye, Calendar, Clock, Pin, Star } from "lucide-react";
+import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link, Briefcase, Eye, Calendar, Clock, Pin, Star, Globe, Mail, Inbox } from "lucide-react";
 import ReactQuill, { Quill } from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { motion, AnimatePresence } from "motion/react";
@@ -16,8 +16,9 @@ Size.whitelist = ['10px', '12px', '13px', '14px', '16px', '18px', '20px', '24px'
 Quill.register(Size as any, true);
 
 export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
-  const [activeTab, setActiveTab] = useState<"services" | "blogs" | "testimonials" | "stats" | "brands">("services");
+  const [activeTab, setActiveTab] = useState<"services" | "blogs" | "testimonials" | "stats" | "brands" | "inbox">("services");
   const [items, setItems] = useState<any[]>([]);
+  const [contacts, setContacts] = useState<any[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [isViewing, setIsViewing] = useState(false);
   const [currentItem, setCurrentItem] = useState<any>(null);
@@ -38,8 +39,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
   useEffect(() => {
     fetchItems();
-    // Auto-refresh testimonials every 10 seconds
-    if (activeTab === 'testimonials') {
+    // Auto-refresh testimonials and inbox periodically
+    if (activeTab === 'testimonials' || activeTab === 'inbox') {
       const interval = setInterval(fetchItems, 10000);
       return () => clearInterval(interval);
     }
@@ -48,9 +49,26 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/${activeTab}`);
+      const endpoint = activeTab === 'inbox' ? 'contacts' : activeTab;
+      const res = await fetch(`/api/${endpoint}`);
       const data = await res.json();
-      setItems(data);
+
+      if (activeTab === 'inbox') {
+        setContacts(data);
+      } else {
+        setItems(data);
+        // Also fetch contacts in background to update badge and notify
+        const cRes = await fetch('/api/contacts');
+        const cData = await cRes.json();
+
+        const oldUnreadCount = contacts.filter(c => !c.read).length;
+        const newUnreadCount = cData.filter((c: any) => !c.read).length;
+        if (newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
+          setNotification({ type: 'success', message: "New Inquiry Received" });
+        }
+
+        setContacts(cData);
+      }
     } catch (e) {
       console.error("Failed to fetch items:", e);
     } finally {
@@ -294,6 +312,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
             { id: "services", label: "Capabilities", icon: <Layout className="w-4 h-4" /> },
             { id: "blogs", label: "Insights", icon: <BookOpen className="w-4 h-4" /> },
             { id: "testimonials", label: "Reputation", icon: <MessageSquare className="w-4 h-4" /> },
+            { id: "inbox", label: "Inbox", icon: <Inbox className="w-4 h-4" />, badge: contacts.filter(c => !c.read).length },
             { id: "brands", label: "Partners", icon: <Briefcase className="w-4 h-4" /> },
             { id: "stats", label: "Metrics", icon: <BarChart3 className="w-4 h-4" /> },
           ].map(tab => (
@@ -311,9 +330,16 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 {tab.icon}
                 {tab.label}
               </div>
-              {activeTab === tab.id && (
-                <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              )}
+              <div className="flex items-center gap-2">
+                {tab.badge !== undefined && tab.badge > 0 && (
+                  <span className="px-2 py-0.5 bg-brand text-white rounded-full text-[8px] font-black border border-white/20">
+                    {tab.badge}
+                  </span>
+                )}
+                {activeTab === tab.id && (
+                  <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                )}
+              </div>
             </button>
           ))}
         </nav>
@@ -352,12 +378,12 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 mb-12 md:mb-20 text-left">
             <div>
               <h1 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tighter uppercase leading-none">
-                {activeTab === "blogs" ? "Insights" : activeTab === "services" ? "Capabilities" : activeTab}
+                {activeTab === "blogs" ? "Insights" : activeTab === "services" ? "Capabilities" : activeTab === "inbox" ? "Inbox" : activeTab}
               </h1>
               <div className="flex items-center gap-3 mt-4">
                 <div className="h-[1px] w-8 bg-secondary" />
                 <p className="text-slate-400 font-bold text-[10px] uppercase tracking-[0.2em]">
-                  {items.length} active entries
+                  {activeTab === 'inbox' ? `${contacts.length} conversations detected` : `${items.length} active entries`}
                 </p>
               </div>
             </div>
@@ -380,7 +406,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 </div>
               )}
 
-              {activeTab !== "stats" && activeTab !== "testimonials" && (
+              {activeTab !== "stats" && activeTab !== "testimonials" && activeTab !== "inbox" && (
                 <button
                   onClick={() => {
                     if (activeTab === "services") setCurrentItem({ title: "", content: "", category: "", image: "" });
@@ -402,6 +428,62 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 <div className="w-10 h-10 border-4 border-slate-100 border-t-secondary rounded-full animate-spin" />
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Accessing Data Stream...</p>
               </div>
+            ) : activeTab === 'inbox' ? (
+              <div className="space-y-6">
+                {contacts.length === 0 ? (
+                  <div className="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Digital silence detected. No messages yet.</p>
+                  </div>
+                ) : (
+                  contacts.map((contact) => (
+                    <div
+                      key={contact.id}
+                      onClick={async () => {
+                        setCurrentItem({ ...contact, title: `Message from ${contact.name}`, content: contact.message, category: contact.email, website: contact.url });
+                        setIsViewing(true);
+                        if (!contact.read) {
+                          const headers = await getAuthHeaders();
+                          await fetch(`/api/contacts/${contact.id}/read`, { method: 'PUT', headers });
+                          fetchItems();
+                        }
+                      }}
+                      className={cn(
+                        "group bg-white border p-6 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20 gap-6 cursor-pointer text-left",
+                        contact.read ? "border-slate-100/80 opacity-60" : "border-secondary border-2 shadow-lg shadow-secondary/5"
+                      )}
+                    >
+                      <div className="flex items-center gap-6 w-full">
+                        <div className={cn(
+                          "w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm transition-all",
+                          contact.read ? "bg-slate-100 text-slate-400" : "bg-secondary text-white shadow-lg shadow-secondary/20"
+                        )}>
+                          {contact.read ? <Mail className="w-5 h-5" /> : <Inbox className="w-5 h-5" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-3 mb-1">
+                            <h3 className="text-base font-extrabold text-slate-900 truncate">{contact.name}</h3>
+                            {!contact.read && (
+                              <span className="px-2 py-0.5 bg-brand text-white text-[8px] font-black uppercase rounded-full">New Message</span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-4">
+                            <span className="text-[10px] font-black text-secondary uppercase tracking-widest">{contact.email}</span>
+                            <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-2">
+                              <Clock className="w-3 h-3" /> {new Date(contact.created_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <p className="text-[11px] text-slate-500 font-medium line-clamp-1 max-w-[300px]">
+                          {contact.message}
+                        </p>
+                        <Eye className="w-4 h-4 text-slate-200 group-hover:text-secondary transition-colors" />
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             ) : items.length === 0 ? (
               <div className="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl">
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No entries detected in this sector</p>
@@ -416,11 +498,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   return true;
                 })
                 .map((item) => (
-                  <div key={item.id} className="group bg-white border border-slate-100/80 p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20 gap-6">
+                  <div key={item.id} className="group bg-white border border-slate-100/80 p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-secondary/20 gap-6 text-left">
                     <div className="flex items-center gap-4 md:gap-8 text-left w-full">
-                      {activeTab !== "stats" && activeTab !== "testimonials" && activeTab !== "brands" && (
-                        <div className="w-16 h-12 md:w-24 md:h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 group-hover:scale-105 transition-transform">
-                          <img src={item.image} className="w-full h-full object-cover" />
+                      {(activeTab === "services" || activeTab === "blogs" || activeTab === "brands") && (
+                        <div className="w-16 h-12 md:w-24 md:h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 group-hover:scale-105 transition-transform flex items-center justify-center p-2">
+                          <img src={item.image || item.logo || "/uploads/logo.png"} className="w-full h-full object-contain" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
@@ -432,20 +514,17 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.role || "Entry"}
+                            {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.position || item.role || (activeTab === "brands" ? "Strategic Partner" : "Entry")}
                           </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3 mt-6 sm:mt-0 transition-opacity">
-                      {activeTab === "testimonials" && !item.approved && (
+                      {activeTab === "testimonials" && (!item.status || item.status === 'pending') && (
                         <div className="flex items-center bg-slate-50 p-1 rounded-full gap-1">
-                          <button onClick={() => setStatus(item, 'approved')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-green-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                          <button onClick={(e) => { e.stopPropagation(); setStatus(item, 'approved'); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-green-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
                             <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => setStatus(item, 'rejected')} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
-                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       )}
@@ -453,7 +532,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                       <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-full">
                         {(activeTab === 'blogs' || activeTab === 'services') && (
                           <button
-                            onClick={() => toggleFeatured(item)}
+                            onClick={(e) => { e.stopPropagation(); toggleFeatured(item); }}
                             className={cn(
                               "w-10 h-10 flex items-center justify-center rounded-full transition-all border-none bg-transparent cursor-pointer",
                               item.is_pinned ? "text-secondary bg-white shadow-sm" : "text-slate-400 hover:text-secondary hover:bg-white"
@@ -463,15 +542,27 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                             <Pin className={cn("w-4 h-4", item.is_pinned && "fill-current")} />
                           </button>
                         )}
+                        {activeTab === 'brands' && item.website && (
+                          <a
+                            href={item.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer"
+                            title="Visit Website"
+                          >
+                            <Globe className="w-4 h-4" />
+                          </a>
+                        )}
                         <button onClick={() => { setCurrentItem(item); setIsViewing(true); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
                           <Eye className="w-4 h-4" />
                         </button>
-                        {activeTab !== "brands" && activeTab !== "testimonials" && (
+                        {activeTab !== "testimonials" && (
                           <button onClick={() => { setCurrentItem(item); setIsEditing(true); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-secondary hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
                             <Edit2 className="w-4 h-4" />
                           </button>
                         )}
-                        <button onClick={() => handleDelete(item.id)} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
+                        <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -535,6 +626,38 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                       placeholder={activeTab === "brands" ? "e.g. Google Cloud" : "Enter headline..."}
                     />
                   </div>
+
+                  {activeTab === "brands" && (
+                    <div className="space-y-10">
+                      <div className="space-y-3">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner Logo (Visual Asset)</label>
+                        <div className="flex items-center gap-4 group">
+                          <div className="flex-grow relative">
+                            <input value={currentItem.logo || ""} onChange={(e) => setCurrentItem({ ...currentItem, logo: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://logo-url..." />
+                            <Link className="absolute right-0 top-0 w-4 h-4 text-slate-200 group-hover:text-secondary transition-colors" />
+                          </div>
+                          <label className="flex items-center justify-center w-12 h-12 bg-secondary text-white hover:bg-brand rounded-full cursor-pointer transition-all border border-secondary hover:border-brand shadow-lg shadow-secondary/10">
+                            <Upload className="w-4 h-4" />
+                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'logo')} />
+                          </label>
+                        </div>
+                        {currentItem.logo && (
+                          <div className="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-100 inline-block">
+                            <img src={currentItem.logo} alt="Preview" className="h-10 w-auto object-contain grayscale opacity-50" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="space-y-3">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner Website URL</label>
+                        <div className="flex items-center gap-4 group">
+                          <div className="flex-grow relative">
+                            <input value={currentItem.website || ""} onChange={(e) => setCurrentItem({ ...currentItem, website: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://partner-website.com" />
+                            <Globe className="absolute right-0 top-0 w-4 h-4 text-slate-200 group-hover:text-secondary transition-colors" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {activeTab !== "brands" && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -680,6 +803,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   <h3 className="text-4xl font-black text-slate-950 leading-tight uppercase tracking-tighter">
                     {currentItem.title || currentItem.name}
                   </h3>
+                  {currentItem.website && (
+                    <a href={currentItem.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-secondary text-xs font-bold mt-2 hover:underline">
+                      <Globe className="w-3 h-3" /> Visit Website
+                    </a>
+                  )}
                   <div className="flex flex-wrap items-center gap-4 mt-4">
                     <p className="text-[10px] font-black text-secondary uppercase tracking-[0.2em] bg-secondary/5 px-3 py-1 rounded-full">
                       {currentItem.category || currentItem.role || "Operational Unit"}

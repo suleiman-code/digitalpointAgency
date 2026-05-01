@@ -126,13 +126,13 @@ export default function Hero() {
                 <div 
                   className="relative overflow-hidden aspect-[4/3] flex items-center justify-center"
                   style={{
-                    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 25%)',
-                    maskImage: 'linear-gradient(to right, transparent 0%, black 25%)'
+                    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10%)',
+                    maskImage: 'linear-gradient(to right, transparent 0%, black 10%)'
                   }}
                 >
                   <img
                     src={slides[current].image}
-                    alt="Digital Point Intelligence"
+                    alt={`${slides[current].titleHighlight} - ${slides[current].titlePart1} ${slides[current].titlePart2}`}
                     className="w-full h-full object-cover"
                   />
                 </div>

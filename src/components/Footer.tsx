@@ -1,19 +1,35 @@
 import { Mail, Phone, MapPin } from "lucide-react";
 
-export default function Footer() {
+interface FooterProps {
+  onHomeClick?: () => void;
+  onAboutClick?: () => void;
+  onServicesClick?: () => void;
+  onBlogClick?: () => void;
+  onSectionClick?: (id: string) => void;
+  onAdminClick?: () => void;
+  onPrivacyClick?: () => void;
+  onTermsClick?: () => void;
+}
+
+export default function Footer({
+  onHomeClick,
+  onAboutClick,
+  onServicesClick,
+  onBlogClick,
+  onSectionClick,
+  onAdminClick,
+  onPrivacyClick,
+  onTermsClick
+}: FooterProps) {
   return (
     <footer className="bg-[#bde4e9] pt-24 pb-12 border-t border-slate-200">
       <div className="container px-6 mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16 mb-20">
-
+          
           {/* Brand Section */}
-          <div className="flex flex-col items-start lg:col-span-1">
-            <div className="flex items-center gap-3 mb-10 group cursor-default">
-              <img src="/logo.png" alt="Digital Point" className="h-14 w-auto object-contain" />
-              <div className="text-2xl font-black tracking-tighter leading-none flex items-center">
-                <span className="text-[#4bc2d3]">DIGITAL</span>
-                <span className="text-[#e84e1b]">POINT</span>
-              </div>
+          <div className="lg:col-span-1">
+            <div className="flex items-center mb-12 group cursor-default" onClick={onHomeClick} style={{ cursor: 'pointer' }}>
+              <img src="/uploads/logo.png" alt="Digital Point" className="h-24 md:h-32 w-auto object-contain transition-transform group-hover:scale-105 duration-500" />
             </div>
             <p className="text-[#1e293b] text-[14px] md:text-[15px] font-extrabold leading-relaxed max-w-sm mb-8 uppercase tracking-wide">
               ENGINEERING HIGH-PERFORMANCE MARKETING PROTOCOLS FOR GLOBAL ENTERPRISE BRANDS. THE ARCHITECTURAL BACKBONE OF MODERN DIGITAL GROWTH.
@@ -24,12 +40,12 @@ export default function Footer() {
           <div className="flex flex-col">
             <h4 className="text-[13px] font-black uppercase tracking-[0.3em] text-[#1e293b] mb-10">Navigation</h4>
             <ul className="space-y-5">
-              <FooterLink label="SYSTEMS DASHBOARD" />
-              <FooterLink label="GROWTH PROTOCOLS" />
-              <FooterLink label="LIVE STATISTICS" />
-              <FooterLink label="INSIGHTS & LOGS" />
-              <FooterLink label="ABOUT OUR AGENCY" />
-              <FooterLink label="ADMIN CONTROL" />
+              <FooterLink label="SYSTEMS DASHBOARD" onClick={onServicesClick} />
+              <FooterLink label="GROWTH PROTOCOLS" onClick={() => onSectionClick?.('process')} />
+              <FooterLink label="LIVE STATISTICS" onClick={() => onSectionClick?.('results')} />
+              <FooterLink label="INSIGHTS & LOGS" onClick={onBlogClick} />
+              <FooterLink label="ABOUT OUR AGENCY" onClick={onAboutClick} />
+              <FooterLink label="ADMIN CONTROL" onClick={onAdminClick} />
             </ul>
           </div>
 
@@ -72,9 +88,8 @@ export default function Footer() {
             © 2026 DIGITAL POINT MARKETING AGENCY. ALL RIGHTS RESERVED.
           </div>
           <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
-            <BottomLink label="PRIVACY POLICY" />
-            <BottomLink label="TERMS OF SERVICE" />
-            <BottomLink label="COOKIE POLICY" />
+            <BottomLink label="PRIVACY POLICY" onClick={onPrivacyClick} />
+            <BottomLink label="TERMS OF SERVICE" onClick={onTermsClick} />
           </div>
         </div>
       </div>
@@ -82,21 +97,27 @@ export default function Footer() {
   );
 }
 
-function FooterLink({ label }: { label: string }) {
+function FooterLink({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
     <li>
-      <a href="#" className="text-[13px] text-[#1e293b] hover:text-[#e84e1b] transition-colors font-black flex items-center gap-3 group no-underline tracking-wide uppercase">
+      <button 
+        onClick={onClick}
+        className="text-[13px] text-[#1e293b] hover:text-[#e84e1b] transition-colors font-black flex items-center gap-3 group no-underline tracking-wide uppercase border-none bg-transparent cursor-pointer p-0"
+      >
         <span className="w-2 h-2 bg-slate-400 group-hover:bg-[#e84e1b] transition-colors rounded-full" />
         {label}
-      </a>
+      </button>
     </li>
   );
 }
 
-function BottomLink({ label }: { label: string }) {
+function BottomLink({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
-    <a href="#" className="text-[11px] font-black text-[#1e293b]/60 hover:text-[#e84e1b] transition-colors no-underline uppercase tracking-[0.2em]">
+    <button 
+      onClick={onClick}
+      className="text-[11px] font-black text-[#1e293b]/60 hover:text-[#e84e1b] transition-colors no-underline uppercase tracking-[0.2em] border-none bg-transparent cursor-pointer p-0"
+    >
       {label}
-    </a>
+    </button>
   );
 }

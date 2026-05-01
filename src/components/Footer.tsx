@@ -32,7 +32,7 @@ export default function Footer({
               <img src="/uploads/logo.png" alt="Digital Point" className="h-24 md:h-32 w-auto object-contain transition-transform group-hover:scale-105 duration-500" />
             </div>
             <p className="text-[#1e293b] text-[14px] md:text-[15px] font-extrabold leading-relaxed max-w-sm mb-8 uppercase tracking-wide">
-              ENGINEERING HIGH-PERFORMANCE MARKETING PROTOCOLS FOR GLOBAL ENTERPRISE BRANDS. THE ARCHITECTURAL BACKBONE OF MODERN DIGITAL GROWTH.
+              ENGINEERING HIGH-PERFORMANCE MARKETING PROTOCOLS. THE ARCHITECTURAL BACKBONE OF MODERN DIGITAL GROWTH.
             </p>
           </div>
 

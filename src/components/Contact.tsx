@@ -126,6 +126,10 @@ export default function Contact() {
 }
 
 function ContactInfoItem({ icon: Icon, label, value }: any) {
+  const isEmail = value.includes('@');
+  const isPhone = value.includes('+');
+  const link = isEmail ? `mailto:${value}` : isPhone ? `tel:${value.replace(/\s/g, '')}` : null;
+
   return (
     <div className="flex items-center gap-4 sm:gap-6 group">
       <div className="w-10 sm:w-12 h-10 sm:h-12 bg-slate-50 rounded-full flex items-center justify-center text-secondary border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
@@ -133,7 +137,13 @@ function ContactInfoItem({ icon: Icon, label, value }: any) {
       </div>
       <div>
         <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</div>
-        <div className="text-base sm:text-lg font-bold text-slate-900">{value}</div>
+        {link ? (
+          <a href={link} className="text-base sm:text-lg font-bold text-slate-900 hover:text-secondary transition-colors no-underline">
+            {value}
+          </a>
+        ) : (
+          <div className="text-base sm:text-lg font-bold text-slate-900">{value}</div>
+        )}
       </div>
     </div>
   );

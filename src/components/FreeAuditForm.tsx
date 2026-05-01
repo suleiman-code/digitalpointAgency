@@ -119,7 +119,35 @@ export default function FreeAuditForm() {
             </div>
           </form>
         )}
+        {/* Direct Contact Options */}
+        <div className="mt-12 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12 border-t border-slate-50 pt-10">
+          <div className="flex items-center gap-3 group">
+            <div className="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-secondary border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all">
+              <Mail className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Us</div>
+              <a href="mailto:info@digitalpointllc.com" className="text-sm font-bold text-slate-900 hover:text-secondary transition-colors no-underline uppercase tracking-wide">
+                info@digitalpointllc.com
+              </a>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 group">
+            <div className="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-secondary border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all">
+              <Phone className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Call Us</div>
+              <a href="tel:+12674523317" className="text-sm font-bold text-slate-900 hover:text-secondary transition-colors no-underline uppercase tracking-wide">
+                +1 267 452 3317
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+import { Mail, Phone } from "lucide-react";

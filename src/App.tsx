@@ -166,7 +166,6 @@ export default function App() {
         {currentPage === "home" ? (
           <>
             <div id="hero"><Hero /></div>
-
             <div id="services">
               <AgencyServicesList onServiceClick={(title) => navigateToDashboard(title)} />
             </div>

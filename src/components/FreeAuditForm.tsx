@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail, Phone } from "lucide-react";
 
 export default function FreeAuditForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -127,7 +127,7 @@ export default function FreeAuditForm() {
             </div>
             <div className="text-left">
               <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Us</div>
-              <a href="mailto:info@digitalpointllc.com" className="text-sm font-bold text-slate-900 hover:text-secondary transition-colors no-underline uppercase tracking-wide">
+              <a href="mailto:info@digitalpointllc.com" className="text-sm font-bold text-slate-900 hover:text-brand transition-colors no-underline uppercase tracking-wide">
                 info@digitalpointllc.com
               </a>
             </div>
@@ -139,7 +139,7 @@ export default function FreeAuditForm() {
             </div>
             <div className="text-left">
               <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Call Us</div>
-              <a href="tel:+12674523317" className="text-sm font-bold text-slate-900 hover:text-secondary transition-colors no-underline uppercase tracking-wide">
+              <a href="tel:+12674523317" className="text-sm font-bold text-slate-900 hover:text-brand transition-colors no-underline uppercase tracking-wide">
                 +1 267 452 3317
               </a>
             </div>
@@ -149,5 +149,3 @@ export default function FreeAuditForm() {
     </div>
   );
 }
-
-import { Mail, Phone } from "lucide-react";

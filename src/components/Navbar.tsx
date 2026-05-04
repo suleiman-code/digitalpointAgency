@@ -139,20 +139,20 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
               <p className="text-center mt-8 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                 Performance-Driven Systems Agency
               </p>
-                  <button
-                    onClick={() => {
-                      onAdminClick();
-                      setIsOpen(false);
-                    }}
-                    className="flex items-center justify-center gap-3 w-full mt-6 px-6 py-4 rounded-xl bg-slate-50 text-slate-900 border border-slate-100"
-                  >
-                    <Shield className="w-5 h-5 text-brand" />
-                    <span className="text-sm font-black uppercase tracking-widest">Studio Control</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              <button
+                onClick={() => {
+                  onAdminClick();
+                  setIsOpen(false);
+                }}
+                className="flex items-center justify-center gap-3 w-full mt-6 px-6 py-4 rounded-xl bg-slate-50 text-slate-900 border border-slate-100"
+              >
+                <Shield className="w-5 h-5 text-brand" />
+                <span className="text-sm font-black uppercase tracking-widest">Studio Control</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

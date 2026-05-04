@@ -70,14 +70,14 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
             exit={{ opacity: 0, scale: 0.98 }}
             className="fixed inset-0 z-[100] bg-white overflow-y-auto"
           >
-            <div className="max-w-[1000px] mx-auto px-4 py-8 md:px-6 md:py-20">
-              <button
-                onClick={() => setIsReading(false)}
-                className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-12 transition-colors group border-none bg-transparent cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                Back to Insights
-              </button>
+            <button
+              onClick={() => setIsReading(false)}
+              className="fixed top-8 left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              Back to Insights
+            </button>
+            <div className="max-w-[1000px] w-full mx-auto px-4 py-8 md:px-6 md:py-20 overflow-x-hidden">
 
               <div className="relative mb-20 max-w-3xl mx-auto">
                 <div
@@ -123,7 +123,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 )}
               </AnimatePresence>
 
-              <div className="max-w-3xl mx-auto">
+              <div className="w-full mx-auto overflow-x-hidden px-4 md:px-6 py-8">
                 <div className="flex items-center gap-4 text-[11px] font-bold text-secondary uppercase tracking-widest mb-6">
                   <span>{activePost.category}</span>
                   <span className="w-1 h-1 rounded-full bg-slate-300" />
@@ -132,19 +132,19 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   <span className="text-slate-500">By {activePost.author}</span>
                 </div>
 
-                <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-12 leading-tight">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-10 leading-tight text-balance">
                   {activePost.title}
                 </h1>
 
-                <div className="prose prose-slate max-w-none overflow-hidden">
+                <div className="prose prose-slate w-full overflow-x-hidden">
                   <div 
-                    className="text-[14px] text-black font-bold leading-relaxed mb-12 border-l-4 border-secondary pl-8"
-                    style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
+                    className="text-[14px] md:text-[15px] text-black font-bold mb-10 border-l-4 border-secondary pl-6 md:pl-8 hyphenate w-full"
+                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.1' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.excerpt) }}
                   />
                   <div 
-                    className="text-[14px] text-slate-700 leading-relaxed font-medium"
-                    style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
+                    className="text-[14px] md:text-[15px] text-slate-700 font-medium hyphenate w-full"
+                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.1' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.desc || activePost.content || "") }}
                   />
                 </div>
@@ -154,20 +154,21 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
         )}
       </AnimatePresence>
 
-      <div className="container px-6 mx-auto">
+      <button
+        onClick={onBack}
+        className="fixed top-32 left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
+      >
+        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        Digital Point Home
+      </button>
+
+      <div className="container px-6 mx-auto overflow-x-hidden">
         <div className="mb-16">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-6 transition-colors group border-none bg-transparent cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            Digital Point Home
-          </button>
-          <div className="text-secondary text-[12px] font-bold uppercase tracking-widest mb-4">Insights & Protocol</div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6">The nexus <span className="text-secondary">Insights.</span></h1>
+          <div className="text-secondary text-[12px] font-bold uppercase tracking-widest mb-4 text-center">Insights & Protocol</div>
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6 text-center">The nexus <span className="text-secondary">Insights.</span></h1>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-x-hidden">
           {allPosts.map((post) => {
             const isActive = selectedId === post.id;
             return (
@@ -179,13 +180,11 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   setIsReading(true);
                 }}
                 className={cn(
-                  "rounded-[2.5rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
-                  isActive 
-                    ? "ring-2 ring-brand ring-offset-4 border-brand shadow-xl" 
-                    : "border-sky-100 hover:border-brand shadow-sm hover:shadow-lg"
+                  "bg-white border rounded-sm overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group flex flex-col cursor-pointer",
+                  isActive ? "ring-2 ring-brand ring-offset-2 border-brand" : "border-sky-100"
                 )}
               >
-                <div className="aspect-[4/3] overflow-hidden relative">
+                <div className="aspect-[16/9] overflow-hidden relative border-b border-slate-100">
                   <img 
                     src={post.image} 
                     alt={post.title} 
@@ -202,7 +201,18 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   </motion.div>
                 </div>
 
-                <div className="p-5 md:p-8 flex flex-col flex-grow">
+                <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-white border rounded-sm flex items-center justify-center shadow-sm">
+                      <Bookmark className="w-4 h-4 text-slate-400" />
+                    </div>
+                    <div>
+                      <h3 className="text-[14px] font-black text-slate-900 tracking-tight leading-tight">{post.title}</h3>
+                      <div className="text-[8px] font-black text-secondary uppercase tracking-widest mt-1">{post.category}</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4 flex flex-col flex-grow">
                   <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -212,27 +222,20 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                     {post.category || "Professional Article"}
                   </motion.div>
 
-                  <h2 className={cn(
-                    "text-lg font-extrabold mb-4 line-clamp-2 transition-colors",
-                    isActive ? "text-brand" : "text-slate-900 group-hover:text-brand"
-                  )}>
-                    {post.title}
-                  </h2>
-
-                  <div 
-                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-normal line-clamp-3 no-word-cut"
-                  >
+                  
+                  <div className="text-[11px] text-slate-500 leading-5 mb-4 hyphenate no-word-cut whitespace-normal line-clamp-2">
                     {stripHtml(post.excerpt || post.desc || post.content || "")}
                   </div>
 
-                  <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
-                    <span className="text-[14px] font-black text-slate-900 flex items-center gap-2">
-                      <User className="w-4 h-4 text-slate-400" />
+
+                  <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[12px] font-black text-slate-900 flex items-center gap-2">
+                      <User className="w-3.5 h-3.5 text-slate-400" />
                       {post.author}
                     </span>
                     <div 
                       className={cn(
-                        "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
+                        "px-3 md:px-4 py-2 font-black text-[10px] rounded-xl transition-all flex items-center gap-2",
                         isActive ? "bg-brand text-white" : "bg-sky-50 text-sky-600 group-hover:bg-brand group-hover:text-white"
                       )}
                     >

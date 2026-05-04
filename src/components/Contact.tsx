@@ -138,7 +138,7 @@ function ContactInfoItem({ icon: Icon, label, value }: any) {
       <div>
         <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</div>
         {link ? (
-          <a href={link} className="text-base sm:text-lg font-bold text-slate-900 hover:text-secondary transition-colors no-underline">
+          <a href={link} className="text-base sm:text-lg font-bold text-slate-900 hover:text-brand transition-colors no-underline">
             {value}
           </a>
         ) : (

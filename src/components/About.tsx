@@ -21,7 +21,7 @@ export default function About({ onBack }: AboutProps) {
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-slate-400 hover:text-secondary transition-colors mb-8 font-black text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
+          className="flex items-center gap-2 text-slate-400 hover:text-brand transition-colors mb-8 font-black text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Return to Hub
         </button>

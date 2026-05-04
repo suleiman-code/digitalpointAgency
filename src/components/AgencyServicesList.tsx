@@ -33,7 +33,7 @@ export const services = [
 
 export default function AgencyServicesList({ onServiceClick }: { onServiceClick?: (title: string) => void }) {
   const [allServices, setAllServices] = useState<any[]>(services);
-  const [visibleCount, setVisibleCount] = useState(6); 
+  const [visibleCount, setVisibleCount] = useState(3); 
   const [activeTitle, setActiveTitle] = useState<string | null>(null);
 
   useEffect(() => {
@@ -90,15 +90,15 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   onServiceClick?.(service.title);
                 }}
                 className={cn(
-                  "rounded-[2.5rem] overflow-hidden shadow-[0_10px_40px_-15px_rgba(0,0,0,0.08)] transition-all duration-700 flex flex-col h-full border cursor-pointer group bg-white",
+                  "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
                   isActive 
-                    ? "ring-2 ring-brand ring-offset-4 border-brand shadow-2xl" 
-                    : "border-secondary/30 hover:border-brand shadow-sm hover:shadow-xl"
+                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl" 
+                    : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
                 )}
               >
                 {/* Image with Category Badge */}
                 <div 
-                  className="aspect-[4/3] overflow-hidden relative"
+                  className="aspect-[16/9] overflow-hidden relative border-b border-slate-100"
                 >
                   <img 
                     src={service.image} 
@@ -111,33 +111,41 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   </div>
                 </div>
 
-                <div className="p-5 md:p-8 flex flex-col flex-grow">
-                  <div className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4">
-                    {service.category || "Professional Service"}
-                  </div>
+                <div className="p-4 md:p-5 flex flex-col flex-grow">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4"
+                  >
+                    {service.category || "Marketing"}
+                  </motion.div>
 
                   <h3 className={cn(
-                    "text-xl font-black mb-4 line-clamp-1 transition-colors",
-                    isActive ? "text-brand" : "text-slate-900 group-hover:text-brand"
+                    "text-[14px] md:text-[15px] font-black mb-2.5 line-clamp-2 transition-colors leading-tight",
+                    isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
                   )}>
                     {service.title}
                   </h3>
 
                   <div 
-                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-normal line-clamp-2 no-word-cut"
+                    className="text-[11px] md:text-[12px] text-slate-500 leading-5 mb-4 font-normal hyphenate no-word-cut whitespace-normal line-clamp-2"
                   >
                     {stripHtml(service.desc)}
                   </div>
 
-                  <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
-                    <span className="text-[14px] font-black text-slate-900">Contact Us</span>
+                  <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[12px] font-black text-slate-900 flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-400" />
+                      {service.category}
+                    </span>
                     <div 
                       className={cn(
-                        "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
-                        isActive ? "bg-brand text-white" : "bg-secondary/10 text-secondary group-hover:bg-brand group-hover:text-white"
+                        "px-3 md:px-4 py-2 font-black text-[10px] rounded-xl transition-all flex items-center gap-2",
+                        isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
                       )}
                     >
-                      Details
+                      {isActive ? "Focused" : `View ${service.title.split(' ')[0]}`}
                       <ArrowRight className="w-4 h-4" />
                     </div>
                   </div>

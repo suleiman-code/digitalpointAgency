@@ -9,7 +9,7 @@ import { Star, ArrowRight as ArrowIcon, User as UserIcon } from "lucide-react";
 
 export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: number) => void }) {
   const [allBlogs, setAllBlogs] = useState<any[]>(blogPosts);
-  const [visibleCount, setVisibleCount] = useState(6);
+  const [visibleCount, setVisibleCount] = useState(3);
   const [activeId, setActiveId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                     : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
                 )}
               >
-                <div className="aspect-[4/3] overflow-hidden relative">
+                <div className="aspect-[16/9] overflow-hidden relative border-b border-slate-100">
                   <img 
                     src={post.image} 
                     alt={post.title} 
@@ -88,7 +88,7 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                   </motion.div>
                 </div>
 
-                <div className="p-5 md:p-8 flex flex-col flex-grow">
+                <div className="p-4 md:p-5 flex flex-col flex-grow">
                   <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -99,26 +99,26 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                   </motion.div>
 
                   <h3 className={cn(
-                    "text-xl font-black mb-4 line-clamp-2 transition-colors",
+                    "text-[14px] md:text-[15px] font-black mb-2.5 line-clamp-2 transition-colors leading-tight",
                     isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
                   )}>
                     {post.title}
                   </h3>
 
                   <div 
-                    className="text-[14px] text-slate-500 leading-relaxed mb-8 font-normal line-clamp-3 no-word-cut"
+                    className="text-[11px] md:text-[12px] text-slate-500 leading-5 mb-4 font-normal hyphenate no-word-cut whitespace-normal line-clamp-2"
                   >
                     {stripHtml(post.excerpt || post.desc || post.content || "")}
                   </div>
 
-                  <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
-                    <span className="text-[14px] font-black text-slate-900 flex items-center gap-2">
-                      <UserIcon className="w-4 h-4 text-slate-400" />
+                  <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[12px] font-black text-slate-900 flex items-center gap-2">
+                      <UserIcon className="w-3.5 h-3.5 text-slate-400" />
                       {post.author}
                     </span>
                     <div 
                       className={cn(
-                        "px-4 md:px-6 py-2.5 font-black text-[11px] md:text-[12px] rounded-xl transition-all flex items-center gap-2",
+                        "px-3 md:px-4 py-2 font-black text-[10px] rounded-xl transition-all flex items-center gap-2",
                         isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
                       )}
                     >

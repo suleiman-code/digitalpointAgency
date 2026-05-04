@@ -64,6 +64,22 @@
   * {
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Prevent word splitting globally on paragraphs and descriptions */
+  p, span, div, h1, h2, h3, h4, h5, h6, li, td, th, label, a {
+    overflow-wrap: break-word;
+    word-break: normal;
+    -webkit-hyphens: none;
+    hyphens: none;
+  }
+}
+
+/* Utility: prevent word cutting in cards */
+.no-word-cut {
+  overflow-wrap: break-word;
+  word-break: normal;
+  -webkit-hyphens: none;
+  hyphens: none;
 }
 
 @layer utilities {
@@ -112,6 +128,15 @@
     color: var(--color-slate-800);
     line-height: 1.8;
     font-size: 14px;
+  }
+
+  /* Hyphenation helper: allow browsers to hyphenate long words in prose/excerpts */
+  .hyphenate {
+    -webkit-hyphens: auto;
+    -ms-hyphens: auto;
+    hyphens: auto;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
 
   .prose p {
@@ -163,17 +188,20 @@
     font-weight: 500;
   }
 
-  /* Global fix for word cutting - Aggressive */
+  /* Global fix for word cutting — gentle and standards-compliant */
   *, .prose, .prose *, .line-clamp-2, .line-clamp-3, p, div, span, h1, h2, h3, h4, h5, h6 {
-    word-break: keep-all !important;
+    /* Prefer not to break words mid-word; allow breaking at natural break points */
+    word-break: normal !important;
     overflow-wrap: break-word !important;
-    word-wrap: break-word !important;
+    word-wrap: normal !important;
+    -webkit-hyphens: none !important;
     hyphens: none !important;
     white-space: normal !important;
   }
 
   .no-word-cut {
-    word-break: keep-all !important;
+    /* Soft wrapping that avoids mid-word breaks */
+    word-break: normal !important;
     overflow-wrap: break-word !important;
   }
 }

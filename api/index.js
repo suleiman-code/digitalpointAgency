@@ -5,6 +5,36 @@ import { createClient } from '@supabase/supabase-js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import nodemailer from 'nodemailer';
+
+// SMTP Email Transporter
+const smtpTransporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.SMTP_EMAIL || 'suleimanahmed1222@gmail.com',
+    pass: process.env.SMTP_PASSWORD || ''
+  }
+});
+
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'suleimanahmed1222@gmail.com';
+
+async function sendAdminEmail(subject, htmlBody) {
+  if (!process.env.SMTP_PASSWORD) {
+    console.log('[EMAIL] SMTP_PASSWORD not set, skipping email. Subject:', subject);
+    return;
+  }
+  try {
+    await smtpTransporter.sendMail({
+      from: `"Digital Point" <${process.env.SMTP_EMAIL || ADMIN_EMAIL}>`,
+      to: ADMIN_EMAIL,
+      subject,
+      html: htmlBody
+    });
+    console.log('[EMAIL] Sent:', subject);
+  } catch (err) {
+    console.error('[EMAIL] Failed:', err.message);
+  }
+}
 
 dotenv.config();
 
@@ -297,6 +327,23 @@ app.post('/api/contact', async (req, res) => {
   }
   contacts.push({ id: Date.now(), ...body });
   console.log('Received contact:', body);
+
+  // Send email notification to admin
+  sendAdminEmail(
+    `New Audit Request from ${body.name || 'Unknown'}`,
+    `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+      <h2 style="color:#e84e1b;margin-bottom:20px;">New Contact / Audit Request</h2>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.name || '-'}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Email</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.email || '-'}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Company</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.companyName || body.company || '-'}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">URL</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.url || '-'}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Message</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.message || body.goal || '-'}</td></tr>
+      </table>
+      <p style="margin-top:20px;color:#94a3b8;font-size:12px;">Sent from Digital Point Website</p>
+    </div>`
+  );
+
   res.json({ success: true });
 });
 

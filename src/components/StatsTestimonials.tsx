@@ -79,7 +79,7 @@ export default function StatsTestimonials() {
           {/* Right: Testimonial Records */}
           <div className="space-y-6">
             {testimonials.length > 0 ? testimonials.map(t => (
-              <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-8 border border-slate-100 group hover:border-secondary/30 transition-all">
+              <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-8 border border-slate-100 group hover:border-brand/30 transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map(i => (

@@ -25,11 +25,11 @@ export default function Footer({
     <footer className="bg-[#bde4e9] pt-24 pb-12 border-t border-slate-200">
       <div className="container px-6 mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16 mb-20">
-          
+
           {/* Brand Section */}
           <div className="lg:col-span-1">
             <div className="flex items-center mb-12 group cursor-default" onClick={onHomeClick} style={{ cursor: 'pointer' }}>
-              <img src="/uploads/logo.png" alt="Digital Point" className="h-24 md:h-32 w-auto object-contain transition-transform group-hover:scale-105 duration-500" />
+              <img src="/uploads/logo.png" alt="Digital Point" className="h-32 md:h-48 w-auto object-contain transition-transform group-hover:scale-105 duration-500" />
             </div>
             <p className="text-[#1e293b] text-[14px] md:text-[15px] font-extrabold leading-relaxed max-w-sm mb-8 uppercase tracking-wide">
               ENGINEERING HIGH-PERFORMANCE MARKETING PROTOCOLS. THE ARCHITECTURAL BACKBONE OF MODERN DIGITAL GROWTH.
@@ -100,7 +100,7 @@ export default function Footer({
 function FooterLink({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
     <li>
-      <button 
+      <button
         onClick={onClick}
         className="text-[13px] text-[#1e293b] hover:text-[#e84e1b] transition-colors font-black flex items-center gap-3 group no-underline tracking-wide uppercase border-none bg-transparent cursor-pointer p-0"
       >
@@ -113,7 +113,7 @@ function FooterLink({ label, onClick }: { label: string; onClick?: () => void })
 
 function BottomLink({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
-    <button 
+    <button
       onClick={onClick}
       className="text-[11px] font-black text-[#1e293b]/60 hover:text-[#e84e1b] transition-colors no-underline uppercase tracking-[0.2em] border-none bg-transparent cursor-pointer p-0"
     >

@@ -64,14 +64,14 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
             exit={{ opacity: 0, scale: 0.98 }}
             className="fixed inset-0 z-[100] bg-white overflow-y-auto"
           >
-            <div className="max-w-[1000px] mx-auto px-4 py-8 md:px-6 md:py-20">
-              <button
-                onClick={() => setIsViewingDetail(false)}
-                className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-[10px] md:text-xs uppercase tracking-widest mb-8 md:mb-12 transition-colors group border-none bg-transparent cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                Return to Dashboard
-              </button>
+            <button
+              onClick={() => setIsViewingDetail(false)}
+              className="fixed top-8 left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-[10px] md:text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              Return to Dashboard
+            </button>
+            <div className="max-w-[1000px] w-full mx-auto px-4 py-8 md:px-6 md:py-20 overflow-x-hidden">
 
               {/* Managed Image Box */}
               <div className="relative mb-20 max-w-3xl mx-auto">
@@ -128,19 +128,19 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
               </AnimatePresence>
 
               {/* Content Below */}
-              <div className="max-w-3xl mx-auto">
+              <div className="w-full mx-auto overflow-x-hidden px-4 md:px-6 py-8">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="w-1 h-8 bg-secondary rounded-full" />
                   <div className="text-secondary text-[12px] font-black uppercase tracking-[0.4em]">Service Overview</div>
                 </div>
 
-                <h1 className="text-2xl md:text-5xl font-black text-slate-900 tracking-tighter mb-8 md:mb-12 leading-tight">
+                <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tighter mb-8 md:mb-10 leading-tight text-balance">
                   {activeServiceData.title}
                 </h1>
 
                 <div
-                  className="text-[14px] text-slate-700 font-medium leading-[1.8] mb-16 prose prose-slate max-w-none"
-                  style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}
+                  className="text-[14px] md:text-[15px] text-slate-700 font-medium mb-16 prose prose-slate w-full overflow-x-hidden hyphenate"
+                  style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.1' }}
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeServiceData.content || activeServiceData.desc || "") }}
                 />
 
@@ -170,20 +170,23 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
         )}
       </AnimatePresence>
 
-      <div className="max-w-[1400px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div>
-            <button
-              onClick={onBack}
-              className="flex items-center gap-2 text-slate-500 hover:text-brand font-bold text-xs uppercase tracking-widest mb-6 transition-colors group border-none bg-transparent cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              Digital Point Home
-            </button>
+      {!isViewingDetail && (
+        <button
+          onClick={onBack}
+          className="fixed top-32 left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-[150]"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          Digital Point Home
+        </button>
+      )}
+
+      <div className="max-w-[1400px] mx-auto overflow-x-hidden">
+        <div className="flex flex-col items-center justify-center gap-6 mb-16">
+          <div className="text-center">
             <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter">
               Services <span className="text-secondary">Dashboard.</span>
             </h1>
-            <p className="text-black font-bold mt-4 max-w-xl">
+            <p className="text-black font-bold mt-4 max-w-2xl">
               High-precision performance architecture. Select any protocol to
               view detailed technical specifications and scaling logic.
             </p>
@@ -217,11 +220,11 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   setIsViewingDetail(true);
                 }}
                 className={cn(
-                  "bg-white border rounded-sm overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group flex flex-col cursor-pointer",
-                  isHighlighted ? "ring-2 ring-secondary ring-offset-2 border-secondary" : "border-slate-200"
+                  "bg-white border rounded-sm overflow-hidden shadow-sm hover:shadow-lg transition-all duration-500 group flex flex-col cursor-pointer",
+                  isHighlighted ? "ring-2 ring-brand ring-offset-2 border-brand" : "border-slate-200"
                 )}
               >
-                <div className="aspect-[21/9] overflow-hidden relative border-b border-slate-100">
+                <div className="aspect-[16/10] overflow-hidden relative border-b border-slate-100">
                   <img
                     src={service.image}
                     alt={service.title}
@@ -230,37 +233,37 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                   />
                   <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500" />
                   {isHighlighted && (
-                    <div className="absolute top-4 right-4 bg-secondary text-white px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl">
+                    <div className="absolute top-3 right-3 bg-brand text-white px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest shadow-xl">
                       Focused Protocol
                     </div>
                   )}
                 </div>
 
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                  <div className="flex items-center gap-4">
+                <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                  <div className="flex items-center gap-3">
                     <div className={cn(
-                      "w-12 h-12 bg-white border rounded-sm flex items-center justify-center shadow-sm transition-colors",
-                      isHighlighted ? "border-secondary text-secondary" : "border-slate-200 text-slate-400 group-hover:text-brand"
+                      "w-10 h-10 bg-white border rounded-sm flex items-center justify-center shadow-sm transition-colors",
+                      isHighlighted ? "border-brand text-brand" : "border-slate-200 text-slate-400 group-hover:text-brand"
                     )}>
-                      <Icon className="w-6 h-6" />
+                      <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-black text-slate-900 tracking-tight">{service.title}</h3>
+                      <h3 className="text-[14px] md:text-[15px] font-black text-slate-900 tracking-tight leading-tight">{service.title}</h3>
                       <div className="text-[8px] font-black text-secondary uppercase tracking-widest mt-1">{service.category}</div>
                     </div>
                   </div>
                 </div>
-                <div className="p-8 flex-grow">
+                <div className="p-4 flex-grow">
                   <div
-                    className="text-sm text-slate-600 font-normal leading-relaxed mb-6 line-clamp-3 no-word-cut"
+                    className="text-[11px] md:text-[12px] text-slate-600 font-normal leading-5 mb-4 hyphenate no-word-cut whitespace-normal line-clamp-2"
                   >
-                    {stripHtml(service.desc)}
-                  </div>
+                      {stripHtml(service.desc)}
+                    </div>
                 </div>
-                <div className="p-6 bg-slate-50/80 border-t border-slate-100">
+                <div className="p-4 bg-slate-50/80 border-t border-slate-100">
                   <button className={cn(
-                    "w-full py-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all rounded-sm",
-                    isHighlighted ? "bg-secondary text-white hover:bg-brand" : "bg-white border border-slate-200 text-slate-900 hover:bg-brand hover:text-white hover:border-brand"
+                    "w-full py-2.5 text-[9px] font-black uppercase tracking-[0.2em] transition-all rounded-sm",
+                    isHighlighted ? "bg-brand text-white hover:bg-brand" : "bg-white border border-slate-200 text-slate-900 hover:bg-brand hover:text-white hover:border-brand"
                   )}>
                     {isHighlighted ? "Finalize Strategy" : `View ${service.title.split(' ')[0]} Specs`}
                   </button>

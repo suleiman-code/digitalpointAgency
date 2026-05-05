@@ -30,20 +30,20 @@ const steps = [
 
 export default function Process() {
   return (
-    <section id="process" className="py-32 bg-white overflow-hidden relative">
-      <div className="container px-6 mx-auto">
-        <div className="max-w-4xl mx-auto text-center mb-32">
-          <div className="text-secondary text-[12px] font-black uppercase tracking-[0.3em] mb-6">The Performance Lab</div>
-          <h2 className="text-[36px] md:text-[64px] font-black leading-[1.1] text-slate-900 tracking-tighter mb-8">
+    <section id="process" className="py-16 sm:py-24 md:py-32 bg-white overflow-hidden relative">
+      <div className="container px-4 sm:px-6 mx-auto">
+        <div className="max-w-4xl mx-auto text-center mb-16 sm:mb-24 md:mb-32">
+          <div className="text-secondary text-[10px] sm:text-[12px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-3 sm:mb-6">The Performance Lab</div>
+          <h2 className="text-2xl sm:text-4xl md:text-[64px] font-black leading-[1.1] text-slate-900 tracking-tighter mb-4 sm:mb-8">
             Our Scaling <span className="text-secondary">Protocol.</span>
           </h2>
-          <p className="text-lg md:text-xl text-slate-500 font-bold leading-relaxed max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-slate-500 font-bold leading-relaxed max-w-2xl mx-auto">
             A methodical, three-stage engineering process designed exclusively for 
             high-impact business growth and high-performance revenue scaling.
           </p>
         </div>
 
-        <div className="space-y-40">
+        <div className="space-y-16 sm:space-y-24 md:space-y-40">
           {steps.map((step, index) => (
             <ProcessStep key={index} step={step} index={index} />
           ))}
@@ -58,11 +58,11 @@ function ProcessStep({ step, index }: any) {
   const Icon = step.icon;
 
   return (
-    <div className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} items-center gap-16 lg:gap-24`}>
+    <div className={`flex flex-col gap-10 sm:gap-12 md:gap-16 lg:gap-24 ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} items-center`}>
       {/* Image Container */}
       <div className="w-full lg:w-1/2 relative group">
-        <div className="absolute -inset-4 bg-secondary/5 rounded-sm transform group-hover:scale-105 transition-transform duration-700 -rotate-1" />
-        <div className="relative overflow-hidden rounded-sm shadow-2xl border border-slate-100">
+        <div className="absolute -inset-2 sm:-inset-3 md:-inset-4 bg-secondary/5 rounded-sm transform group-hover:scale-105 transition-transform duration-700 -rotate-1" />
+        <div className="relative overflow-hidden rounded-sm shadow-lg sm:shadow-2xl border border-slate-100">
           <img 
             src={step.image} 
             alt={step.title}
@@ -72,7 +72,7 @@ function ProcessStep({ step, index }: any) {
           <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500" />
           
           {/* Step Number Badge */}
-          <div className="absolute top-6 left-6 bg-secondary text-white w-14 h-14 flex items-center justify-center font-black text-xl shadow-xl rounded-sm">
+          <div className="absolute top-4 sm:top-6 left-4 sm:left-6 bg-secondary text-white w-10 sm:w-14 h-10 sm:h-14 flex items-center justify-center font-black text-base sm:text-xl shadow-lg sm:shadow-xl rounded-sm">
             0{index + 1}
           </div>
         </div>

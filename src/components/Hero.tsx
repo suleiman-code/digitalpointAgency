@@ -55,18 +55,18 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative pt-24 pb-12 md:pt-32 md:pb-24 overflow-hidden bg-white min-h-[75vh] flex items-center">
+    <section className="relative pt-20 pb-8 sm:pt-24 sm:pb-10 md:pt-32 md:pb-24 overflow-hidden bg-white min-h-screen sm:min-h-[75vh] flex items-center">
       {/* Background Subtle Gradient */}
       <div className="absolute inset-0 z-0 opacity-20">
         <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-50 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-orange-50 rounded-full blur-[100px]" />
       </div>
 
-      <div className="container relative z-10 mx-auto px-6 max-w-[1280px]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-[1280px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-4 items-start">
           
           {/* Left Content */}
-          <div className="max-w-xl order-2 lg:order-1 relative min-h-[350px] flex items-center">
+          <div className="max-w-xl order-2 lg:order-1 relative min-h-[300px] sm:min-h-[350px] flex items-center">
             <AnimatePresence initial={false}>
               <motion.div
                 key={current}
@@ -76,7 +76,7 @@ export default function Hero() {
                 transition={{ duration: 1.5, ease: "easeInOut" }}
                 className="w-full"
               >
-                <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-[2.85rem] font-black leading-[1.15] tracking-tighter text-[#1e293b] mb-6">
+                <h1 className="text-xl sm:text-2xl md:text-4xl lg:text-[2.85rem] font-black leading-[1.15] tracking-tighter text-[#1e293b] mb-4 sm:mb-6">
                   {slides[current].titlePart1}{" "}
                   <span className="text-secondary">{slides[current].titleHighlight}</span>{" "}
                   {slides[current].titlePart2}

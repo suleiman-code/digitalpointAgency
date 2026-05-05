@@ -35,48 +35,48 @@ export default function FreeAuditForm() {
   };
 
   return (
-    <div className="mt-16 border-t border-slate-100 pt-12 pb-12 bg-white">
-      <div className="container mx-auto px-6 text-center">
-        <h2 className="text-4xl font-black text-slate-900 tracking-tighter mb-4">
+    <div className="mt-12 sm:mt-16 border-t border-slate-100 pt-8 sm:pt-12 pb-8 sm:pb-12 bg-white">
+      <div className="container mx-auto px-4 sm:px-6 text-center">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tighter mb-3 sm:mb-4">
           Book <span className="text-secondary">Free Audit</span>
         </h2>
-        <p className="text-slate-500 font-bold text-base mb-10">
+        <p className="text-slate-500 font-bold text-sm sm:text-base mb-8 sm:mb-10">
           Let's discover how we can elevate your business.
         </p>
 
         {submitted ? (
-          <div className="bg-emerald-50 text-emerald-600 p-8 rounded-sm border border-emerald-100 flex flex-col items-center justify-center gap-4 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4">
-            <CheckCircle2 className="w-12 h-12" />
-            <div className="font-black text-xl uppercase tracking-widest">Audit Requested Successfully</div>
-            <p className="font-bold text-sm text-emerald-700/80">Our team will begin analysis and get back to you shortly.</p>
+          <div className="bg-emerald-50 text-emerald-600 p-6 sm:p-8 rounded-sm border border-emerald-100 flex flex-col items-center justify-center gap-3 sm:gap-4 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4">
+            <CheckCircle2 className="w-10 sm:w-12 h-10 sm:h-12" />
+            <div className="font-black text-lg sm:text-xl uppercase tracking-widest">Audit Requested Successfully</div>
+            <p className="font-bold text-xs sm:text-sm text-emerald-700/80">Our team will begin analysis and get back to you shortly.</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="bg-slate-50 p-6 md:p-10 rounded-sm shadow-sm border border-slate-100 max-w-2xl mx-auto text-left">
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="bg-slate-50 p-5 sm:p-6 md:p-10 rounded-sm shadow-sm border border-slate-100 max-w-2xl mx-auto text-left">
+            <div className="space-y-5 sm:space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
+                  <label className="block text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
                   <input
                     type="text"
                     name="name"
                     required
                     placeholder="John Doe"
-                    className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
+                    className="w-full bg-white border border-slate-200 rounded-sm px-3 sm:px-4 py-3 sm:py-4 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Work Email</label>
+                  <label className="block text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Work Email</label>
                   <input
                     type="email"
                     name="email"
                     required
                     placeholder="john@company.com"
-                    className="w-full bg-white border border-slate-200 rounded-sm px-4 py-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
+                    className="w-full bg-white border border-slate-200 rounded-sm px-3 sm:px-4 py-3 sm:py-4 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary focus:ring-secondary transition-all placeholder:text-slate-300"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
                   <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Company Name</label>
                   <input

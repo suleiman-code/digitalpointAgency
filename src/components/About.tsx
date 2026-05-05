@@ -21,26 +21,26 @@ export default function About({ onBack }: AboutProps) {
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-slate-400 hover:text-brand transition-colors mb-8 font-black text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
+          className="flex items-center gap-2 text-slate-400 hover:text-brand transition-colors mb-8 sm:mb-12 font-black text-[9px] sm:text-xs md:text-xs uppercase tracking-widest border-none bg-transparent cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" /> Return to Hub
+          <ArrowLeft className="w-3 sm:w-4 h-3 sm:h-4" /> Return to Hub
         </button>
 
         {/* Hero Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 md:gap-16 items-center mb-12 sm:mb-16 md:mb-20">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="text-left"
           >
-            <span className="text-[10px] font-black text-brand uppercase tracking-[0.3em] mb-4 block">Digital Growth Studio</span>
-            <h1 className="text-5xl sm:text-7xl font-black text-slate-900 uppercase tracking-tighter leading-[0.9] mb-8">
+            <span className="text-[9px] sm:text-[10px] md:text-[11px] font-black text-brand uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-3 sm:mb-4 block">Digital Growth Studio</span>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 uppercase tracking-tighter leading-[0.9] mb-6 sm:mb-8">
               Engineered for <br /> <span className="text-secondary">Market</span> Domination.
             </h1>
-            <p className="text-lg text-slate-600 font-medium leading-relaxed mb-6 max-w-xl">
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 font-medium leading-relaxed mb-6 sm:mb-8 md:mb-10 max-w-xl">
               We deploy a high-performance suite of growth protocols engineered to command authority across the digital landscape:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-10 max-w-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-2 sm:gap-y-3 mb-8 sm:mb-10 md:mb-12 max-w-xl">
               {[
                 "SEO Services",
                 "PPC/Paid Advertising",
@@ -50,13 +50,13 @@ export default function About({ onBack }: AboutProps) {
                 "Email & SMS Marketing",
                 "AI Services"
               ].map((service, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-brand" />
-                  <span className="text-sm font-black text-slate-800 uppercase tracking-wide">{service}</span>
+                <div key={i} className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-brand flex-shrink-0" />
+                  <span className="text-xs sm:text-sm font-black text-slate-800 uppercase tracking-wide">{service}</span>
                 </div>
               ))}
             </div>
-            <p className="text-slate-500 leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xl">
               Our architectural approach ensures surgical execution across every specialized discipline, transforming your digital presence into a revenue engine.
             </p>
           </motion.div>

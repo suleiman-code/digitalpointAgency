@@ -56,20 +56,20 @@ export default function StatsTestimonials() {
         </button>
       </div>
 
-      <div className="container px-6 mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+      <div className="container px-4 sm:px-6 mx-auto relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 sm:gap-16 md:gap-20 items-center">
           {/* Left: Stats */}
-          <div className="space-y-12">
+          <div className="space-y-8 sm:space-y-10 md:space-y-12">
             <div>
-              <div className="text-secondary text-[12px] font-bold uppercase tracking-widest mb-4">Performance Metrics</div>
-              <h2 className="text-[32px] md:text-[52px] mb-6 tracking-tight text-slate-900 leading-[1.1]">Predictable Growth. <br />Measured ROI.</h2>
-              <p className="text-lg text-slate-600 font-medium max-w-lg leading-relaxed">
+              <div className="text-secondary text-[10px] sm:text-[12px] font-bold uppercase tracking-widest mb-3 sm:mb-4">Performance Metrics</div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[52px] mb-4 sm:mb-6 tracking-tight text-slate-900 leading-[1.1]">Predictable Growth. <br />Measured ROI.</h2>
+              <p className="text-base sm:text-lg lg:text-lg text-slate-600 font-medium max-w-lg leading-relaxed">
                 We engineer the marketing protocols that drive enterprise scaling.
                 Our focus is purely on high-margin revenue generation.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
               {stats.map(s => (
                 <StatItem key={s.id} value={s.value} suffix={s.suffix} label={s.label} />
               ))}
@@ -77,9 +77,9 @@ export default function StatsTestimonials() {
           </div>
 
           {/* Right: Testimonial Records */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {testimonials.length > 0 ? testimonials.map(t => (
-              <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-8 border border-slate-100 group hover:border-brand/30 transition-all">
+              <div key={t.id} className="bg-white shadow-xl shadow-slate-200/40 rounded-lg p-4 sm:p-6 md:p-8 border border-slate-100 group hover:border-brand/30 transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map(i => (

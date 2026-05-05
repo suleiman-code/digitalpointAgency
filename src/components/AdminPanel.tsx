@@ -49,28 +49,33 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const fetchItems = async () => {
     setLoading(true);
     try {
+      const headers = await getAuthHeaders();
       const endpoint = activeTab === 'inbox' ? 'contacts' : activeTab;
-      const res = await fetch(`/api/${endpoint}`);
+      const res = await fetch(`/api/${endpoint}`, { headers });
       const data = await res.json();
 
       if (activeTab === 'inbox') {
-        setContacts(data);
+        setContacts(Array.isArray(data) ? data : []);
       } else {
-        setItems(data);
+        setItems(Array.isArray(data) ? data : []);
         // Also fetch contacts in background to update badge and notify
-        const cRes = await fetch('/api/contacts');
+        const cRes = await fetch('/api/contacts', { headers });
         const cData = await cRes.json();
 
-        const oldUnreadCount = contacts.filter(c => !c.read).length;
-        const newUnreadCount = cData.filter((c: any) => !c.read).length;
-        if (newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
-          setNotification({ type: 'success', message: "New Inquiry Received" });
+        if (Array.isArray(cData)) {
+          const oldUnreadCount = contacts.filter(c => !c.read).length;
+          const newUnreadCount = cData.filter((c: any) => !c.read).length;
+          if (newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
+            setNotification({ type: 'success', message: "New Inquiry Received" });
+          }
+          setContacts(cData);
+        } else {
+          setContacts([]);
         }
-
-        setContacts(cData);
       }
     } catch (e) {
       console.error("Failed to fetch items:", e);
+      setNotification({ type: 'error', message: "Failed to load data" });
     } finally {
       setLoading(false);
     }
@@ -268,13 +273,13 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       `}</style>
 
       {/* Mobile Header */}
-      <div className="md:hidden bg-secondary border-b border-white/10 p-4 flex justify-between items-center sticky top-0 z-[1100]">
+      <div className="md:hidden bg-secondary border-b border-white/10 p-3 sm:p-4 flex justify-between items-center sticky top-0 z-[1100]">
         <div className="flex items-center gap-2">
-          <img src="/uploads/logo.png" className="h-8 w-auto filter brightness-0 invert" alt="DP" />
-          <span className="text-sm font-black tracking-widest text-white uppercase">Studio</span>
+          <img src="/uploads/logo.png" width={140} height={36} loading="lazy" decoding="async" className="h-6 sm:h-8 w-auto filter brightness-0 invert" alt="DP" />
+          <span className="text-xs sm:text-sm font-black tracking-widest text-white uppercase">Studio</span>
         </div>
-        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 text-white/60 hover:text-white border border-white/10 bg-white/5 rounded-lg cursor-pointer transition-colors">
-          <Layout className="w-5 h-5" />
+        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-1.5 sm:p-2 text-white/60 hover:text-white border border-white/10 bg-white/5 rounded-lg cursor-pointer transition-colors">
+          <Layout className="w-4 sm:w-5 h-4 sm:h-5" />
         </button>
       </div>
 
@@ -724,7 +729,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                             'header','font','size',
                             'bold','italic','underline','strike',
                             'color','background','align',
-                            'list','bullet','indent',
+                            'list','indent',
                             'link','image','video'
                           ]}
                           placeholder="Explain the service value proposition and technical scope..."

@@ -37,26 +37,26 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24 lg:py-32 bg-white relative overflow-hidden">
+    <section id="contact" className="py-12 sm:py-16 md:py-24 lg:py-32 bg-white relative overflow-hidden">
       <div className="container px-4 sm:px-6 mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20">
           <div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl mb-6 sm:mb-8 tracking-tighter font-extrabold text-slate-900 leading-tight">Ready to <span className="text-secondary">Scale?</span></h2>
-            <p className="text-base sm:text-lg lg:text-xl text-slate-500 mb-8 sm:mb-12 font-medium max-w-lg leading-relaxed">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl mb-4 sm:mb-6 md:mb-8 tracking-tighter font-extrabold text-slate-900 leading-tight">Ready to <span className="text-secondary">Scale?</span></h2>
+            <p className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-500 mb-6 sm:mb-8 md:mb-12 font-medium max-w-lg leading-relaxed">
               Book your free audit today. Our team will identify
               the specific systems needed to capture your next market segment.
             </p>
 
-            <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-4 sm:space-y-6 md:space-y-8">
               <ContactInfoItem icon={Mail} label="Performance Inquiry" value="info@digitalpointllc.com" />
               <ContactInfoItem icon={Phone} label="Priority Support" value="+1 267 452 3317" />
               <ContactInfoItem icon={MapPin} label="Agency HQ" value="325 CHESTNUT ST SUITE 876 #232, PHILADELPHIA, PA 19106" />
             </div>
           </div>
 
-          <div className="bg-slate-50 p-5 sm:p-8 lg:p-10 rounded-lg border border-slate-100 shadow-sm">
-            <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-slate-50 p-4 sm:p-6 md:p-8 lg:p-10 rounded-lg border border-slate-100 shadow-sm">
+            <form className="space-y-4 sm:space-y-5 md:space-y-6" onSubmit={handleSubmit}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <FormInput 
                   id="contact-name"
                   label="Full Name" 
@@ -75,7 +75,7 @@ export default function Contact() {
                 />
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <FormInput 
                   id="contact-company"
                   label="Company Name" 

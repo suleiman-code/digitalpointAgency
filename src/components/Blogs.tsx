@@ -72,27 +72,32 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
           >
             <button
               onClick={() => setIsReading(false)}
-              className="fixed top-8 left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
+              className="fixed top-6 sm:top-8 left-4 sm:left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-[9px] sm:text-[10px] md:text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              Back to Insights
+              <span className="hidden sm:inline">Back to Insights</span>
+              <span className="sm:hidden">Back</span>
             </button>
-            <div className="max-w-[1000px] w-full mx-auto px-4 py-8 md:px-6 md:py-20 overflow-x-hidden">
+            <div className="max-w-[900px] w-full mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-10 md:py-16 lg:py-20 overflow-x-hidden">
 
-              <div className="relative mb-20 max-w-3xl mx-auto">
+              <div className="relative mb-12 sm:mb-16 md:mb-20 max-w-3xl mx-auto px-3 sm:px-4">
                 <div
-                  className="w-full h-[250px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl bg-slate-50 border border-slate-100 cursor-zoom-in relative group"
+                  className="w-full h-[200px] sm:h-[280px] md:h-[350px] lg:h-[400px] rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden shadow-lg md:shadow-xl bg-slate-50 border border-slate-100 cursor-zoom-in relative group"
                   onClick={() => setIsFullscreenImage(true)}
                 >
                   <img
                     src={activePost.image}
                     alt={activePost.title}
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
                   <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <div className="bg-white/90 backdrop-blur-sm p-4 rounded-full shadow-2xl">
-                      <Maximize2 className="w-6 h-6 text-slate-900" />
+                    <div className="bg-white/90 backdrop-blur-sm p-2.5 sm:p-3 md:p-4 rounded-full shadow-2xl">
+                      <Maximize2 className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-slate-900" />
                     </div>
                   </div>
                 </div>
@@ -104,11 +109,11 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[200] bg-slate-950/95 flex items-center justify-center p-4 md:p-12 cursor-zoom-out"
+                    className="fixed inset-0 z-[200] bg-slate-950/95 flex items-center justify-center p-2 sm:p-4 md:p-8 lg:p-12 cursor-zoom-out"
                     onClick={() => setIsFullscreenImage(false)}
                   >
-                    <button className="absolute top-8 right-8 text-white/50 hover:text-white transition-colors bg-transparent border-none cursor-pointer">
-                      <X className="w-10 h-10" />
+                    <button className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-6 md:right-8 text-white/50 hover:text-white transition-colors bg-transparent border-none cursor-pointer p-2">
+                      <X className="w-6 sm:w-8 md:w-10 h-6 sm:h-8 md:h-10" />
                     </button>
                     <motion.img
                       initial={{ scale: 0.9, opacity: 0 }}
@@ -123,28 +128,28 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 )}
               </AnimatePresence>
 
-              <div className="w-full mx-auto overflow-x-hidden px-4 md:px-6 py-8">
-                <div className="flex items-center gap-4 text-[11px] font-bold text-secondary uppercase tracking-widest mb-6">
+              <div className="w-full mx-auto overflow-x-hidden px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-12">
+                <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-secondary uppercase tracking-widest mb-3 sm:mb-4 md:mb-6 flex-wrap">
                   <span>{activePost.category}</span>
-                  <span className="w-1 h-1 rounded-full bg-slate-300" />
+                  <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-300" />
                   <span>{activePost.date}</span>
-                  <span className="w-1 h-1 rounded-full bg-slate-300" />
+                  <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-300" />
                   <span className="text-slate-500">By {activePost.author}</span>
                 </div>
 
-                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-10 leading-tight text-balance">
+                <h1 className="text-lg sm:text-xl md:text-2xl lg:text-4xl font-extrabold text-slate-900 mb-4 sm:mb-6 md:mb-8 leading-tight text-balance">
                   {activePost.title}
                 </h1>
 
                 <div className="prose prose-slate w-full overflow-x-hidden">
                   <div 
-                    className="text-[14px] md:text-[15px] text-black font-bold mb-10 border-l-4 border-secondary pl-6 md:pl-8 hyphenate w-full"
-                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.1' }}
+                    className="text-[10px] sm:text-[11px] md:text-[12px] lg:text-[15px] text-black font-bold mb-4 sm:mb-6 md:mb-8 border-l-3 sm:border-l-4 border-secondary pl-2.5 sm:pl-4 md:pl-6 hyphenate w-full"
+                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.8' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.excerpt) }}
                   />
                   <div 
-                    className="text-[14px] md:text-[15px] text-slate-700 font-medium hyphenate w-full"
-                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.1' }}
+                    className="text-[9px] sm:text-[10px] md:text-[11px] lg:text-[14px] text-slate-700 font-normal hyphenate w-full space-y-3 sm:space-y-4 md:space-y-5"
+                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.8' }}
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.desc || activePost.content || "") }}
                   />
                 </div>
@@ -163,12 +168,12 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
       </button>
 
       <div className="container px-6 mx-auto overflow-x-hidden">
-        <div className="mb-16">
-          <div className="text-secondary text-[12px] font-bold uppercase tracking-widest mb-4 text-center">Insights & Protocol</div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6 text-center">The nexus <span className="text-secondary">Insights.</span></h1>
+        <div className="mb-12 sm:mb-14 md:mb-16">
+          <div className="text-secondary text-[9px] sm:text-[10px] md:text-[12px] font-bold uppercase tracking-widest mb-2 sm:mb-3 md:mb-4 text-center">Insights & Protocol</div>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-extrabold tracking-tight text-slate-900 mb-4 sm:mb-5 md:mb-6 text-center">The nexus <span className="text-secondary">Insights.</span></h1>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-x-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-8 overflow-x-hidden">
           {allPosts.map((post) => {
             const isActive = selectedId === post.id;
             return (
@@ -187,7 +192,11 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 <div className="aspect-[16/9] overflow-hidden relative border-b border-slate-100">
                   <img 
                     src={post.image} 
-                    alt={post.title} 
+                    alt={post.title}
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />
@@ -195,52 +204,52 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                     initial={{ opacity: 0, x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-[10px] font-bold text-slate-700 uppercase tracking-widest border border-slate-100"
+                    className="absolute top-2 sm:top-4 left-2 sm:left-4 bg-white/90 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[8px] sm:text-[10px] font-bold text-slate-700 uppercase tracking-widest border border-slate-100"
                   >
                     {post.category || "Insight"}
                   </motion.div>
                 </div>
 
-                <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-white border rounded-sm flex items-center justify-center shadow-sm">
-                      <Bookmark className="w-4 h-4 text-slate-400" />
+                <div className="p-3 sm:p-4 border-b border-slate-100 flex justify-between items-start sm:items-center bg-slate-50/50 gap-2">
+                  <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                    <div className="w-7 sm:w-10 h-7 sm:h-10 bg-white border rounded-sm flex items-center justify-center shadow-sm flex-shrink-0">
+                      <Bookmark className="w-3 sm:w-4 h-3 sm:h-4 text-slate-400" />
                     </div>
-                    <div>
-                      <h3 className="text-[14px] font-black text-slate-900 tracking-tight leading-tight">{post.title}</h3>
-                      <div className="text-[8px] font-black text-secondary uppercase tracking-widest mt-1">{post.category}</div>
+                    <div className="min-w-0">
+                      <h3 className="text-[12px] sm:text-[13px] md:text-[14px] font-black text-slate-900 tracking-tight leading-tight line-clamp-1">{post.title}</h3>
+                      <div className="text-[7px] sm:text-[8px] font-black text-secondary uppercase tracking-widest mt-0.5 sm:mt-1">{post.category}</div>
                     </div>
                   </div>
                 </div>
-                <div className="p-4 flex flex-col flex-grow">
+                <div className="p-3 sm:p-4 flex flex-col flex-grow">
                   <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4"
+                    className="text-[8px] sm:text-[9px] md:text-[10px] lg:text-[11px] font-black text-secondary uppercase tracking-widest mb-3 sm:mb-4"
                   >
                     {post.category || "Professional Article"}
                   </motion.div>
 
                   
-                  <div className="text-[11px] text-slate-500 leading-5 mb-4 hyphenate no-word-cut whitespace-normal line-clamp-2">
+                  <div className="text-[9px] sm:text-[10px] md:text-[11px] text-slate-500 leading-4 sm:leading-5 mb-3 sm:mb-4 hyphenate no-word-cut whitespace-normal line-clamp-2">
                     {stripHtml(post.excerpt || post.desc || post.content || "")}
                   </div>
 
 
-                  <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
-                    <span className="text-[12px] font-black text-slate-900 flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-slate-400" />
-                      {post.author}
+                  <div className="mt-auto pt-3 sm:pt-4 border-t border-slate-50 flex items-center justify-between gap-2">
+                    <span className="text-[9px] sm:text-[10px] md:text-[11px] lg:text-[12px] font-black text-slate-900 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                      <User className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400 flex-shrink-0" />
+                      <span className="truncate">{post.author}</span>
                     </span>
                     <div 
                       className={cn(
-                        "px-3 md:px-4 py-2 font-black text-[10px] rounded-xl transition-all flex items-center gap-2",
+                        "px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 font-black text-[8px] sm:text-[9px] rounded-lg sm:rounded-xl transition-all flex items-center gap-1 flex-shrink-0",
                         isActive ? "bg-brand text-white" : "bg-sky-50 text-sky-600 group-hover:bg-brand group-hover:text-white"
                       )}
                     >
                       Details
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-3 sm:w-4 h-3 sm:h-4" />
                     </div>
                   </div>
                 </div>

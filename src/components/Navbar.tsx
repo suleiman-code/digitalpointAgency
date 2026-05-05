@@ -12,7 +12,11 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
         <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={onHomeClick}>
           <img
             src="/uploads/logo.png"
-            alt="Digital Point Logo"
+            alt="Digital Point"
+            width={160}
+            height={40}
+            loading="lazy"
+            decoding="async"
             className="h-12 md:h-[190px] w-auto object-contain transition-all duration-300"
           />
         </div>

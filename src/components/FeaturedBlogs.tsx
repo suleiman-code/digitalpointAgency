@@ -37,20 +37,20 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
   const visibleBlogs = allBlogs.slice(0, visibleCount);
 
   return (
-    <section id="insights" className="py-20 lg:py-24 bg-white relative overflow-hidden">
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="max-w-4xl mx-auto text-center mb-16">
-          <div className="text-secondary text-[12px] font-black uppercase tracking-[0.3em] mb-4">Latest Intelligence</div>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter leading-tight mb-8">
+    <section id="insights" className="py-12 sm:py-16 md:py-20 lg:py-24 bg-white relative overflow-hidden">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto text-center mb-10 sm:mb-12 md:mb-16">
+          <div className="text-secondary text-[10px] sm:text-[12px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-3 sm:mb-4">Latest Intelligence</div>
+          <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter leading-tight mb-4 sm:mb-6 md:mb-8">
             Strategic Knowledge <span className="text-secondary">Hub.</span>
           </h2>
-          <p className="text-base lg:text-lg text-slate-600 font-medium max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base md:text-lg lg:text-lg text-slate-600 font-medium max-w-2xl mx-auto">
             Deep-dives into the technical architecture of high-performance marketing
             systems and enterprise scaling protocols.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
           {visibleBlogs.map((post, idx) => {
             const isActive = activeId === post.id;
             return (
@@ -75,6 +75,10 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                   <img 
                     src={post.image} 
                     alt={post.title} 
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />

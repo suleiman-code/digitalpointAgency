@@ -59,23 +59,23 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
   }, []);
 
   return (
-    <div className="py-24 bg-[#f8fafc]">
-      <div className="max-w-[1200px] mx-auto px-6">
+    <div className="py-12 sm:py-16 md:py-24 bg-[#f8fafc]">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
-        <div className="text-center mb-20">
+        <div className="text-center mb-12 sm:mb-16 md:mb-20">
           <motion.span 
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            className="text-[10px] font-black text-secondary uppercase tracking-[0.4em] mb-4 block"
+            className="text-[9px] sm:text-[10px] font-black text-secondary uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-3 sm:mb-4 block"
           >
             Growth Protocols
           </motion.span>
-          <h2 className="text-4xl md:text-6xl font-black text-slate-900 uppercase tracking-tighter leading-none">
+          <h2 className="text-2xl sm:text-4xl md:text-6xl font-black text-slate-900 uppercase tracking-tighter leading-none">
             Our Core <span className="text-secondary">Specializations.</span>
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
           {allServices.slice(0, visibleCount).map((service, idx) => {
             const isActive = activeTitle === service.title;
             return (
@@ -103,6 +103,10 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   <img 
                     src={service.image} 
                     alt={service.title} 
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     referrerPolicy="no-referrer"
                   />
@@ -111,37 +115,37 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   </div>
                 </div>
 
-                <div className="p-4 md:p-5 flex flex-col flex-grow">
+                <div className="p-3 sm:p-4 md:p-5 flex flex-col flex-grow">
                   <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="text-[11px] font-black text-secondary uppercase tracking-widest mb-4"
+                    className="text-[9px] sm:text-[10px] md:text-[11px] font-black text-secondary uppercase tracking-widest mb-3 sm:mb-4"
                   >
                     {service.category || "Marketing"}
                   </motion.div>
 
                   <h3 className={cn(
-                    "text-[14px] md:text-[15px] font-black mb-2.5 line-clamp-2 transition-colors leading-tight",
+                    "text-[13px] sm:text-[14px] md:text-[15px] font-black mb-2 sm:mb-2.5 line-clamp-2 transition-colors leading-tight",
                     isActive ? "text-[#e84e1b]" : "text-slate-900 group-hover:text-[#e84e1b]"
                   )}>
                     {service.title}
                   </h3>
 
                   <div 
-                    className="text-[11px] md:text-[12px] text-slate-500 leading-5 mb-4 font-normal hyphenate no-word-cut whitespace-normal line-clamp-2"
+                    className="text-[10px] sm:text-[11px] md:text-[12px] text-slate-500 leading-5 mb-3 sm:mb-4 font-normal hyphenate no-word-cut whitespace-normal line-clamp-2"
                   >
                     {stripHtml(service.desc)}
                   </div>
 
-                  <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
-                    <span className="text-[12px] font-black text-slate-900 flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-400" />
+                  <div className="mt-auto pt-3 sm:pt-4 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-[11px] sm:text-[12px] font-black text-slate-900 flex items-center gap-2">
+                      <CheckCircle2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400" />
                       {service.category}
                     </span>
                     <div 
                       className={cn(
-                        "px-3 md:px-4 py-2 font-black text-[10px] rounded-xl transition-all flex items-center gap-2",
+                        "px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 font-black text-[9px] sm:text-[10px] rounded-xl transition-all flex items-center gap-2",
                         isActive ? "bg-[#e84e1b] text-white" : "bg-blue-50 text-secondary group-hover:bg-[#e84e1b] group-hover:text-white"
                       )}
                     >

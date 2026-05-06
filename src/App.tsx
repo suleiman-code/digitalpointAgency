@@ -27,7 +27,11 @@ import { supabase } from "./lib/supabase";
 export default function App() {
   // Initialize from localStorage or default to "home"
   const [currentPage, setCurrentPage] = useState(() => {
-    return localStorage.getItem("digitalPoint_currentPage") || "home";
+    try {
+      return localStorage.getItem("digitalPoint_currentPage") || "home";
+    } catch {
+      return "home";
+    }
   });
   
   const [activeService, setActiveService] = useState<string | null>(null);
@@ -36,9 +40,12 @@ export default function App() {
 
   // Sync currentPage with localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem("digitalPoint_currentPage", currentPage);
-    // Scroll to top on every page change
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    try {
+      localStorage.setItem("digitalPoint_currentPage", currentPage);
+    } catch {
+      /* private mode / blocked storage */
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, [currentPage]);
 
   useEffect(() => {
@@ -124,7 +131,11 @@ export default function App() {
             setIsLoggedIn(false);
             setCurrentPage("home");
             // Clear any local storage that might be persisting
-            localStorage.removeItem("digitalPoint_currentPage");
+            try {
+              localStorage.removeItem("digitalPoint_currentPage");
+            } catch {
+              /* ignore */
+            }
           } catch (err) {
             console.error("Logout Error:", err);
             // Fallback: just clear state locally
@@ -137,7 +148,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 overflow-x-hidden">
+    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50/80">
       <Helmet>
         <title>
           {currentPage === "home" ? "Digital Point | Performance Marketing Agency" : 
@@ -162,7 +173,7 @@ export default function App() {
         onSectionClick={scrollToSection}
         onAdminClick={() => setCurrentPage("admin")}
       />
-      <main>
+      <main className="min-w-0 w-full overflow-x-hidden">
         {currentPage === "home" ? (
           <>
             <div id="hero"><Hero /></div>

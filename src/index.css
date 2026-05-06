@@ -39,9 +39,30 @@
 @utility border-logo-orange { border-color: #e84e1b; }
 
 @layer base {
+  :root {
+    /* Navbar logo height (bar grows with logo via --site-nav-height). */
+    --site-logo-height: 6.25rem; /* 2 × 3.125rem */
+    --site-nav-height: calc(var(--site-logo-height) + 0.2rem + 1px);
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --site-logo-height: 6.75rem; /* 2 × 3.375rem */
+      --site-nav-height: calc(var(--site-logo-height) + 0.2rem + 1px);
+    }
+  }
+
   html {
     scroll-behavior: smooth;
     @apply bg-slate-50 text-slate-900;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -49,6 +70,31 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  #root {
+    min-width: 0;
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  /* Content below fixed navbar */
+  .site-pt-nav {
+    padding-top: calc(var(--site-nav-height) + 0.5rem);
+  }
+
+  @media (min-width: 640px) {
+    .site-pt-nav {
+      padding-top: calc(var(--site-nav-height) + 0.75rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-pt-nav {
+      padding-top: calc(var(--site-nav-height) + 1rem);
+    }
   }
 
   ::selection {
@@ -83,6 +129,34 @@
 }
 
 @layer utilities {
+  .bg-dot-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgb(148 163 184 / 0.12) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  .bg-mesh-hero {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(75, 194, 211, 0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 50%, rgba(232, 78, 27, 0.06), transparent),
+      radial-gradient(ellipse 50% 35% at 0% 80%, rgba(75, 194, 211, 0.08), transparent);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-8 py-3.5 font-black text-xs uppercase tracking-wider text-white shadow-lg transition-all duration-300;
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #3aa8b8 100%);
+    box-shadow: 0 10px 30px -10px rgba(75, 194, 211, 0.55);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--color-brand) 0%, #c73d15 100%);
+    box-shadow: 0 14px 36px -12px rgba(232, 78, 27, 0.45);
+    transform: translateY(-2px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
   .glass {
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(12px);
@@ -123,12 +197,20 @@
     overflow: hidden;
   }
 
-  /* Professional Rich Text (Prose) Styling */
+  /* Professional Rich Text (Prose) Styling — left align on small screens to avoid huge word gaps */
   .prose {
     color: var(--color-slate-800);
-    line-height: 1.8;
+    line-height: 1.75;
     font-size: 14px;
-    text-align: justify;
+    text-align: left;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .prose.prose-justify-lg {
+      text-align: justify;
+    }
   }
 
   /* Hyphenation helper: allow browsers to hyphenate long words in prose/excerpts */
@@ -216,6 +298,225 @@
     /* Soft wrapping that avoids mid-word breaks */
     word-break: normal !important;
     overflow-wrap: break-word !important;
+  }
+}
+
+/* CMS / Quill HTML: must wrap on narrow viewports (wins over layered * rules) */
+.prose.article-rich-text {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.prose.article-rich-text :where(p, li, h1, h2, h3, h4, h5, h6, blockquote, div) {
+  text-align: left !important;
+  text-justify: auto !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  max-width: 100%;
+}
+
+.prose.article-rich-text :where(a, span, strong, em, u) {
+  text-align: left !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+
+.prose.article-rich-text :where(img, video, iframe, svg) {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.prose.article-rich-text table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose.article-rich-text pre,
+.prose.article-rich-text .ql-syntax {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Admin Quill: long text wraps instead of clipping */
+.rich-editor-wrapper .ql-container {
+  font-family: var(--font-sans);
+}
+.rich-editor-wrapper .ql-editor {
+  min-height: 12rem;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.rich-editor-wrapper .ql-editor img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Blog / long-form reader: readable 16px+ on small screens (overrides Quill inline font-size) */
+@media (max-width: 639px) {
+  .blog-reading-prose p,
+  .blog-reading-prose li {
+    font-size: 1rem !important;
+    line-height: 1.75 !important;
+  }
+
+  .blog-reading-prose h1,
+  .blog-reading-prose h2,
+  .blog-reading-prose h3 {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+  }
+}
+
+/* ─── Blog reader overlay: editorial typography & spacing (Medium-style) ─── */
+.blog-reader-shell {
+  --reader-text: #333333;
+  --reader-muted: #374151;
+  --reader-heading: #111827;
+  --reader-link: #0e7490;
+}
+
+.blog-reader-shell .article-rich-text.blog-reading-prose :where(p, li, blockquote, div:not(.ql-editor)) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+.blog-reader-shell .blog-reading-prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--reader-text);
+}
+
+@media (min-width: 768px) {
+  .blog-reader-shell .blog-reading-prose {
+    font-size: 1.125rem;
+    line-height: 1.75;
+  }
+}
+
+.blog-reader-shell .blog-reading-prose :where(p) {
+  margin-top: 0 !important;
+  margin-bottom: 1.75rem !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(p:last-child) {
+  margin-bottom: 0 !important;
+}
+
+.blog-reader-shell .blog-reading-prose .blog-reader-lead :where(p) {
+  margin-bottom: 1rem !important;
+}
+
+.blog-reader-shell .blog-reading-prose .blog-reader-lead :where(p:last-child) {
+  margin-bottom: 0 !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(ul, ol) {
+  margin-top: 0.5rem !important;
+  margin-bottom: 1.75rem !important;
+  padding-left: 1.35rem !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(li) {
+  margin-bottom: 0.5rem !important;
+  line-height: 1.75 !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(li:last-child) {
+  margin-bottom: 0 !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(h2) {
+  margin-top: 3rem !important;
+  margin-bottom: 1rem !important;
+  font-size: 1.5rem !important;
+  font-weight: 800 !important;
+  color: var(--reader-heading) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+}
+
+@media (min-width: 768px) {
+  .blog-reader-shell .blog-reading-prose :where(h2) {
+    margin-top: 3.5rem !important;
+    font-size: 1.875rem !important;
+    line-height: 1.2 !important;
+  }
+}
+
+.blog-reader-shell .blog-reading-prose :where(h3) {
+  margin-top: 2.25rem !important;
+  margin-bottom: 0.75rem !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  color: var(--reader-heading) !important;
+  line-height: 1.35 !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(h4, h5, h6) {
+  margin-top: 1.75rem !important;
+  margin-bottom: 0.5rem !important;
+  font-weight: 700 !important;
+  color: var(--reader-heading) !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(a) {
+  color: var(--reader-link) !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+  transition: color 0.15s ease, text-decoration 0.15s ease;
+}
+
+.blog-reader-shell .blog-reading-prose :where(a:hover) {
+  color: var(--color-brand) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.blog-reader-shell .blog-reading-prose :where(blockquote) {
+  margin: 2rem 0 !important;
+  padding-left: 1.25rem !important;
+  border-left-width: 4px !important;
+  border-left-color: var(--color-secondary) !important;
+  color: #475569 !important;
+  font-style: normal !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(strong, b) {
+  color: var(--reader-heading);
+  font-weight: 700;
+}
+
+.blog-reader-shell .blog-reading-prose :where(hr) {
+  margin: 2.5rem 0 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.blog-reader-shell .blog-reading-prose :where(img) {
+  margin-top: 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+  border-radius: 0.5rem !important;
+}
+
+@media (max-width: 639px) {
+  .blog-reader-shell .blog-reading-prose :where(p),
+  .blog-reader-shell .blog-reading-prose :where(li) {
+    font-size: 1.0625rem !important;
+    line-height: 1.75 !important;
+  }
+
+  .blog-reader-shell .blog-reading-prose :where(h2) {
+    font-size: 1.375rem !important;
+    margin-top: 2.5rem !important;
+  }
+
+  .blog-reader-shell .blog-reading-prose :where(h3) {
+    font-size: 1.125rem !important;
   }
 }
 

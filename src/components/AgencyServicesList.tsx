@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import { cn, sanitizeHtml, stripHtml } from "../lib/utils";
+import { cn, sanitizeHtml, stripHtml, safeImageSrc, FALLBACK_SERVICE_IMAGE } from "../lib/utils";
 
 export const services = [
   {
@@ -92,7 +92,7 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                 className={cn(
                   "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
                   isActive 
-                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl" 
+                    ? "ring-2 ring-[#e84e1b] ring-offset-2 sm:ring-offset-4 border-[#e84e1b] shadow-xl" 
                     : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
                 )}
               >
@@ -101,7 +101,7 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
                   className="aspect-[16/9] overflow-hidden relative border-b border-slate-100"
                 >
                   <img 
-                    src={service.image} 
+                    src={safeImageSrc(service.image, FALLBACK_SERVICE_IMAGE)} 
                     alt={service.title} 
                     width={1600}
                     height={900}

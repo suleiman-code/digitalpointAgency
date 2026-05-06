@@ -29,7 +29,7 @@ export default function Footer({
           {/* Brand Section */}
           <div className="lg:col-span-1">
             <div className="flex items-center mb-8 sm:mb-10 md:mb-12 group cursor-default" onClick={onHomeClick} style={{ cursor: 'pointer' }}>
-              <img src="/uploads/logo.png" alt="Digital Point" width={400} height={120} loading="lazy" decoding="async" className="h-20 sm:h-28 md:h-32 lg:h-48 w-auto object-contain transition-transform group-hover:scale-105 duration-500" />
+              <img src="/uploads/logo.png" alt="Digital Point" width={400} height={120} loading="lazy" decoding="async" className="h-16 sm:h-24 md:h-28 lg:h-36 max-w-full w-auto object-contain object-left transition-transform group-hover:scale-105 duration-500" />
             </div>
             <p className="text-[#1e293b] text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px] font-extrabold leading-relaxed max-w-sm mb-6 sm:mb-8 uppercase tracking-wide">
               ENGINEERING HIGH-PERFORMANCE MARKETING PROTOCOLS. THE ARCHITECTURAL BACKBONE OF MODERN DIGITAL GROWTH.
@@ -58,7 +58,7 @@ export default function Footer({
                   <div className="text-[#1e293b] group-hover:text-[#e84e1b] transition-colors">
                     <Mail className="w-5 h-5" />
                   </div>
-                  <span className="text-[13px] text-[#1e293b] font-black tracking-wide uppercase">info@digitalpointllc.com</span>
+                  <span className="text-[13px] text-[#1e293b] font-black tracking-wide uppercase break-words">info@digitalpointllc.com</span>
                 </a>
               </li>
               <li className="flex items-center gap-4 group">

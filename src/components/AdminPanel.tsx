@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link, Briefcase, Eye, Calendar, Clock, Pin, Star, Globe, Mail, Inbox } from "lucide-react";
 import ReactQuill, { Quill } from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { motion, AnimatePresence } from "motion/react";
-import { cn, sanitizeHtml } from "../lib/utils";
+import { cn, sanitizeHtml, getRichContentParts, safeImageSrc, FALLBACK_BLOG_IMAGE, FALLBACK_SERVICE_IMAGE } from "../lib/utils";
 import { supabase } from "../lib/supabase";
 
 // Register Custom Fonts and Sizes
@@ -28,6 +28,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const [notification, setNotification] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const inspectionRichParts = useMemo(() => {
+    if (!currentItem || (activeTab !== "services" && activeTab !== "blogs")) return null;
+    return getRichContentParts(currentItem);
+  }, [currentItem, activeTab]);
 
   // Auto-clear notification
   useEffect(() => {
@@ -210,7 +215,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col md:flex-row font-sans selection:bg-secondary/20">
+    <div className="min-h-screen min-w-0 w-full overflow-x-hidden bg-white flex flex-col md:flex-row font-sans selection:bg-secondary/20">
       <style>{`
         .quill { border: none !important; }
         .ql-toolbar.ql-snow { 
@@ -218,6 +223,9 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
           border-radius: 12px 12px 0 0 !important; 
           background: #fcfdfe !important;
           padding: 12px !important;
+          display: flex !important;
+          flex-wrap: wrap !important;
+          row-gap: 10px !important;
         }
         .ql-container.ql-snow { 
           border: 1px solid #f1f5f9 !important; 
@@ -357,7 +365,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {/* Content Area */}
-      <div className="flex-grow p-6 md:p-12 lg:p-16 overflow-y-auto bg-slate-50/50 relative">
+      <div className="flex-grow min-w-0 px-4 py-4 sm:px-6 sm:py-6 md:p-12 lg:p-16 overflow-y-auto overflow-x-hidden bg-slate-50/50 relative">
         {/* Notifications */}
         <AnimatePresence>
           {notification && (
@@ -366,7 +374,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               animate={{ opacity: 1, y: 0, x: '-50%' }}
               exit={{ opacity: 0, y: -20, x: '-50%' }}
               className={cn(
-                "fixed top-8 left-1/2 -translate-x-1/2 z-[3000] px-8 py-4 rounded-full font-black text-[10px] uppercase tracking-widest shadow-2xl flex items-center gap-3",
+                "fixed top-8 left-1/2 z-[3000] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wide shadow-2xl sm:px-8 sm:py-4 sm:text-[10px] sm:tracking-widest",
                 notification.type === 'success' ? "bg-emerald-500 text-white" : "bg-red-500 text-white"
               )}
             >
@@ -379,29 +387,29 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         {/* Subtle Background Pattern */}
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.03] pointer-events-none" />
 
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 mb-12 md:mb-20 text-left">
-            <div>
-              <h1 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tighter uppercase leading-none">
+        <div className="max-w-6xl mx-auto relative z-10 w-full min-w-0">
+          <div className="flex flex-col gap-6 lg:flex-row lg:justify-between lg:items-end mb-10 text-left md:mb-20 w-full min-w-0">
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-slate-950 tracking-tighter uppercase leading-tight break-words">
                 {activeTab === "blogs" ? "Insights" : activeTab === "services" ? "Capabilities" : activeTab === "inbox" ? "Inbox" : activeTab}
               </h1>
               <div className="flex items-center gap-3 mt-4">
-                <div className="h-[1px] w-8 bg-secondary" />
-                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-[0.2em]">
+                <div className="h-[1px] w-8 bg-secondary shrink-0" />
+                <p className="text-slate-500 font-bold text-base sm:text-sm md:text-[10px] uppercase tracking-wide md:tracking-[0.2em] break-words">
                   {activeTab === 'inbox' ? `${contacts.length} conversations detected` : `${items.length} active entries`}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:justify-end">
               {activeTab === "testimonials" && (
-                <div className="flex bg-slate-100/80 p-1 rounded-full gap-1">
+                <div className="flex w-full min-w-0 flex-wrap gap-1 rounded-full bg-slate-100/80 p-1 sm:w-auto">
                   {(['all', 'pending', 'approved'] as const).map(f => (
                     <button
                       key={f}
                       onClick={() => setTestimonialFilter(f)}
                       className={cn(
-                        "px-6 py-2 text-[9px] font-black uppercase tracking-widest rounded-full transition-all border-none cursor-pointer",
+                        "min-h-[44px] flex-1 px-3 py-2 text-sm font-black uppercase tracking-wide rounded-full transition-all border-none cursor-pointer sm:flex-initial sm:px-6 sm:text-[9px] sm:tracking-widest",
                         testimonialFilter === f ? "bg-white text-slate-950 shadow-sm" : "text-slate-500 hover:text-slate-800 bg-transparent"
                       )}
                     >
@@ -419,7 +427,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     else if (activeTab === "brands") setCurrentItem({ name: "" });
                     setIsEditing(true);
                   }}
-                  className="px-8 py-4 bg-secondary text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-brand transition-all rounded-full shadow-2xl shadow-secondary/10 border border-secondary hover:border-brand cursor-pointer"
+                  className="w-full min-h-[48px] shrink-0 rounded-full border border-secondary bg-secondary px-6 py-3 text-base font-black uppercase tracking-wide text-white shadow-lg shadow-secondary/10 transition-all hover:border-brand hover:bg-brand sm:w-auto sm:px-8 sm:py-4 sm:text-[10px] sm:tracking-[0.2em] cursor-pointer"
                 >
                   Add {activeTab.slice(0, -1)}
                 </button>
@@ -431,13 +439,13 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
             {loading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-4">
                 <div className="w-10 h-10 border-4 border-slate-100 border-t-secondary rounded-full animate-spin" />
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Accessing Data Stream...</p>
+                <p className="text-base font-black text-slate-400 uppercase tracking-widest sm:text-[10px]">Accessing Data Stream...</p>
               </div>
             ) : activeTab === 'inbox' ? (
               <div className="space-y-6">
                 {contacts.length === 0 ? (
                   <div className="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Digital silence detected. No messages yet.</p>
+                    <p className="text-base font-black text-slate-400 uppercase tracking-widest sm:text-[10px]">Digital silence detected. No messages yet.</p>
                   </div>
                 ) : (
                   contacts.map((contact) => (
@@ -479,11 +487,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <p className="text-[11px] text-slate-500 font-medium line-clamp-1 max-w-[300px]">
+                      <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                        <p className="text-base text-slate-600 font-medium line-clamp-2 break-words sm:text-[11px] sm:line-clamp-1 sm:max-w-[300px]">
                           {contact.message}
                         </p>
-                        <Eye className="w-4 h-4 text-slate-200 group-hover:text-brand transition-colors" />
+                        <Eye className="h-4 w-4 shrink-0 text-slate-200 transition-colors group-hover:text-brand" />
                       </div>
                     </div>
                   ))
@@ -491,7 +499,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               </div>
             ) : items.length === 0 ? (
               <div className="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No entries detected in this sector</p>
+                <p className="text-base font-black text-slate-400 uppercase tracking-widest sm:text-[10px]">No entries detected in this sector</p>
               </div>
             ) : (
               items
@@ -503,29 +511,29 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   return true;
                 })
                 .map((item) => (
-                  <div key={item.id} className="group bg-white border border-slate-100/80 p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-brand/20 gap-6 text-left">
-                    <div className="flex items-center gap-4 md:gap-8 text-left w-full">
+                  <div key={item.id} className="group bg-white border border-slate-100/80 p-4 sm:p-5 md:p-8 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between transition-all hover:shadow-xl hover:shadow-slate-200/40 hover:border-brand/20 gap-4 md:gap-6 text-left min-w-0 overflow-hidden">
+                    <div className="flex items-center gap-4 md:gap-8 text-left w-full min-w-0">
                       {(activeTab === "services" || activeTab === "blogs" || activeTab === "brands") && (
                         <div className="w-16 h-12 md:w-24 md:h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 group-hover:scale-105 transition-transform flex items-center justify-center p-2">
-                          <img src={item.image || item.logo || "/uploads/logo.png"} className="w-full h-full object-contain" />
+                          <img src={safeImageSrc(item.image || item.logo, "/uploads/logo.png")} className="w-full h-full object-contain" alt="" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-3 mb-1">
-                          <h3 className="text-[13px] font-extrabold text-slate-900 uppercase tracking-tight truncate">{item.title || item.name || item.label}</h3>
+                          <h3 className="text-base font-extrabold text-slate-900 uppercase tracking-tight break-words md:text-[13px] md:truncate">{item.title || item.name || item.label}</h3>
                           {activeTab === "testimonials" && !item.approved && (
                             <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" title="Pending Review" />
                           )}
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
+                          <span className="text-sm font-black text-slate-400 uppercase tracking-wide break-words md:text-[10px] md:tracking-widest md:whitespace-nowrap">
                             {activeTab === "stats" ? `${item.value}${item.suffix}` : item.category || item.position || item.role || (activeTab === "brands" ? "Strategic Partner" : "Entry")}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 mt-6 sm:mt-0 transition-opacity">
+                    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 border-t border-slate-50 pt-4 mt-2 sm:border-t-0 sm:pt-0 md:mt-0 md:w-auto md:justify-end transition-opacity">
                       {activeTab === "testimonials" && !item.approved && (
                         <div className="flex items-center bg-slate-50 p-1 rounded-full gap-1">
                           <button onClick={(e) => { e.stopPropagation(); setStatus(item, 'approved'); }} className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-green-500 hover:bg-white rounded-full transition-all border-none bg-transparent cursor-pointer">
@@ -581,39 +589,39 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
       {/* Minimalist Editor Drawer */}
       {isEditing && (
-        <div className="fixed inset-0 z-[2000] bg-white">
+        <div className="fixed inset-0 z-[2000] min-w-0 overflow-x-hidden overflow-y-auto bg-white">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full flex flex-col h-full overflow-hidden"
           >
-            <div className="p-8 md:p-12 border-b border-slate-50 flex justify-between items-center text-left">
-              <div>
-                <h2 className="text-3xl font-black text-slate-950 tracking-tighter uppercase leading-none">
+            <div className="flex flex-col gap-4 border-b border-slate-50 p-4 text-left sm:flex-row sm:items-center sm:justify-between sm:p-8 md:p-12">
+              <div className="min-w-0 pr-2">
+                <h2 className="text-xl font-black uppercase leading-tight tracking-tighter text-slate-950 sm:text-2xl md:text-3xl break-words">
                   {currentItem.id ? "Edit Entry" : "New Entry"}
                 </h2>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em] mt-3">Refine content architecture</p>
+                <p className="mt-2 text-sm font-bold uppercase tracking-wide text-slate-400 sm:text-[10px] sm:tracking-[0.3em]">Refine content architecture</p>
               </div>
-              <button onClick={() => setIsEditing(false)} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-950 hover:bg-slate-50 rounded-full transition-all border-none bg-transparent cursor-pointer">
-                <X className="w-6 h-6" />
+              <button type="button" onClick={() => setIsEditing(false)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-none bg-transparent text-slate-400 transition-all hover:bg-slate-50 hover:text-slate-950 cursor-pointer self-end sm:self-auto">
+                <X className="h-6 w-6" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="flex-grow p-8 md:p-12 space-y-10 overflow-y-auto custom-scrollbar text-left">
+            <form onSubmit={handleSave} className="flex-grow space-y-8 overflow-y-auto p-4 text-left sm:space-y-10 sm:p-8 md:p-12 custom-scrollbar min-h-0">
               {activeTab === "stats" ? (
                 <div className="space-y-10 text-left">
                   <div className="space-y-3">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Metric Label</label>
-                    <input required value={currentItem.label} onChange={(e) => setCurrentItem({ ...currentItem, label: e.target.value })} className="w-full text-2xl font-bold text-slate-900 border-b-2 border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="e.g. ROAS Growth" />
+                    <input required value={currentItem.label} onChange={(e) => setCurrentItem({ ...currentItem, label: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b-2 border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none sm:text-2xl" placeholder="e.g. ROAS Growth" />
                   </div>
-                  <div className="grid grid-cols-2 gap-10">
+                  <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10">
                     <div className="space-y-3">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Value</label>
-                      <input required type="number" value={currentItem.value} onChange={(e) => setCurrentItem({ ...currentItem, value: parseInt(e.target.value) })} className="w-full text-2xl font-bold text-slate-900 border-b-2 border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="310" />
+                      <input required type="number" value={currentItem.value} onChange={(e) => setCurrentItem({ ...currentItem, value: parseInt(e.target.value) })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b-2 border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none sm:text-2xl" placeholder="310" />
                     </div>
                     <div className="space-y-3">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Suffix</label>
-                      <input value={currentItem.suffix} onChange={(e) => setCurrentItem({ ...currentItem, suffix: e.target.value })} className="w-full text-2xl font-bold text-slate-900 border-b-2 border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="%" />
+                      <input value={currentItem.suffix} onChange={(e) => setCurrentItem({ ...currentItem, suffix: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b-2 border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none sm:text-2xl" placeholder="%" />
                     </div>
                   </div>
                 </div>
@@ -627,7 +635,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                       required
                       value={currentItem.title || currentItem.name}
                       onChange={(e) => setCurrentItem({ ...currentItem, title: e.target.value, name: e.target.value })}
-                      className="w-full text-3xl font-black text-slate-950 border-b-2 border-slate-100 focus:border-secondary transition-all pb-4 bg-transparent outline-none placeholder:text-slate-100"
+                      className="w-full min-w-0 text-xl font-black text-slate-950 border-b-2 border-slate-100 focus:border-secondary transition-all pb-4 bg-transparent outline-none placeholder:text-slate-100 sm:text-2xl md:text-3xl"
                       placeholder={activeTab === "brands" ? "e.g. Google Cloud" : "Enter headline..."}
                     />
                   </div>
@@ -636,27 +644,27 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     <div className="space-y-10">
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner Logo (Visual Asset)</label>
-                        <div className="flex items-center gap-4 group">
-                          <div className="flex-grow relative">
-                            <input value={currentItem.logo || ""} onChange={(e) => setCurrentItem({ ...currentItem, logo: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://logo-url..." />
+                        <div className="flex flex-col gap-3 group sm:flex-row sm:items-center sm:gap-4">
+                          <div className="relative min-w-0 flex-1">
+                            <input value={currentItem.logo || ""} onChange={(e) => setCurrentItem({ ...currentItem, logo: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://logo-url..." />
                               <Link className="absolute right-0 top-0 w-4 h-4 text-slate-200 group-hover:text-brand transition-colors" />
                           </div>
-                          <label className="flex items-center justify-center w-12 h-12 bg-secondary text-white hover:bg-brand rounded-full cursor-pointer transition-all border border-secondary hover:border-brand shadow-lg shadow-secondary/10">
+                          <label className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-secondary bg-secondary text-white shadow-lg shadow-secondary/10 transition-all hover:border-brand hover:bg-brand">
                             <Upload className="w-4 h-4" />
                             <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'logo')} />
                           </label>
                         </div>
-                        {currentItem.logo && (
+                        {currentItem.logo?.trim() && (
                           <div className="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-100 inline-block">
-                            <img src={currentItem.logo} alt="Preview" className="h-10 w-auto object-contain grayscale opacity-50" />
+                            <img src={safeImageSrc(currentItem.logo, "/uploads/logo.png")} alt="Preview" className="h-10 w-auto object-contain grayscale opacity-50" />
                           </div>
                         )}
                       </div>
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner Website URL</label>
-                        <div className="flex items-center gap-4 group">
-                          <div className="flex-grow relative">
-                            <input value={currentItem.website || ""} onChange={(e) => setCurrentItem({ ...currentItem, website: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://partner-website.com" />
+                        <div className="flex flex-col gap-3 group sm:flex-row sm:items-center sm:gap-4">
+                          <div className="relative min-w-0 flex-1">
+                            <input value={currentItem.website || ""} onChange={(e) => setCurrentItem({ ...currentItem, website: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://partner-website.com" />
                               <Globe className="absolute right-0 top-0 w-4 h-4 text-slate-200 group-hover:text-brand transition-colors" />
                           </div>
                         </div>
@@ -668,17 +676,17 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                       <div className="space-y-3">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Category / Taxonomy</label>
-                        <input required value={currentItem.category} onChange={(e) => setCurrentItem({ ...currentItem, category: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="e.g. Growth Strategy" />
+                        <input required value={currentItem.category} onChange={(e) => setCurrentItem({ ...currentItem, category: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="e.g. Growth Strategy" />
                       </div>
                       {activeTab === "blogs" && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                           <div className="space-y-3">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Lead Author</label>
-                            <input required value={currentItem.author} onChange={(e) => setCurrentItem({ ...currentItem, author: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="James Chen" />
+                            <input required value={currentItem.author} onChange={(e) => setCurrentItem({ ...currentItem, author: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" placeholder="James Chen" />
                           </div>
                           <div className="space-y-3">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Publication Date</label>
-                            <input type="date" required value={currentItem.date} onChange={(e) => setCurrentItem({ ...currentItem, date: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" />
+                            <input type="date" required value={currentItem.date} onChange={(e) => setCurrentItem({ ...currentItem, date: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none" />
                           </div>
                         </div>
                       )}
@@ -734,10 +742,10 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                           ]}
                           placeholder="Explain the service value proposition and technical scope..."
                         />
-                        <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
+                        <div className="flex flex-col gap-2 border-t border-slate-100 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-center gap-2">
                             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Live Editor Ready</span>
+                            <span className="text-sm font-black text-slate-400 uppercase tracking-wide sm:text-[9px] sm:tracking-widest">Live Editor Ready</span>
                           </div>
                           <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
                             Words: {(currentItem.desc || currentItem.excerpt || "").split(/\s+/).filter(Boolean).length}
@@ -750,12 +758,12 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   {activeTab !== "brands" && (
                     <div className="space-y-3">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Visual Asset Identifier</label>
-                      <div className="flex items-center gap-4 group">
-                        <div className="flex-grow relative">
-                          <input required value={currentItem.image} onChange={(e) => setCurrentItem({ ...currentItem, image: e.target.value })} className="w-full font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://unsplash..." />
+                      <div className="flex flex-col gap-3 group sm:flex-row sm:items-center sm:gap-4">
+                        <div className="relative min-w-0 flex-1">
+                          <input required value={currentItem.image} onChange={(e) => setCurrentItem({ ...currentItem, image: e.target.value })} className="w-full min-w-0 text-base font-bold text-slate-900 border-b border-slate-100 focus:border-secondary transition-all pb-2 bg-transparent outline-none pr-10" placeholder="https://unsplash..." />
                           <Link className="absolute right-0 top-0 w-4 h-4 text-slate-200 group-hover:text-brand transition-colors" />
                         </div>
-                        <label className="flex items-center justify-center w-12 h-12 bg-secondary text-white hover:bg-brand rounded-full cursor-pointer transition-all border border-secondary hover:border-brand shadow-lg shadow-secondary/10">
+                        <label className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-secondary bg-secondary text-white shadow-lg shadow-secondary/10 transition-all hover:border-brand hover:bg-brand">
                           <Upload className="w-4 h-4" />
                           <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'image')} />
                         </label>
@@ -766,11 +774,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
               )}
             </form>
 
-            <div className="p-8 md:p-12 border-t border-slate-50 bg-slate-50/30 flex justify-center items-center gap-6">
+            <div className="flex w-full min-w-0 flex-col-reverse gap-3 border-t border-slate-50 bg-slate-50/30 p-4 sm:flex-row sm:flex-wrap sm:justify-center sm:items-center sm:gap-4 sm:p-8 md:p-12">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-8 py-3 bg-white text-slate-400 hover:text-slate-900 font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-100 transition-all rounded-full border border-slate-200 cursor-pointer"
+                className="w-full min-h-[48px] rounded-full border border-slate-200 bg-white px-6 py-3 text-base font-black uppercase tracking-wide text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-900 sm:w-auto sm:px-8 sm:text-[10px] sm:tracking-[0.2em] cursor-pointer"
               >
                 Cancel Protocol
               </button>
@@ -778,7 +786,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 type="button"
                 disabled={uploading || isSaving}
                 onClick={handleSave}
-                className="px-12 py-3 bg-secondary text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-brand transition-all rounded-full flex items-center justify-center gap-3 border border-secondary hover:border-brand cursor-pointer disabled:bg-slate-200 shadow-lg shadow-secondary/10"
+                className="flex w-full min-h-[48px] items-center justify-center gap-3 rounded-full border border-secondary bg-secondary px-8 py-3 text-base font-black uppercase tracking-wide text-white shadow-lg shadow-secondary/10 transition-all hover:border-brand hover:bg-brand disabled:bg-slate-200 sm:w-auto sm:px-12 sm:text-[10px] sm:tracking-[0.2em] cursor-pointer"
               >
                 {uploading ? "Uploading Asset..." : isSaving ? "Synchronizing..." : "Commit Changes"} <Save className="w-3.5 h-3.5" />
               </button>
@@ -789,9 +797,9 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
       {/* Inspection Modal */}
       {isViewing && (
-        <div className="fixed inset-0 z-[2100] bg-white overflow-y-auto">
-          <div className="w-full flex flex-col min-h-screen">
-            <div className="p-10 border-b border-slate-50 flex justify-between items-center text-left">
+        <div className="fixed inset-0 z-[2100] min-w-0 overflow-x-hidden overflow-y-auto bg-white">
+          <div className="flex min-h-screen w-full min-w-0 flex-col">
+            <div className="flex items-center justify-between gap-4 border-b border-slate-50 p-4 text-left sm:p-10">
               <div>
                 <h2 className="text-sm font-black text-slate-400 uppercase tracking-[0.4em]">Protocol Inspection</h2>
               </div>
@@ -799,7 +807,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 <X className="w-6 h-6" />
               </button>
             </div>
-            <div className="flex-grow p-8 md:p-12 space-y-12 max-w-5xl mx-auto w-full text-left">
+            <div className="mx-auto w-full min-w-0 max-w-5xl flex-grow space-y-10 px-4 py-6 text-left sm:space-y-12 sm:p-8 md:p-12">
               <div className="flex flex-col md:flex-row items-start gap-10">
                 {(currentItem.image || currentItem.avatar) && (
                   <div className="w-40 h-28 rounded-2xl overflow-hidden bg-slate-50 flex-shrink-0 border border-slate-100">
@@ -808,12 +816,23 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                         {currentItem.avatar || currentItem.name?.substring(0, 2)}
                       </div>
                     ) : (
-                      <img src={currentItem.image} className="w-full h-full object-cover" />
+                      <img
+                        src={safeImageSrc(
+                          currentItem.image,
+                          activeTab === "blogs"
+                            ? FALLBACK_BLOG_IMAGE
+                            : activeTab === "services"
+                              ? FALLBACK_SERVICE_IMAGE
+                              : "/uploads/logo.png"
+                        )}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
                     )}
                   </div>
                 )}
-                <div className="flex-1 text-left">
-                  <h3 className="text-4xl font-black text-slate-950 leading-tight uppercase tracking-tighter">
+                <div className="flex-1 text-left min-w-0">
+                  <h3 className="text-xl font-black text-slate-950 leading-tight uppercase tracking-tighter break-words sm:text-2xl md:text-4xl">
                     {currentItem.title || currentItem.name}
                   </h3>
                   {currentItem.website && (
@@ -836,16 +855,35 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-6 min-w-0">
+                {inspectionRichParts ? (
+                  <>
+                    {inspectionRichParts.showExcerpt && (
+                      <div
+                        className="prose prose-slate article-rich-text blog-reading-prose w-full min-w-0 max-w-none border-l-4 border-secondary py-1 pl-4 text-slate-800 sm:pl-5 [&_*]:text-left"
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(inspectionRichParts.excerptHtml) }}
+                      />
+                    )}
+                    {inspectionRichParts.mainHtml ? (
+                      <div
+                        className="prose prose-slate article-rich-text blog-reading-prose w-full min-w-0 max-w-none text-base leading-relaxed text-slate-700 sm:text-lg"
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(inspectionRichParts.mainHtml) }}
+                      />
+                    ) : null}
+                  </>
+                ) : (
                   <div
-                  className="text-slate-700 text-xl font-medium leading-relaxed border-l-4 border-slate-100 pl-8 prose max-w-none hyphenate"
-                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentItem.content || currentItem.desc || currentItem.excerpt || "") }}
-                />
+                    className="prose prose-slate article-rich-text blog-reading-prose w-full min-w-0 max-w-none text-base leading-relaxed text-slate-700 border-l-4 border-slate-100 pl-4 sm:pl-8 sm:text-lg"
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizeHtml(currentItem.content || currentItem.desc || currentItem.excerpt || currentItem.message || ""),
+                    }}
+                  />
+                )}
               </div>
 
-              {currentItem.video_url && (
+              {currentItem.video_url?.trim() && (
                 <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-slate-100">
-                  <video src={currentItem.video_url} controls className="w-full h-full object-contain" />
+                  <video src={currentItem.video_url.trim()} controls className="w-full h-full object-contain" />
                 </div>
               )}
 

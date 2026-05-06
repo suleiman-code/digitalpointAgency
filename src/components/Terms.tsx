@@ -3,7 +3,7 @@ import { ArrowLeft, Gavel, Scale, AlertTriangle, CheckSquare } from 'lucide-reac
 
 export default function Terms({ onBack }: { onBack: () => void }) {
   return (
-    <div className="min-h-screen bg-white pt-24 pb-20 px-6">
+    <div className="site-pt-nav min-h-screen bg-white px-4 pb-20 sm:px-6">
       <div className="max-w-4xl mx-auto">
         <button 
           onClick={onBack}

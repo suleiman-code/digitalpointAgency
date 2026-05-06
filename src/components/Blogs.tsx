@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { ArrowRight, Calendar, User, ArrowLeft, Bookmark, X, Maximize2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { cn, sanitizeHtml, stripHtml } from "../lib/utils";
+import { cn, sanitizeHtml, stripHtml, getRichContentParts, safeImageSrc, FALLBACK_BLOG_IMAGE } from "../lib/utils";
 import FreeAuditForm from "./FreeAuditForm";
 
 export const blogPosts = [
@@ -47,6 +47,14 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
 
   const activePost = allPosts.find(p => p.id === (selectedId || activeId));
 
+  const blogContentParts = useMemo(
+    () =>
+      activePost
+        ? getRichContentParts(activePost)
+        : { showExcerpt: false, excerptHtml: "", mainHtml: "" },
+    [activePost]
+  );
+
   useEffect(() => {
     if (activeId !== null && activeId !== undefined && activeId !== 0) {
       setSelectedId(activeId);
@@ -61,32 +69,33 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
   }, [activeId]);
 
   return (
-    <div className="pt-20 md:pt-24 pb-12 md:pb-16 bg-slate-50 min-h-screen">
+    <div className="site-pt-nav min-h-screen min-w-0 overflow-x-hidden bg-slate-50 pb-12 md:pb-16">
       <AnimatePresence>
         {isReading && activePost && (
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
-            className="fixed inset-0 z-[100] bg-white overflow-y-auto"
+            className="blog-reader-shell fixed inset-0 z-[100] min-w-0 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-white"
           >
             <button
+              type="button"
               onClick={() => setIsReading(false)}
-              className="fixed top-6 sm:top-8 left-4 sm:left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-[9px] sm:text-[10px] md:text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
+              className="group fixed left-4 top-[calc(var(--site-nav-height)+0.5rem)] z-[160] flex cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3 py-2 text-[9px] font-bold uppercase tracking-widest text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:text-brand sm:left-8 sm:top-[calc(var(--site-nav-height)+0.75rem)] sm:text-[10px] md:text-xs"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
               <span className="hidden sm:inline">Back to Insights</span>
               <span className="sm:hidden">Back</span>
             </button>
-            <div className="max-w-[900px] w-full mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-10 md:py-16 lg:py-20 overflow-x-hidden">
+            <div className="mx-auto box-border w-full min-w-0 max-w-[min(100%,52rem)] px-5 py-24 sm:px-8 sm:py-12 md:px-10 md:py-16 lg:py-20">
 
-              <div className="relative mb-12 sm:mb-16 md:mb-20 max-w-3xl mx-auto px-3 sm:px-4">
+              <div className="relative mx-auto mb-10 max-w-full min-w-0 sm:mb-14 md:mb-20">
                 <div
                   className="w-full h-[200px] sm:h-[280px] md:h-[350px] lg:h-[400px] rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden shadow-lg md:shadow-xl bg-slate-50 border border-slate-100 cursor-zoom-in relative group"
                   onClick={() => setIsFullscreenImage(true)}
                 >
                   <img
-                    src={activePost.image}
+                    src={safeImageSrc(activePost.image, FALLBACK_BLOG_IMAGE)}
                     alt={activePost.title}
                     width={1600}
                     height={900}
@@ -119,7 +128,7 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                       initial={{ scale: 0.9, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.9, opacity: 0 }}
-                      src={activePost.image}
+                      src={safeImageSrc(activePost.image, FALLBACK_BLOG_IMAGE)}
                       alt={activePost.title}
                       className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
                       referrerPolicy="no-referrer"
@@ -128,52 +137,58 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                 )}
               </AnimatePresence>
 
-              <div className="w-full mx-auto overflow-x-hidden px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-12">
-                <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-secondary uppercase tracking-widest mb-3 sm:mb-4 md:mb-6 flex-wrap">
-                  <span>{activePost.category}</span>
-                  <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-300" />
-                  <span>{activePost.date}</span>
-                  <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-300" />
-                  <span className="text-slate-500">By {activePost.author}</span>
+              <article className="blog-reader-article mx-auto w-full min-w-0 max-w-[42rem] px-0 py-8 sm:py-10 md:py-12">
+                <div className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-bold uppercase tracking-[0.14em] text-secondary sm:mb-10 sm:text-xs">
+                  <span className="break-words">{activePost.category}</span>
+                  <span className="hidden h-1 w-1 shrink-0 rounded-full bg-slate-300 sm:inline-block" aria-hidden />
+                  <span className="text-slate-500">{activePost.date}</span>
+                  <span className="hidden h-1 w-1 shrink-0 rounded-full bg-slate-300 sm:inline-block" aria-hidden />
+                  <span className="break-words text-slate-600 normal-case tracking-normal">By {activePost.author}</span>
                 </div>
 
-                <h1 className="text-lg sm:text-xl md:text-2xl lg:text-4xl font-extrabold text-slate-900 mb-4 sm:mb-6 md:mb-8 leading-tight text-balance">
+                <h1 className="mb-10 text-balance text-2xl font-extrabold leading-[1.15] tracking-tight text-[#111827] sm:mb-12 sm:text-3xl md:text-[2.125rem] md:leading-[1.2] lg:text-4xl">
                   {activePost.title}
                 </h1>
 
-                <div className="prose prose-slate w-full overflow-x-hidden">
-                  <div 
-                    className="text-[10px] sm:text-[11px] md:text-[12px] lg:text-[15px] text-black font-bold mb-4 sm:mb-6 md:mb-8 border-l-3 sm:border-l-4 border-secondary pl-2.5 sm:pl-4 md:pl-6 hyphenate w-full"
-                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.8' }}
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.excerpt) }}
-                  />
-                  <div 
-                    className="text-[9px] sm:text-[10px] md:text-[11px] lg:text-[14px] text-slate-700 font-normal hyphenate w-full space-y-3 sm:space-y-4 md:space-y-5"
-                    style={{ wordBreak: 'normal', overflowWrap: 'anywhere', maxWidth: '100%', lineHeight: '1.8' }}
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.desc || activePost.content || "") }}
-                  />
+                <div className="prose prose-slate article-rich-text blog-reading-prose w-full min-w-0 max-w-full overflow-x-auto">
+                  {blogContentParts.showExcerpt && (
+                    <div
+                      className="blog-reader-lead mb-10 border-l-[3px] border-secondary py-1 pl-5 pr-2 text-[1.0625rem] font-medium leading-[1.65] text-[#374151] sm:mb-12 sm:pl-6 sm:text-lg [&_*]:text-left [&_p]:mb-0"
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(blogContentParts.excerptHtml) }}
+                    />
+                  )}
+                  {blogContentParts.mainHtml ? (
+                    <div
+                      className="[&_.ql-editor]:p-0"
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(blogContentParts.mainHtml) }}
+                    />
+                  ) : null}
                 </div>
-              </div>
+              </article>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <button
-        onClick={onBack}
-        className="fixed top-32 left-8 flex items-center gap-2 text-slate-600 hover:text-orange-500 font-bold text-xs uppercase tracking-widest transition-colors group border-none bg-transparent cursor-pointer z-50"
-      >
-        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        Digital Point Home
-      </button>
+      {!isReading && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="group fixed left-4 top-[calc(var(--site-nav-height)+0.5rem)] z-[160] flex cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3 py-2 text-[9px] font-bold uppercase tracking-widest text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:text-brand sm:left-8 sm:top-[calc(var(--site-nav-height)+0.75rem)] sm:text-[10px] md:text-xs"
+        >
+          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          <span className="hidden sm:inline">Digital Point Home</span>
+          <span className="sm:hidden">Home</span>
+        </button>
+      )}
 
-      <div className="container px-6 mx-auto overflow-x-hidden">
-        <div className="mb-12 sm:mb-14 md:mb-16">
+      <div className="mx-auto min-w-0 max-w-[1180px] overflow-x-hidden px-4 sm:px-5 md:px-6">
+        <div className="mb-10 sm:mb-12 md:mb-14">
           <div className="text-secondary text-[9px] sm:text-[10px] md:text-[12px] font-bold uppercase tracking-widest mb-2 sm:mb-3 md:mb-4 text-center">Insights & Protocol</div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-extrabold tracking-tight text-slate-900 mb-4 sm:mb-5 md:mb-6 text-center">The nexus <span className="text-secondary">Insights.</span></h1>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-8 overflow-x-hidden">
+        <div className="grid grid-cols-1 items-stretch gap-3 overflow-x-hidden sm:grid-cols-2 sm:gap-4 md:gap-5 lg:grid-cols-3 lg:gap-6">
           {allPosts.map((post) => {
             const isActive = selectedId === post.id;
             return (
@@ -185,13 +200,13 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   setIsReading(true);
                 }}
                 className={cn(
-                  "bg-white border rounded-sm overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group flex flex-col cursor-pointer",
+                  "group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 hover:shadow-md",
                   isActive ? "ring-2 ring-brand ring-offset-2 border-brand" : "border-sky-100"
                 )}
               >
-                <div className="aspect-[16/9] overflow-hidden relative border-b border-slate-100">
+                <div className="relative aspect-[16/9] shrink-0 overflow-hidden border-b border-slate-100">
                   <img 
-                    src={post.image} 
+                    src={safeImageSrc(post.image, FALLBACK_BLOG_IMAGE)} 
                     alt={post.title}
                     width={1600}
                     height={900}
@@ -210,34 +225,32 @@ export default function Blogs({ onBack, activeId }: { onBack: () => void, active
                   </motion.div>
                 </div>
 
-                <div className="p-3 sm:p-4 border-b border-slate-100 flex justify-between items-start sm:items-center bg-slate-50/50 gap-2">
-                  <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                    <div className="w-7 sm:w-10 h-7 sm:h-10 bg-white border rounded-sm flex items-center justify-center shadow-sm flex-shrink-0">
-                      <Bookmark className="w-3 sm:w-4 h-3 sm:h-4 text-slate-400" />
+                <div className="flex shrink-0 items-start justify-between gap-2 border-b border-slate-100 bg-slate-50/50 p-3 sm:items-center sm:p-3.5">
+                  <div className="flex min-w-0 flex-1 items-start gap-2 sm:items-center sm:gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-sm sm:h-9 sm:w-9">
+                      <Bookmark className="h-3.5 w-3.5 text-slate-400 sm:h-4 sm:w-4" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-[12px] sm:text-[13px] md:text-[14px] font-black text-slate-900 tracking-tight leading-tight line-clamp-1">{post.title}</h3>
-                      <div className="text-[7px] sm:text-[8px] font-black text-secondary uppercase tracking-widest mt-0.5 sm:mt-1">{post.category}</div>
+                      <h3 className="line-clamp-2 break-words text-[13px] font-black leading-snug tracking-tight text-slate-900 md:text-sm lg:text-[15px]">{post.title}</h3>
+                      <div className="mt-0.5 text-[9px] font-black uppercase tracking-widest text-secondary sm:text-[8px]">{post.category}</div>
                     </div>
                   </div>
                 </div>
-                <div className="p-3 sm:p-4 flex flex-col flex-grow">
+                <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-3.5">
                   <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="text-[8px] sm:text-[9px] md:text-[10px] lg:text-[11px] font-black text-secondary uppercase tracking-widest mb-3 sm:mb-4"
+                    className="mb-2 text-[8px] font-black uppercase tracking-widest text-secondary sm:mb-3 sm:text-[9px]"
                   >
                     {post.category || "Professional Article"}
                   </motion.div>
 
-                  
-                  <div className="text-[9px] sm:text-[10px] md:text-[11px] text-slate-500 leading-4 sm:leading-5 mb-3 sm:mb-4 hyphenate no-word-cut whitespace-normal line-clamp-2">
+                  <div className="mb-3 flex-1 text-[11px] leading-relaxed text-slate-600 break-words hyphens-auto line-clamp-4 [overflow-wrap:anywhere] sm:mb-4 sm:line-clamp-3 sm:text-xs sm:leading-relaxed md:text-[13px]">
                     {stripHtml(post.excerpt || post.desc || post.content || "")}
                   </div>
 
-
-                  <div className="mt-auto pt-3 sm:pt-4 border-t border-slate-50 flex items-center justify-between gap-2">
+                  <div className="mt-auto flex shrink-0 items-center justify-between gap-2 border-t border-slate-50 pt-3 sm:pt-3.5">
                     <span className="text-[9px] sm:text-[10px] md:text-[11px] lg:text-[12px] font-black text-slate-900 flex items-center gap-1.5 sm:gap-2 min-w-0">
                       <User className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400 flex-shrink-0" />
                       <span className="truncate">{post.author}</span>

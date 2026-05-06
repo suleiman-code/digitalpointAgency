@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Calendar, ChevronDown, User } from "lucide-react";
 import { blogPosts } from "./Blogs";
-import { cn, sanitizeHtml, stripHtml } from "../lib/utils";
+import { cn, sanitizeHtml, stripHtml, safeImageSrc, FALLBACK_BLOG_IMAGE } from "../lib/utils";
 
 // Re-importing icons to ensure they exist
 import { Star, ArrowRight as ArrowIcon, User as UserIcon } from "lucide-react";
@@ -67,13 +67,13 @@ export default function FeaturedBlogs({ onBlogClick }: { onBlogClick: (id: numbe
                 className={cn(
                   "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",
                   isActive 
-                    ? "ring-2 ring-[#e84e1b] ring-offset-4 border-[#e84e1b] shadow-xl" 
+                    ? "ring-2 ring-[#e84e1b] ring-offset-2 sm:ring-offset-4 border-[#e84e1b] shadow-xl" 
                     : "border-slate-100 hover:border-[#e84e1b]/50 hover:shadow-lg"
                 )}
               >
                 <div className="aspect-[16/9] overflow-hidden relative border-b border-slate-100">
                   <img 
-                    src={post.image} 
+                    src={safeImageSrc(post.image, FALLBACK_BLOG_IMAGE)} 
                     alt={post.title} 
                     width={1600}
                     height={900}

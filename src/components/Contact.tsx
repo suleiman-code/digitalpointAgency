@@ -111,7 +111,7 @@ export default function Contact() {
 
               <button 
                 disabled={status === "loading"}
-                className="py-3 px-8 bg-secondary text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider hover:bg-brand transition-all inline-flex items-center justify-center gap-3 group rounded-[4px] shadow-lg shadow-secondary/10 disabled:opacity-50 border-none cursor-pointer"
+                className="inline-flex items-center justify-center gap-3 rounded-xl border-none bg-gradient-to-br from-secondary to-[#3aa8b8] py-3.5 px-8 font-black text-[11px] uppercase tracking-wider text-white shadow-lg shadow-secondary/25 transition-all hover:from-brand hover:to-[#c73d15] hover:shadow-xl hover:shadow-brand/20 disabled:opacity-50 disabled:hover:from-secondary disabled:hover:to-[#3aa8b8] cursor-pointer group active:scale-[0.99] sm:text-xs"
               >
                 {status === "loading" ? "Processing..." : status === "success" ? "Protocol Initiated!" : "Submit Audit"}
                 <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
@@ -135,14 +135,14 @@ function ContactInfoItem({ icon: Icon, label, value }: any) {
       <div className="w-10 sm:w-12 h-10 sm:h-12 bg-slate-50 rounded-full flex items-center justify-center text-secondary border border-slate-100 group-hover:bg-brand group-hover:text-white transition-all shrink-0">
         <Icon className="w-4 sm:w-5 h-4 sm:h-5" />
       </div>
-      <div>
+      <div className="min-w-0 flex-1">
         <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</div>
         {link ? (
-          <a href={link} className="text-base sm:text-lg font-bold text-slate-900 hover:text-brand transition-colors no-underline">
+          <a href={link} className="text-base sm:text-lg font-bold text-slate-900 hover:text-brand transition-colors no-underline break-words">
             {value}
           </a>
         ) : (
-          <div className="text-base sm:text-lg font-bold text-slate-900">{value}</div>
+          <div className="text-base sm:text-lg font-bold text-slate-900 break-words">{value}</div>
         )}
       </div>
     </div>

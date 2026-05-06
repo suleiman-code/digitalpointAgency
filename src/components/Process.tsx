@@ -1,4 +1,5 @@
 import { Search, PenTool, TrendingUp, CheckCircle2 } from "lucide-react";
+import { safeImageSrc, FALLBACK_BLOG_IMAGE } from "../lib/utils";
 import { motion } from "motion/react";
 
 const steps = [
@@ -64,7 +65,7 @@ function ProcessStep({ step, index }: any) {
         <div className="absolute -inset-2 sm:-inset-3 md:-inset-4 bg-secondary/5 rounded-sm transform group-hover:scale-105 transition-transform duration-700 -rotate-1" />
         <div className="relative overflow-hidden rounded-sm shadow-lg sm:shadow-2xl border border-slate-100">
           <img 
-            src={step.image} 
+            src={safeImageSrc(step.image, FALLBACK_BLOG_IMAGE)} 
             alt={step.title}
             className="w-full aspect-[4/3] object-cover transform group-hover:scale-110 transition-transform duration-[2s]"
             referrerPolicy="no-referrer"

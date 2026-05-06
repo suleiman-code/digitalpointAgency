@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { safeImageSrc } from "../lib/utils";
 
 export default function Marquee() {
   const [brands, setBrands] = useState<any[]>([]);
@@ -31,8 +32,8 @@ export default function Marquee() {
                 className="flex-shrink-0 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500"
               >
                 <img
-                  src={brand.logo}
-                  alt={brand.name}
+                  src={safeImageSrc(brand.logo, "/uploads/logo.png")}
+                  alt={brand.name || "Partner"}
                   className="h-8 md:h-10 w-auto object-contain"
                 />
               </div>

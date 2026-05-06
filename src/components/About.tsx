@@ -16,7 +16,7 @@ export default function About({ onBack }: AboutProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-white pt-24 pb-16">
+    <div className="site-pt-nav min-h-screen bg-white pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
         <button

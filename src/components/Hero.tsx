@@ -1,147 +1,67 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { ArrowRight } from "lucide-react";
+import { safeImageSrc, FALLBACK_SERVICE_IMAGE } from "../lib/utils";
 
-const slides = [
-  {
-    titlePart1: "Digital Point",
-    titleHighlight: "SEO Infrastructure",
-    titlePart2: "Solutions: Dominating Search Results",
-    desc: "We overcome challenges and deliver innovation to serve clients and communities with advanced SEO & Digital capabilities.",
-    image: "/SEO.png",
-    accent: "#e84e1b"
-  },
-  {
-    titlePart1: "Algorithmic",
-    titleHighlight: "Social Media",
-    titlePart2: "Protocols: Building Brand Equity",
-    desc: "Strategic distribution of high-impact creative designed to maximize engagement and long-term brand authority.",
-    image: "/social.png",
-    accent: "#e84e1b"
-  },
-  {
-    titlePart1: "High Precision",
-    titleHighlight: "Paid Advertising",
-    titlePart2: "Logic: Maximizing Market Capture",
-    desc: "Precision-engineered ad campaigns that maximize conversion velocity and minimize customer acquisition costs.",
-    image: "/paid.png",
-    accent: "#4bc2d3"
-  },
-  {
-    titlePart1: "Precision",
-    titleHighlight: "Email Systems",
-    titlePart2: "Logic: Maximizing Marketing ROI",
-    desc: "Advanced email automation and sequence engineering designed to capture high-intent leads and drive conversions.",
-    image: "/Email.png",
-    accent: "#e84e1b"
-  },
-  {
-    titlePart1: "Scalable",
-    titleHighlight: "Web Architecture",
-    titlePart2: "Systems: Engineering Modern Growth",
-    desc: "Delivering high-performance digital platforms that power global brands with advanced technical architecture.",
-    image: "/web.png",
-    accent: "#4bc2d3"
-  }
-];
+const hero = {
+  titlePart1: "Digital Point",
+  titleHighlight: "SEO Infrastructure",
+  titlePart2: "Solutions: Dominating Search Results",
+  desc: "We overcome challenges and deliver innovation to serve clients and communities with advanced SEO & Digital capabilities.",
+  image: "/SEO.png",
+};
 
 export default function Hero() {
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <section className="relative pt-20 pb-8 sm:pt-24 sm:pb-10 md:pt-32 md:pb-24 overflow-hidden bg-white min-h-screen sm:min-h-[75vh] flex items-center">
-      {/* Background Subtle Gradient */}
-      <div className="absolute inset-0 z-0 opacity-20">
-        <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-50 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-orange-50 rounded-full blur-[100px]" />
+    <section className="site-pt-nav relative flex min-h-[76vh] items-center overflow-hidden bg-mesh-hero pb-8 sm:min-h-[70vh] sm:pb-10 md:pb-14 lg:pb-16">
+      <div className="pointer-events-none absolute inset-0 z-0 bg-dot-grid opacity-[0.35] md:opacity-[0.65]" aria-hidden />
+      <div className="absolute inset-0 z-0 hidden sm:block">
+        <div className="absolute top-[-8%] right-[-5%] h-[45%] w-[55%] rounded-full bg-secondary/10 blur-[100px] md:blur-[120px]" />
+        <div className="absolute bottom-[-10%] left-[-8%] h-[40%] w-[45%] rounded-full bg-brand/10 blur-[90px] md:blur-[100px]" />
       </div>
 
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-[1280px]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-4 items-start">
-          
-          {/* Left Content */}
-          <div className="max-w-xl order-2 lg:order-1 relative min-h-[300px] sm:min-h-[350px] flex items-center">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={current}
-                initial={{ opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 50, position: "absolute" }}
-                transition={{ duration: 1.5, ease: "easeInOut" }}
-                className="w-full"
+      <div className="container relative z-10 mx-auto max-w-[1280px] w-full min-w-0 px-4 sm:px-6">
+        <div className="grid w-full min-w-0 grid-cols-1 items-center gap-6 sm:gap-8 md:gap-10 lg:grid-cols-2 lg:gap-5 xl:gap-7">
+          <div className="relative order-2 flex min-h-[220px] items-center sm:min-h-[260px] lg:order-1 lg:min-h-[280px] w-full min-w-0 max-w-xl">
+            <div className="w-full">
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/70 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-slate-500 shadow-sm backdrop-blur-sm sm:mb-3 sm:gap-2 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
+                <span className="h-1 w-1 shrink-0 rounded-full bg-secondary shadow-[0_0_6px_rgba(75,194,211,0.75)] sm:h-1.5 sm:w-1.5" aria-hidden />
+                Performance marketing
+              </p>
+
+              <h1 className="text-balance text-2xl font-black leading-[1.12] tracking-tighter text-slate-900 sm:text-3xl md:text-4xl lg:text-[2.75rem] mb-3 sm:mb-4 break-words">
+                {hero.titlePart1}{" "}
+                <span className="bg-gradient-to-r from-secondary to-[#2ea3b3] bg-clip-text text-transparent">{hero.titleHighlight}</span>{" "}
+                {hero.titlePart2}
+              </h1>
+
+              <p className="mb-6 max-w-lg text-[14px] font-medium leading-relaxed text-slate-600 md:mb-7 md:text-[15px] break-words hyphens-auto">
+                {hero.desc}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+                className="btn-primary border-none cursor-pointer"
               >
-                <h1 className="text-xl sm:text-2xl md:text-4xl lg:text-[2.85rem] font-black leading-[1.15] tracking-tighter text-[#1e293b] mb-4 sm:mb-6">
-                  {slides[current].titlePart1}{" "}
-                  <span className="text-secondary">{slides[current].titleHighlight}</span>{" "}
-                  {slides[current].titlePart2}
-                </h1>
-
-                <p className="text-[14px] md:text-[15px] text-slate-500 mb-8 font-medium leading-relaxed max-w-lg">
-                  {slides[current].desc}
-                </p>
-
-                <div className="flex flex-col items-start gap-6">
-                  <button
-                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                    className="px-8 py-3.5 bg-secondary text-white font-black text-xs rounded-lg shadow-lg hover:bg-brand transition-all duration-300 border-none cursor-pointer"
-                  >
-                    Let's Talk
-                  </button>
-                  
-                  {/* Indicators below button */}
-                  <div className="flex items-center gap-2">
-                    {slides.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setCurrent(i)}
-                        className={`transition-all duration-500 rounded-full ${
-                          current === i ? "w-8 h-2 bg-secondary" : "w-2 h-2 bg-slate-200"
-                        }`}
-                        aria-label={`Go to slide ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                Let&apos;s Talk
+                <ArrowRight className="h-4 w-4 shrink-0 opacity-90" strokeWidth={2.5} />
+              </button>
+            </div>
           </div>
 
-          {/* Right Image with Feathered Edges */}
-          <div className="relative order-1 lg:order-2 flex justify-start lg:-ml-12 min-h-[300px] md:min-h-[400px] items-center">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={current}
-                initial={{ opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 50, position: "absolute" }}
-                transition={{ duration: 1.5, ease: "easeInOut" }}
-                className="z-10 w-full max-w-[550px]"
-              >
-                <div 
-                  className="relative overflow-hidden aspect-[4/3] flex items-center justify-center"
-                  style={{
-                    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10%)',
-                    maskImage: 'linear-gradient(to right, transparent 0%, black 10%)'
-                  }}
-                >
-                  <img
-                    src={slides[current].image}
-                    alt={`${slides[current].titleHighlight} - ${slides[current].titlePart1} ${slides[current].titlePart2}`}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                {/* Subtle Glow behind feathered image */}
-                <div className="absolute inset-0 bg-blue-400/5 blur-[80px] -z-10 rounded-full" />
-              </motion.div>
-            </AnimatePresence>
+          <div className="relative order-1 flex min-h-[200px] w-full min-w-0 items-center justify-center sm:min-h-[240px] md:min-h-[300px] lg:order-2 lg:-ml-4 lg:justify-start xl:-ml-10">
+            <div className="relative z-10 mx-auto w-full max-w-[540px] min-w-0 lg:mx-0">
+              <div className="absolute -inset-2 rounded-[1.25rem] bg-gradient-to-br from-secondary/15 via-white/0 to-brand/10 blur-lg sm:-inset-4 sm:rounded-[1.5rem] sm:from-secondary/20 sm:to-brand/15 sm:blur-xl" aria-hidden />
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_25px_60px_-20px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 aspect-[4/3] sm:rounded-3xl lg:[mask-image:linear-gradient(to_right,transparent_0%,black_8%)] lg:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%)]">
+                <img
+                  src={safeImageSrc(hero.image, FALLBACK_SERVICE_IMAGE)}
+                  alt={`${hero.titleHighlight} — ${hero.titlePart1} ${hero.titlePart2}`}
+                  className="h-full w-full object-cover"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+            </div>
           </div>
-
         </div>
       </div>
     </section>

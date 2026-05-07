@@ -23,6 +23,7 @@ import Privacy from "./components/Privacy";
 import Terms from "./components/Terms";
 import Login from "./components/Login";
 import { supabase } from "./lib/supabase";
+import FreeAuditForm from "./components/FreeAuditForm";
 
 export default function App() {
   // Initialize from localStorage or default to "home"
@@ -37,6 +38,7 @@ export default function App() {
   const [activeService, setActiveService] = useState<string | null>(null);
   const [activeBlogId, setActiveBlogId] = useState<number | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showFreeAudit, setShowFreeAudit] = useState(false);
 
   // Sync currentPage with localStorage whenever it changes
   useEffect(() => {
@@ -171,6 +173,7 @@ export default function App() {
         onServicesClick={() => navigateToDashboard()}
         onAboutClick={() => setCurrentPage("about")}
         onSectionClick={scrollToSection}
+        onFreeAuditClick={() => setShowFreeAudit(true)}
         onAdminClick={() => setCurrentPage("admin")}
         currentPage={currentPage}
       />
@@ -225,6 +228,15 @@ export default function App() {
         onPrivacyClick={() => setCurrentPage("privacy")}
         onTermsClick={() => setCurrentPage("terms")}
       />
+      {showFreeAudit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowFreeAudit(false)} />
+          <div className="relative z-10 max-w-3xl w-full mx-4">
+            <button onClick={() => setShowFreeAudit(false)} className="absolute -top-6 right-0 text-white bg-transparent">Close</button>
+            <FreeAuditForm onClose={() => setShowFreeAudit(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

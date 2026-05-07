@@ -200,7 +200,7 @@
   /* Professional Rich Text (Prose) Styling — left align on small screens to avoid huge word gaps */
   .prose {
     color: var(--color-slate-800);
-    line-height: 1.75;
+    line-height: 1.6;
     font-size: 14px;
     text-align: left;
     max-width: 100%;
@@ -223,8 +223,8 @@
   }
 
   .prose p {
-    margin-bottom: 1.2em;
-    margin-top: 0.8em;
+    margin-bottom: 1em;
+    margin-top: 0.6em;
   }
 
   .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
@@ -315,6 +315,25 @@
   max-width: 100%;
 }
 
+/* Tighten spacing for CMS/Quill content so manual line-breaks aren't too large */
+.prose.article-rich-text p,
+.prose.article-rich-text .ql-editor p {
+  margin-top: 0.15em !important;
+  margin-bottom: 0.6em !important;
+  line-height: 1.45 !important;
+}
+
+/* When editors create multiple consecutive paragraphs, keep gaps small */
+.prose.article-rich-text p + p,
+.prose.article-rich-text .ql-editor p + p {
+  margin-top: 0.35em !important;
+}
+
+/* Reduce any large spacing caused by blank paragraphs */
+.prose.article-rich-text p:empty {
+  display: none !important;
+}
+
 .prose.article-rich-text :where(a, span, strong, em, u) {
   text-align: left !important;
   word-break: break-word !important;
@@ -362,7 +381,7 @@
   .blog-reading-prose p,
   .blog-reading-prose li {
     font-size: 1rem !important;
-    line-height: 1.75 !important;
+    line-height: 1.6 !important;
   }
 
   .blog-reading-prose h1,
@@ -386,16 +405,16 @@
   overflow-wrap: break-word !important;
 }
 
-.blog-reader-shell .blog-reading-prose {
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  .blog-reader-shell .blog-reading-prose {
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--reader-text);
 }
 
 @media (min-width: 768px) {
   .blog-reader-shell .blog-reading-prose {
-    font-size: 1.125rem;
-    line-height: 1.75;
+    font-size: 13px;
+    line-height: 1.6;
   }
 }
 

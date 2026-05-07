@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, Mail, Phone } from "lucide-react";
 
-export default function FreeAuditForm() {
+export default function FreeAuditForm({ onClose }: { onClose?: () => void }) {
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,7 +24,10 @@ export default function FreeAuditForm() {
 
       if (res.ok) {
         setSubmitted(true);
-        setTimeout(() => setSubmitted(false), 5000);
+        setTimeout(() => {
+          setSubmitted(false);
+          if (onClose) onClose();
+        }, 1200);
       } else {
         alert("Submission failed. Please try again.");
       }

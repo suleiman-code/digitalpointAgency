@@ -6,6 +6,10 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import nodemailer from 'nodemailer';
+import logger from './logger.js';
+import { requestLogger, errorLogger } from './middleware/logger.js';
+import { publicLimiter, authLimiter, formLimiter } from './middleware/rateLimiter.js';
+import { optimizeImage } from './middleware/imageOptimizer.js';
 
 // SMTP Email Transporter
 const smtpTransporter = nodemailer.createTransport({
@@ -17,6 +21,9 @@ const smtpTransporter = nodemailer.createTransport({
 });
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'suleimanahmed1222@gmail.com';
+// Optional optimized upload endpoint - creates responsive webp variants and returns URLs
+app.post('/api/optimize-upload', upload.single('file'), async (req, res) => {
+  try {
 
 async function sendAdminEmail(subject, htmlBody) {
   if (!process.env.SMTP_PASSWORD) {
@@ -63,6 +70,8 @@ app.use(cors({
 }));
 
 app.use(express.json());
+// Request logging
+app.use(requestLogger);
 
 // --- Auth Middleware ---
 const requireAuth = async (req, res, next) => {
@@ -172,7 +181,7 @@ let stats = [
 // --- API Endpoints ---
 
 // Services
-app.get('/api/services', async (req, res) => {
+app.get('/api/services', publicLimiter, async (req, res) => {
   if (isSupabaseConfigured) {
     const { data, error } = await supabase.from('services').select('*');
     if (!error) return res.json(data);
@@ -180,7 +189,7 @@ app.get('/api/services', async (req, res) => {
   res.json(services);
 });
 
-app.post('/api/services', requireAuth, async (req, res) => {
+app.post('/api/services', authLimiter, requireAuth, async (req, res) => {
   const body = pick(req.body, ALLOWED_FIELDS.services);
   if (isSupabaseConfigured) {
     try {
@@ -237,7 +246,7 @@ app.delete('/api/services/:id', requireAuth, async (req, res) => {
 });
 
 // Blogs
-app.get('/api/blogs', async (req, res) => {
+app.get('/api/blogs', publicLimiter, async (req, res) => {
   if (isSupabaseConfigured) {
     try {
       // Sort by id descending (assuming newer IDs are higher)
@@ -250,7 +259,7 @@ app.get('/api/blogs', async (req, res) => {
   res.json([...blogs].sort((a, b) => b.id - a.id));
 });
 
-app.post('/api/blogs', requireAuth, async (req, res) => {
+app.post('/api/blogs', authLimiter, requireAuth, async (req, res) => {
   const body = pick(req.body, ALLOWED_FIELDS.blogs);
   if (isSupabaseConfigured) {
     try {
@@ -321,7 +330,7 @@ app.get('/api/contacts', requireAuth, async (req, res) => {
   res.json([...contacts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
 });
 
-app.post('/api/contact', async (req, res) => {
+app.post('/api/contact', formLimiter, async (req, res) => {
   const body = { ...req.body, read: false, created_at: new Date().toISOString() };
   if (isSupabaseConfigured) {
     const { error } = await supabase.from('contacts').insert([body]);
@@ -375,7 +384,7 @@ app.get('/api/testimonials', async (req, res) => {
   res.json([...testimonials].sort((a, b) => b.id - a.id));
 });
 
-app.post('/api/testimonials', async (req, res) => {
+app.post('/api/testimonials', formLimiter, async (req, res) => {
   const body = pick(req.body, ALLOWED_FIELDS.testimonials);
   body.approved = false;
   body.is_pinned = false;
@@ -534,6 +543,9 @@ app.post('/api/upload', requireAuth, upload.single('file'), async (req, res) => 
 
   res.status(400).json({ error: 'Upload failed and cloud storage not configured' });
 });
+
+// Error logging (must be after routes)
+app.use(errorLogger);
 
 // Start server
 const PORT = process.env.PORT || 3008;

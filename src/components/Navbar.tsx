@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 const navLinkClass =
   "rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand md:px-2.5 md:py-1.5 xl:text-[11px]";
 
-export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAboutClick, onSectionClick, onAdminClick, currentPage }: any) {
+export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAboutClick, onSectionClick, onAdminClick, onFreeAuditClick, currentPage }: any) {
   const [isOpen, setIsOpen] = useState(false);
   const isHome = currentPage === "home";
 
@@ -80,7 +80,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
 
               <button
                 type="button"
-                onClick={() => onSectionClick("contact")}
+                onClick={() => onFreeAuditClick ? onFreeAuditClick() : onSectionClick("contact")}
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-full border-none bg-gradient-to-br from-secondary to-[#35a0b0] px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.1em] text-white shadow-md shadow-secondary/25 transition-all hover:from-brand hover:to-[#c73d15] hover:shadow-lg hover:shadow-brand/20 cursor-pointer whitespace-nowrap active:scale-[0.98] xl:px-4 xl:text-[10px]"
               >
                 Free Audit
@@ -177,7 +177,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
               <button
                 type="button"
                 onClick={() => {
-                  onSectionClick("contact");
+                  if (onFreeAuditClick) onFreeAuditClick(); else onSectionClick("contact");
                   setIsOpen(false);
                 }}
                 className="flex w-full cursor-pointer items-center justify-center rounded-lg border-none bg-gradient-to-br from-secondary to-[#35a0b0] py-4 text-xs font-black uppercase tracking-[0.12em] text-white shadow-lg shadow-secondary/25 transition-all hover:from-brand hover:to-[#c73d15] active:scale-[0.99]"

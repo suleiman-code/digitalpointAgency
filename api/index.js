@@ -9,7 +9,6 @@ import nodemailer from 'nodemailer';
 import logger from './logger.js';
 import { requestLogger, errorLogger } from './middleware/logger.js';
 import { publicLimiter, authLimiter, formLimiter } from './middleware/rateLimiter.js';
-import { optimizeImage } from './middleware/imageOptimizer.js';
 
 dotenv.config();
 
@@ -66,7 +65,8 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(express.json());
+// Rich HTML from Quill easily exceeds the default 100kb limit (causes unhandled errors → 500 on Vercel).
+app.use(express.json({ limit: '5mb' }));
 // Request logging
 app.use(requestLogger);
 
@@ -134,6 +134,8 @@ app.post('/api/optimize-upload', authLimiter, requireAuth, upload.single('file')
     const buffer = req.file.buffer || (req.file.path ? fs.readFileSync(req.file.path) : null);
     if (!buffer) return res.status(400).json({ error: 'Unsupported upload payload' });
 
+    // Lazy-load sharp so Vercel cold starts for normal GET /api/* routes don't load native binaries.
+    const { optimizeImage } = await import('./middleware/imageOptimizer.js');
     const optimized = await optimizeImage({ buffer });
 
     if (req.file.path && fs.existsSync(req.file.path)) {
@@ -235,21 +237,40 @@ app.put('/api/services/:id', requireAuth, async (req, res) => {
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase.from('services').update(body).eq('id', id).select();
-      if (!error && data) return res.json(data[0] || { success: true });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return res.json(data[0]);
+      }
+      // RLS or wrong id: PostgREST often returns [] with no error
+      if (!error && Array.isArray(data) && data.length === 0) {
+        return res.status(404).json({
+          error:
+            'No row updated. Check that this service id exists and the API uses SUPABASE_SERVICE_ROLE_KEY on the server.',
+        });
+      }
 
       if (error && error.code === 'PGRST204') {
         const altBody = { ...body };
         if (error.message.includes("'desc'")) delete altBody.desc;
         if (error.message.includes("'content'")) delete altBody.content;
         const { data: d2, error: e2 } = await supabase.from('services').update(altBody).eq('id', id).select();
-        if (!e2 && d2) return res.json(d2[0] || { success: true });
+        if (!e2 && Array.isArray(d2) && d2.length > 0) return res.json(d2[0]);
+        if (e2) return res.status(400).json({ error: e2.message || 'Schema mismatch', code: e2.code });
       }
-      console.error('Supabase service update error:', error);
-    } catch (err) { console.error('Service update exception:', err); }
+      if (error) {
+        console.error('Supabase service update error:', error);
+        return res.status(400).json({ error: error.message || 'Update failed', code: error.code });
+      }
+    } catch (err) {
+      console.error('Service update exception:', err);
+      return res.status(500).json({ error: err.message || 'Service update failed' });
+    }
   }
-  const numId = parseInt(id);
-  services = services.map(s => s.id === numId ? { ...s, ...body } : s);
-  res.json({ success: true });
+  const numId = parseInt(id, 10);
+  if (!Number.isNaN(numId)) {
+    services = services.map((s) => (s.id === numId ? { ...s, ...body } : s));
+    return res.json({ success: true });
+  }
+  return res.status(400).json({ error: 'Invalid service id' });
 });
 
 app.delete('/api/services/:id', requireAuth, async (req, res) => {
@@ -343,7 +364,7 @@ let contacts = [
 app.get('/api/contacts', requireAuth, async (req, res) => {
   if (isSupabaseConfigured) {
     const { data, error } = await supabase.from('contacts').select('*').order('created_at', { ascending: false });
-    if (!error) return res.json(data);
+    if (!error) return res.json(Array.isArray(data) ? data : []);
   }
   res.json([...contacts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
 });
@@ -565,8 +586,21 @@ app.post('/api/upload', requireAuth, upload.single('file'), async (req, res) => 
 // Error logging (must be after routes)
 app.use(errorLogger);
 
-// Start server
+// Return JSON for parser/body errors instead of Express default HTML (fixes confusing 500s on Vercel).
+app.use((err, req, res, next) => {
+  const status = Number(err.status || err.statusCode) || 500;
+  const message =
+    status === 413
+      ? 'Request body too large (max ~5MB). Shorten rich text or remove large embeds.'
+      : err.message || 'Internal server error';
+  if (res.headersSent) return next(err);
+  res.status(status).json({ error: message });
+});
+
+// Local dev only — Vercel serverless runs the exported app without listening.
 const PORT = process.env.PORT || 3008;
-app.listen(PORT, '0.0.0.0', () => console.log(`Backend running on port ${PORT}`));
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => console.log(`Backend running on port ${PORT}`));
+}
 
 export default app;

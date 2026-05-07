@@ -83,30 +83,56 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     return res;
   };
 
+  const parseJsonSafe = async (res: Response) => {
+    const ct = res.headers.get("content-type") || "";
+    if (!ct.includes("application/json")) {
+      const snippet = (await res.text()).slice(0, 120);
+      throw new Error(
+        snippet ? `Server error (not JSON): ${res.status}` : `Bad response: ${res.status}`
+      );
+    }
+    return res.json();
+  };
+
   const fetchItems = async () => {
     setLoading(true);
     try {
       const endpoint = activeTab === 'inbox' ? 'contacts' : activeTab;
       const res = await fetchWithAuth(`/api/${endpoint}`);
-      const data = await res.json();
+      if (!res.ok) {
+        let detail = `${res.status}`;
+        try {
+          const errBody = await parseJsonSafe(res);
+          if (errBody?.error) detail = errBody.error;
+        } catch {
+          /* already logged via notification below */
+        }
+        throw new Error(detail);
+      }
+      const data = await parseJsonSafe(res);
 
       if (activeTab === 'inbox') {
         setContacts(Array.isArray(data) ? data : []);
       } else {
         setItems(Array.isArray(data) ? data : []);
-        // Also fetch contacts in background to update badge and notify
-        const cRes = await fetchWithAuth('/api/contacts');
-        const cData = await cRes.json();
+        // Badge/inbox: don't fail the whole panel if this secondary request breaks
+        try {
+          const cRes = await fetchWithAuth('/api/contacts');
+          if (!cRes.ok) return;
+          const cData = await parseJsonSafe(cRes);
 
-        if (Array.isArray(cData)) {
-          const oldUnreadCount = contacts.filter(c => !c.read).length;
-          const newUnreadCount = cData.filter((c: any) => !c.read).length;
-          if (newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
-            setNotification({ type: 'success', message: "New Inquiry Received" });
+          if (Array.isArray(cData)) {
+            const oldUnreadCount = contacts.filter(c => !c.read).length;
+            const newUnreadCount = cData.filter((c: any) => !c.read).length;
+            if (newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
+              setNotification({ type: 'success', message: "New Inquiry Received" });
+            }
+            setContacts(cData);
+          } else {
+            setContacts([]);
           }
-          setContacts(cData);
-        } else {
-          setContacts([]);
+        } catch {
+          /* keep items loaded; inbox badge may be stale */
         }
       }
     } catch (e: any) {
@@ -115,7 +141,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         return;
       }
       console.error("Failed to fetch items:", e);
-      setNotification({ type: 'error', message: "Failed to load data" });
+      const hint =
+        typeof e?.message === "string" && e.message.length > 0 && e.message !== "[object Object]"
+          ? e.message
+          : "Network or server error";
+      setNotification({ type: 'error', message: `Failed to load data — ${hint}` });
     } finally {
       setLoading(false);
     }

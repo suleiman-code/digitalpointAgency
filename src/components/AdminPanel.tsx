@@ -28,6 +28,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const [notification, setNotification] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(false);
+  const AUTH_REQUIRED_ERROR = "AUTH_REQUIRED";
+  const UNAUTHORIZED_ERROR = "UNAUTHORIZED";
 
   const inspectionRichParts = useMemo(() => {
     if (!currentItem || (activeTab !== "services" && activeTab !== "blogs")) return null;
@@ -51,12 +53,41 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     }
   }, [activeTab]);
 
+  // Helper to get auth headers
+  const getAuthHeaders = async (requireSession = false) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (requireSession && !session?.access_token) {
+      throw new Error(AUTH_REQUIRED_ERROR);
+    }
+    return {
+      "Content-Type": "application/json",
+      ...(session?.access_token ? { "Authorization": `Bearer ${session.access_token}` } : {})
+    };
+  };
+
+  const handleUnauthorized = async () => {
+    setNotification({ type: 'error', message: "Session expired. Please login again." });
+    await onLogout();
+  };
+
+  const fetchWithAuth = async (url: string, init: RequestInit = {}) => {
+    const baseHeaders = await getAuthHeaders(true);
+    const mergedHeaders = {
+      ...baseHeaders,
+      ...(init.headers || {})
+    };
+    const res = await fetch(url, { ...init, headers: mergedHeaders });
+    if (res.status === 401) {
+      throw new Error(UNAUTHORIZED_ERROR);
+    }
+    return res;
+  };
+
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const headers = await getAuthHeaders();
       const endpoint = activeTab === 'inbox' ? 'contacts' : activeTab;
-      const res = await fetch(`/api/${endpoint}`, { headers });
+      const res = await fetchWithAuth(`/api/${endpoint}`);
       const data = await res.json();
 
       if (activeTab === 'inbox') {
@@ -64,7 +95,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       } else {
         setItems(Array.isArray(data) ? data : []);
         // Also fetch contacts in background to update badge and notify
-        const cRes = await fetch('/api/contacts', { headers });
+        const cRes = await fetchWithAuth('/api/contacts');
         const cData = await cRes.json();
 
         if (Array.isArray(cData)) {
@@ -78,21 +109,16 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
           setContacts([]);
         }
       }
-    } catch (e) {
+    } catch (e: any) {
+      if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
+        await handleUnauthorized();
+        return;
+      }
       console.error("Failed to fetch items:", e);
       setNotification({ type: 'error', message: "Failed to load data" });
     } finally {
       setLoading(false);
     }
-  };
-
-  // Helper to get auth headers
-  const getAuthHeaders = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return {
-      "Content-Type": "application/json",
-      ...(session?.access_token ? { "Authorization": `Bearer ${session.access_token}` } : {})
-    };
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
@@ -135,10 +161,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     const url = isNew ? `/api/${activeTab}` : `/api/${activeTab}/${currentItem.id}`;
 
     try {
-      const headers = await getAuthHeaders();
-      const res = await fetch(url, {
+      const res = await fetchWithAuth(url, {
         method,
-        headers,
         body: JSON.stringify(currentItem),
       });
 
@@ -150,7 +174,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         const errData = await res.json().catch(() => ({}));
         setNotification({ type: 'error', message: errData.error || `Failed to update ${activeTab}. Status: ${res.status}` });
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.message === AUTH_REQUIRED_ERROR || err?.message === UNAUTHORIZED_ERROR) {
+        await handleUnauthorized();
+        return;
+      }
       setNotification({ type: 'error', message: "Network error. Protocol synchronization failed." });
     } finally {
       setIsSaving(false);
@@ -159,9 +187,16 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
   const handleDelete = async (id: any) => {
     if (confirm("Are you sure?")) {
-      const headers = await getAuthHeaders();
-      await fetch(`/api/${activeTab}/${id}`, { method: "DELETE", headers });
-      setItems(items.filter((item) => item.id !== id));
+      try {
+        await fetchWithAuth(`/api/${activeTab}/${id}`, { method: "DELETE" });
+        setItems(items.filter((item) => item.id !== id));
+      } catch (e: any) {
+        if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
+          await handleUnauthorized();
+          return;
+        }
+        setNotification({ type: 'error', message: "Delete failed." });
+      }
     }
   };
 
@@ -173,13 +208,8 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, [fieldName]: newValue } : i));
 
     try {
-      const headers = await getAuthHeaders();
-      const res = await fetch(`/api/${activeTab}/${item.id}`, {
+      const res = await fetchWithAuth(`/api/${activeTab}/${item.id}`, {
         method: 'PUT',
-        headers: {
-          ...headers,
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({ ...item, [fieldName]: newValue }),
       });
       if (res.ok) {
@@ -189,7 +219,11 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
         setItems(prev => prev.map(i => i.id === item.id ? { ...i, [fieldName]: !newValue } : i));
         setNotification({ type: 'error', message: 'Failed to update status' });
       }
-    } catch (e) {
+    } catch (e: any) {
+      if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
+        await handleUnauthorized();
+        return;
+      }
       // Revert on error
       setItems(prev => prev.map(i => i.id === item.id ? { ...i, [fieldName]: !newValue } : i));
       setNotification({ type: 'error', message: 'Network error' });
@@ -201,14 +235,16 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, approved: status === 'approved' } : i));
 
     try {
-      const headers = await getAuthHeaders();
-      const res = await fetch(`/api/testimonials/${item.id}`, {
+      const res = await fetchWithAuth(`/api/testimonials/${item.id}`, {
         method: "PUT",
-        headers,
         body: JSON.stringify({ ...item, approved: status === 'approved' }),
       });
       if (!res.ok) fetchItems();
-    } catch (e) {
+    } catch (e: any) {
+      if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
+        await handleUnauthorized();
+        return;
+      }
       console.error(e);
       fetchItems();
     }
@@ -455,8 +491,14 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
                         setCurrentItem({ ...contact, title: `Message from ${contact.name}`, content: contact.message, category: contact.email, website: contact.url });
                         setIsViewing(true);
                         if (!contact.read) {
-                          const headers = await getAuthHeaders();
-                          await fetch(`/api/contacts/${contact.id}/read`, { method: 'PUT', headers });
+                          try {
+                            await fetchWithAuth(`/api/contacts/${contact.id}/read`, { method: 'PUT' });
+                          } catch (e: any) {
+                            if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
+                              await handleUnauthorized();
+                              return;
+                            }
+                          }
                           fetchItems();
                         }
                       }}

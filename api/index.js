@@ -11,6 +11,10 @@ import { requestLogger, errorLogger } from './middleware/logger.js';
 import { publicLimiter, authLimiter, formLimiter } from './middleware/rateLimiter.js';
 import { optimizeImage } from './middleware/imageOptimizer.js';
 
+dotenv.config();
+
+const app = express();
+
 // SMTP Email Transporter
 const smtpTransporter = nodemailer.createTransport({
   service: 'gmail',
@@ -21,9 +25,6 @@ const smtpTransporter = nodemailer.createTransport({
 });
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'suleimanahmed1222@gmail.com';
-// Optional optimized upload endpoint - creates responsive webp variants and returns URLs
-app.post('/api/optimize-upload', upload.single('file'), async (req, res) => {
-  try {
 
 async function sendAdminEmail(subject, htmlBody) {
   if (!process.env.SMTP_PASSWORD) {
@@ -42,10 +43,6 @@ async function sendAdminEmail(subject, htmlBody) {
     console.error('[EMAIL] Failed:', err.message);
   }
 }
-
-dotenv.config();
-
-const app = express();
 
 // CORS: Restrict to known origins
 const allowedOrigins = [
@@ -129,6 +126,27 @@ const upload = multer({
   storage: process.env.SUPABASE_URL ? memoryStorage : diskStorage
 });
 
+// Optional optimized upload endpoint - creates responsive webp variants and returns URLs
+app.post('/api/optimize-upload', authLimiter, requireAuth, upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+
+    const buffer = req.file.buffer || (req.file.path ? fs.readFileSync(req.file.path) : null);
+    if (!buffer) return res.status(400).json({ error: 'Unsupported upload payload' });
+
+    const optimized = await optimizeImage({ buffer });
+
+    if (req.file.path && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
+
+    return res.json({ urls: optimized, url: optimized.original || optimized.lg || null });
+  } catch (err) {
+    logger.error({ message: 'Image optimization failed', error: err.message, stack: err.stack });
+    return res.status(500).json({ error: 'Image optimization failed' });
+  }
+});
+
 // --- Supabase Client Initialization (Secure) ---
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
@@ -184,7 +202,7 @@ let stats = [
 app.get('/api/services', publicLimiter, async (req, res) => {
   if (isSupabaseConfigured) {
     const { data, error } = await supabase.from('services').select('*');
-    if (!error) return res.json(data);
+    if (!error && Array.isArray(data) && data.length > 0) return res.json(data);
   }
   res.json(services);
 });

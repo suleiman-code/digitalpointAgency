@@ -1,20 +1,30 @@
-import { X, ArrowRight, Shield } from "lucide-react";
+import { X, ArrowRight, Shield, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 const navLinkClass =
   "rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand md:px-2.5 md:py-1.5 xl:text-[11px]";
 
-export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAboutClick, onSectionClick, onAdminClick }: any) {
+export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAboutClick, onSectionClick, onAdminClick, currentPage }: any) {
   const [isOpen, setIsOpen] = useState(false);
+  const isHome = currentPage === "home";
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-[100] min-w-0 border-b border-slate-200/70 bg-white/95 backdrop-blur-md shadow-sm">
-        <div className="flex min-h-[var(--site-nav-height)] w-full max-w-none items-center px-3 sm:px-4 md:px-5 lg:px-6 xl:px-8">
-          <div className="grid w-full min-w-0 grid-cols-[1fr_auto] items-center gap-2 sm:gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-4 xl:gap-6">
-            {/* Logo */}
-            <div className="flex min-w-0 justify-start">
+      <header className="fixed top-0 left-0 right-0 z-[100] min-w-0 border-b border-slate-100 bg-white/95 backdrop-blur-sm shadow-xs">
+        <div className="flex min-h-14 w-full max-w-none items-center px-3 sm:px-4 md:px-5 lg:px-6 xl:px-8">
+          <div className="grid w-full min-w-0 grid-cols-[1fr_auto] items-center gap-2 sm:gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-4 xl:gap-5">
+            {/* Logo + Back indicator */}
+            <div className="flex min-w-0 justify-start items-center gap-2">
+              {!isHome && (
+                <motion.div
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex items-center shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
+                </motion.div>
+              )}
               <button
                 type="button"
                 onClick={onHomeClick}
@@ -29,7 +39,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  className="h-[var(--site-logo-height)] w-auto max-w-full shrink-0 object-contain object-left transition-opacity hover:opacity-90"
+                  className="h-16 md:h-20 w-auto max-w-full shrink-0 object-contain object-left transition-opacity hover:opacity-90"
                 />
               </button>
             </div>
@@ -107,10 +117,10 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             style={{ zIndex: 9998 }}
-            className="fixed inset-0 flex flex-col overflow-y-auto bg-white p-6 pt-5 lg:hidden"
+            className="fixed inset-0 flex flex-col overflow-y-auto bg-white p-4 pt-4 lg:hidden"
           >
-            <div className="mb-10 flex w-full items-center justify-between gap-4">
-              <img src="/uploads/logo.png" alt="Digital Point Logo" width={720} height={192} className="h-[var(--site-logo-height)] max-h-[35vh] w-auto object-contain" />
+            <div className="mb-8 flex w-full items-center justify-between gap-3">
+              <img src="/uploads/logo.png" alt="Digital Point Logo" width={720} height={192} className="h-16 md:h-20 w-auto object-contain" />
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
@@ -131,7 +141,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
               </div>
             </div>
 
-            <div className="mb-10 flex flex-col divide-y divide-slate-100">
+            <div className="mb-8 flex flex-col divide-y divide-slate-100">
               {[
                 { label: "Services", action: () => onServicesClick() },
                 { label: "Our Process", action: () => onSectionClick("process") },
@@ -152,29 +162,29 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
                       item.action();
                       setIsOpen(false);
                     }}
-                    className="group flex w-full cursor-pointer items-center justify-between border-none bg-transparent py-4 text-left transition-colors hover:bg-slate-50/60"
+                    className="group flex w-full cursor-pointer items-center justify-between border-none bg-transparent py-3 text-left transition-colors hover:bg-slate-50/60"
                   >
-                    <span className="text-xl font-black uppercase tracking-tight text-slate-900 transition-colors group-hover:text-brand">
+                    <span className="text-lg font-black uppercase tracking-tight text-slate-900 transition-colors group-hover:text-brand">
                       {item.label}
                     </span>
-                    <ArrowRight className="h-5 w-5 text-slate-300 transition-colors group-hover:text-brand" aria-hidden />
+                    <ArrowRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-brand" aria-hidden />
                   </button>
                 </motion.div>
               ))}
             </div>
 
-            <div className="mt-auto space-y-4 pb-6 pt-4">
+            <div className="mt-auto space-y-3 pb-4 pt-4">
               <button
                 type="button"
                 onClick={() => {
                   onSectionClick("contact");
                   setIsOpen(false);
                 }}
-                className="flex w-full cursor-pointer items-center justify-center rounded-2xl border-none bg-gradient-to-br from-secondary to-[#35a0b0] py-5 text-sm font-black uppercase tracking-[0.12em] text-white shadow-lg shadow-secondary/25 transition-all hover:from-brand hover:to-[#c73d15] active:scale-[0.99]"
+                className="flex w-full cursor-pointer items-center justify-center rounded-lg border-none bg-gradient-to-br from-secondary to-[#35a0b0] py-4 text-xs font-black uppercase tracking-[0.12em] text-white shadow-lg shadow-secondary/25 transition-all hover:from-brand hover:to-[#c73d15] active:scale-[0.99]"
               >
                 Free Audit
               </button>
-              <p className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-center text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400">
                 Performance-Driven Systems Agency
               </p>
               <button
@@ -183,10 +193,10 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
                   onAdminClick();
                   setIsOpen(false);
                 }}
-                className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-6 py-4 text-slate-900 transition-colors hover:border-slate-200 hover:bg-slate-100"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-slate-900 transition-colors hover:border-slate-200 hover:bg-slate-100"
               >
-                <Shield className="h-5 w-5 text-brand" aria-hidden />
-                <span className="text-sm font-black uppercase tracking-[0.15em]">Studio Control</span>
+                <Shield className="h-4 w-4 text-brand" aria-hidden />
+                <span className="text-xs font-black uppercase tracking-[0.15em]">Admin Access</span>
               </button>
             </div>
           </motion.div>

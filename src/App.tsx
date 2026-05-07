@@ -172,6 +172,7 @@ export default function App() {
         onAboutClick={() => setCurrentPage("about")}
         onSectionClick={scrollToSection}
         onAdminClick={() => setCurrentPage("admin")}
+        currentPage={currentPage}
       />
       <main className="min-w-0 w-full overflow-x-hidden">
         {currentPage === "home" ? (

@@ -1,21 +1,23 @@
 import winston from 'winston';
 
+/**
+ * Serverless-safe logging: no disk writes (Vercel filesystem is read-only).
+ * Single Console transport — logs stream to stdout → Vercel Runtime Logs.
+ */
 const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
   format: winston.format.combine(
-    winston.format.timestamp(),
+    winston.format.timestamp({ format: () => new Date().toISOString() }),
     winston.format.errors({ stack: true }),
     winston.format.json()
   ),
   defaultMeta: { service: 'digital-point-api' },
   transports: [
-    new winston.transports.File({ filename: 'logs/error.log', level: 'error' }),
-    new winston.transports.File({ filename: 'logs/combined.log' })
-  ]
+    new winston.transports.Console({
+      // JSON lines for grep-friendly / log drains; readable in Vercel dashboard
+      stderrLevels: ['error'],
+    }),
+  ],
 });
-
-if (process.env.NODE_ENV !== 'production') {
-  logger.add(new winston.transports.Console({ format: winston.format.simple() }));
-}
 
 export default logger;

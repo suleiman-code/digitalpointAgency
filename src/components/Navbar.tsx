@@ -39,7 +39,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  className="h-20 md:h-28 w-auto max-w-full shrink-0 object-contain object-left transition-opacity hover:opacity-90"
+                  className="h-16 md:h-20 w-auto max-w-full shrink-0 object-contain object-left transition-opacity hover:opacity-90"
                 />
               </button>
             </div>
@@ -120,7 +120,7 @@ export default function Navbar({ onBlogClick, onHomeClick, onServicesClick, onAb
             className="fixed inset-0 flex flex-col overflow-y-auto bg-white p-4 pt-4 lg:hidden"
           >
             <div className="mb-8 flex w-full items-center justify-between gap-3">
-              <img src="/uploads/logo.png" alt="Digital Point Logo" width={720} height={192} className="h-20 md:h-28 w-auto object-contain" />
+              <img src="/uploads/logo.png" alt="Digital Point Logo" width={720} height={192} className="h-16 md:h-20 w-auto object-contain" />
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"

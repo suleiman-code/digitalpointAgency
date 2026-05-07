@@ -41,13 +41,13 @@
 @layer base {
   :root {
     /* Navbar logo height (bar grows with logo via --site-nav-height). */
-    --site-logo-height: 8rem; /* h-20 = 80px */
+    --site-logo-height: 6.25rem; /* 2 × 3.125rem */
     --site-nav-height: calc(var(--site-logo-height) + 0.2rem + 1px);
   }
 
   @media (min-width: 768px) {
     :root {
-      --site-logo-height: 9.5rem; /* h-28 = 112px */
+      --site-logo-height: 6.75rem; /* 2 × 3.375rem */
       --site-nav-height: calc(var(--site-logo-height) + 0.2rem + 1px);
     }
   }

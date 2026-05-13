@@ -31,10 +31,12 @@ export const services = [
   }
 ];
 
-export default function AgencyServicesList({ onServiceClick }: { onServiceClick?: (title: string) => void }) {
+const getServiceKey = (service: any) => String(service?.id ?? service?.title ?? "");
+
+export default function AgencyServicesList({ onServiceClick }: { onServiceClick?: (serviceKey: string) => void }) {
   const [allServices, setAllServices] = useState<any[]>(services);
   const [visibleCount, setVisibleCount] = useState(3); 
-  const [activeTitle, setActiveTitle] = useState<string | null>(null);
+  const [activeServiceKey, setActiveServiceKey] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -77,17 +79,18 @@ export default function AgencyServicesList({ onServiceClick }: { onServiceClick?
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
           {allServices.slice(0, visibleCount).map((service, idx) => {
-            const isActive = activeTitle === service.title;
+            const serviceKey = getServiceKey(service);
+            const isActive = activeServiceKey === serviceKey;
             return (
               <motion.div
-                key={idx}
+                key={serviceKey || idx}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
                 onClick={() => {
-                  setActiveTitle(service.title);
-                  onServiceClick?.(service.title);
+                  setActiveServiceKey(serviceKey);
+                  onServiceClick?.(serviceKey);
                 }}
                 className={cn(
                   "rounded-[2rem] overflow-hidden shadow-[0_10px_30px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col h-full border cursor-pointer group bg-white",

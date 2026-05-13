@@ -13,6 +13,7 @@ export default function FreeAuditForm({ onClose }: { onClose?: () => void }) {
       url: (form.elements.namedItem('url') as HTMLInputElement).value,
       company: (form.elements.namedItem('company') as HTMLInputElement).value,
       goal: (form.elements.namedItem('goal') as HTMLTextAreaElement).value,
+      source: 'free-audit',
     };
 
     try {

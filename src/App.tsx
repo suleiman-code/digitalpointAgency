@@ -35,7 +35,7 @@ export default function App() {
     }
   });
   
-  const [activeService, setActiveService] = useState<string | null>(null);
+  const [activeServiceKey, setActiveServiceKey] = useState<string | null>(null);
   const [activeBlogId, setActiveBlogId] = useState<number | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showFreeAudit, setShowFreeAudit] = useState(false);
@@ -64,12 +64,12 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const navigateToDashboard = (serviceTitle?: string) => {
-    if (currentPage === "home" && !serviceTitle) {
+  const navigateToDashboard = (serviceKey?: string) => {
+    if (currentPage === "home" && !serviceKey) {
       document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
-    setActiveService(serviceTitle || null);
+    setActiveServiceKey(serviceKey || null);
     setCurrentPage("services");
   };
 
@@ -214,7 +214,7 @@ export default function App() {
         ) : (
           <ServicesDashboard 
             onBack={() => goBack("services")} 
-            activeServiceTitle={activeService}
+            activeServiceKey={activeServiceKey}
           />
         )}
       </main>

@@ -43,6 +43,14 @@ async function sendAdminEmail(subject, htmlBody) {
   }
 }
 
+const escapeHtml = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[char]));
+
 // CORS: Restrict to known origins
 const allowedOrigins = [
   'http://localhost:3000',
@@ -370,12 +378,34 @@ app.get('/api/contacts', requireAuth, async (req, res) => {
 });
 
 app.post('/api/contact', formLimiter, async (req, res) => {
-  const body = { ...req.body, read: false, created_at: new Date().toISOString() };
+  const rawBody = req.body || {};
+  const body = {
+    ...rawBody,
+    name: rawBody.name || '',
+    email: rawBody.email || '',
+    companyName: rawBody.companyName || rawBody.company || '',
+    company: rawBody.company || rawBody.companyName || '',
+    message: rawBody.message || rawBody.goal || '',
+    goal: rawBody.goal || rawBody.message || '',
+    url: rawBody.url || '',
+    source: rawBody.source || 'contact',
+    read: false,
+    created_at: new Date().toISOString()
+  };
+  const contactRecord = {
+    name: body.name,
+    email: body.email,
+    companyName: body.companyName,
+    url: body.url,
+    message: body.message,
+    read: body.read,
+    created_at: body.created_at
+  };
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from('contacts').insert([body]);
+    const { error } = await supabase.from('contacts').insert([contactRecord]);
     if (error) console.error('Supabase contact error:', error);
   }
-  contacts.push({ id: Date.now(), ...body });
+  contacts.push({ id: Date.now(), ...contactRecord });
   console.log('Received contact:', body);
 
   // Send email notification to admin
@@ -384,11 +414,12 @@ app.post('/api/contact', formLimiter, async (req, res) => {
     `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
       <h2 style="color:#e84e1b;margin-bottom:20px;">New Contact / Audit Request</h2>
       <table style="width:100%;border-collapse:collapse;">
-        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.name || '-'}</td></tr>
-        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Email</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.email || '-'}</td></tr>
-        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Company</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.companyName || body.company || '-'}</td></tr>
-        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">URL</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.url || '-'}</td></tr>
-        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Message</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${body.message || body.goal || '-'}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Source</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.source || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.name || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Email</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.email || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Company</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.companyName || body.company || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">URL</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.url || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Message</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.message || body.goal || '-')}</td></tr>
       </table>
       <p style="margin-top:20px;color:#94a3b8;font-size:12px;">Sent from Digital Point Website</p>
     </div>`
@@ -431,12 +462,42 @@ app.post('/api/testimonials', formLimiter, async (req, res) => {
     try {
       console.log("FINAL INSERT BODY:", body);
       const { data, error } = await supabase.from('testimonials').insert([body]).select();
-      if (!error && data) return res.status(201).json(data[0]);
+      if (!error && data) {
+        sendAdminEmail(
+          `New Testimonial Review from ${body.name || 'Unknown'}`,
+          `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+            <h2 style="color:#e84e1b;margin-bottom:20px;">New Testimonial Pending Review</h2>
+            <table style="width:100%;border-collapse:collapse;">
+              <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.name || '-')}</td></tr>
+              <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Position</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.position || '-')}</td></tr>
+              <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Company Site</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.company_site || '-')}</td></tr>
+              <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Feedback</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.feedback || '-')}</td></tr>
+            </table>
+            <p style="margin-top:20px;color:#94a3b8;font-size:12px;">Approve or reject this review from the admin panel.</p>
+          </div>`
+        );
+        return res.status(201).json(data[0]);
+      }
       console.error('Testimonial insert error:', error);
     } catch (err) { console.error('Testimonial insert exception:', err); }
   }
   const newT = { id: Date.now(), ...body };
   testimonials.push(newT);
+
+  sendAdminEmail(
+    `New Testimonial Review from ${body.name || 'Unknown'}`,
+    `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+      <h2 style="color:#e84e1b;margin-bottom:20px;">New Testimonial Pending Review</h2>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.name || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Position</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.position || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Company Site</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.company_site || '-')}</td></tr>
+        <tr><td style="padding:8px;font-weight:bold;color:#334155;border-bottom:1px solid #e2e8f0;">Feedback</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(body.feedback || '-')}</td></tr>
+      </table>
+      <p style="margin-top:20px;color:#94a3b8;font-size:12px;">Approve or reject this review from the admin panel.</p>
+    </div>`
+  );
+
   res.status(201).json(newT);
 });
 

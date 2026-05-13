@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link, Briefcase, Eye, Calendar, Clock, Pin, Star, Globe, Mail, Inbox } from "lucide-react";
+import { Plus, Trash2, Edit2, Layout, BookOpen, Save, X, LogOut, MessageSquare, BarChart3, CheckCircle2, Upload, Link, Eye, Calendar, Clock, Pin, Star, Globe, Mail, Inbox } from "lucide-react";
 import ReactQuill, { Quill } from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { motion, AnimatePresence } from "motion/react";
@@ -44,15 +44,6 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     }
   }, [notification]);
 
-  useEffect(() => {
-    fetchItems();
-    // Auto-refresh testimonials and inbox periodically
-    if (activeTab === 'testimonials' || activeTab === 'inbox') {
-      const interval = setInterval(fetchItems, 10000);
-      return () => clearInterval(interval);
-    }
-  }, [activeTab]);
-
   // Helper to get auth headers
   const getAuthHeaders = async (requireSession = false) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -94,6 +85,33 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
     return res.json();
   };
 
+  const refreshContacts = async ({ notify = false } = {}) => {
+    try {
+      const cRes = await fetchWithAuth('/api/contacts');
+      if (!cRes.ok) return;
+      const cData = await parseJsonSafe(cRes);
+
+      if (Array.isArray(cData)) {
+        setContacts((prev) => {
+          const oldUnreadCount = prev.filter(c => !c.read).length;
+          const newUnreadCount = cData.filter((c: any) => !c.read).length;
+
+          if (notify && newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
+            setNotification({ type: 'success', message: "New Inquiry Received" });
+          }
+
+          return cData;
+        });
+      } else {
+        setContacts([]);
+      }
+    } catch (e: any) {
+      if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
+        await handleUnauthorized();
+      }
+    }
+  };
+
   const fetchItems = async () => {
     setLoading(true);
     try {
@@ -116,24 +134,7 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       } else {
         setItems(Array.isArray(data) ? data : []);
         // Badge/inbox: don't fail the whole panel if this secondary request breaks
-        try {
-          const cRes = await fetchWithAuth('/api/contacts');
-          if (!cRes.ok) return;
-          const cData = await parseJsonSafe(cRes);
-
-          if (Array.isArray(cData)) {
-            const oldUnreadCount = contacts.filter(c => !c.read).length;
-            const newUnreadCount = cData.filter((c: any) => !c.read).length;
-            if (newUnreadCount > oldUnreadCount && oldUnreadCount > 0) {
-              setNotification({ type: 'success', message: "New Inquiry Received" });
-            }
-            setContacts(cData);
-          } else {
-            setContacts([]);
-          }
-        } catch {
-          /* keep items loaded; inbox badge may be stale */
-        }
+        await refreshContacts();
       }
     } catch (e: any) {
       if (e?.message === AUTH_REQUIRED_ERROR || e?.message === UNAUTHORIZED_ERROR) {
@@ -150,6 +151,18 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchItems();
+    const interval = setInterval(() => {
+      if (activeTab === 'testimonials' || activeTab === 'inbox') {
+        fetchItems();
+      } else {
+        refreshContacts({ notify: true });
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [activeTab]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
     const file = e.target.files?.[0];
@@ -392,7 +405,6 @@ export default function AdminPanel({ onLogout }: { onLogout: () => void }) {
             { id: "blogs", label: "Insights", icon: <BookOpen className="w-4 h-4" /> },
             { id: "testimonials", label: "Reputation", icon: <MessageSquare className="w-4 h-4" /> },
             { id: "inbox", label: "Inbox", icon: <Inbox className="w-4 h-4" />, badge: contacts.filter(c => !c.read).length },
-            { id: "brands", label: "Partners", icon: <Briefcase className="w-4 h-4" /> },
             { id: "stats", label: "Metrics", icon: <BarChart3 className="w-4 h-4" /> },
           ].map(tab => (
             <button

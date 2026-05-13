@@ -15,10 +15,12 @@ const iconMap: { [key: string]: any } = {
   "AI Services": Cpu
 };
 
-export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBack: () => void, activeServiceTitle?: string | null }) {
+const getServiceKey = (service: any) => String(service?.id ?? service?.title ?? "");
+
+export default function ServicesDashboard({ onBack, activeServiceKey }: { onBack: () => void, activeServiceKey?: string | null }) {
   const [allServices, setAllServices] = useState<any[]>([]);
-  const [selectedService, setSelectedService] = useState<string | null>(activeServiceTitle || null);
-  const [isViewingDetail, setIsViewingDetail] = useState(!!activeServiceTitle);
+  const [selectedServiceKey, setSelectedServiceKey] = useState<string | null>(activeServiceKey || null);
+  const [isViewingDetail, setIsViewingDetail] = useState(!!activeServiceKey);
   const [isFullscreenImage, setIsFullscreenImage] = useState(false);
   const scrollRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
@@ -39,7 +41,10 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
     fetchServices();
   }, []);
 
-  const activeServiceData = allServices.find(s => s.title === (selectedService || activeServiceTitle));
+  const selectedKey = selectedServiceKey || activeServiceKey;
+  const activeServiceData = allServices.find(
+    (service) => getServiceKey(service) === selectedKey || service.title === selectedKey
+  );
 
   const serviceContentParts = useMemo(
     () =>
@@ -50,17 +55,17 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
   );
 
   useEffect(() => {
-    if (activeServiceTitle) {
-      setSelectedService(activeServiceTitle);
+    if (activeServiceKey) {
+      setSelectedServiceKey(activeServiceKey);
       setIsViewingDetail(true);
       setTimeout(() => {
-        scrollRefs.current[activeServiceTitle]?.scrollIntoView({
+        scrollRefs.current[activeServiceKey]?.scrollIntoView({
           behavior: 'smooth',
           block: 'center'
         });
       }, 100);
     }
-  }, [activeServiceTitle]);
+  }, [activeServiceKey]);
 
   return (
     <div className="site-pt-nav min-h-screen min-w-0 w-full overflow-x-hidden bg-slate-50 px-4 pb-12 sm:px-6 sm:pb-16">
@@ -224,12 +229,13 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
         <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 md:gap-5 lg:grid-cols-3 lg:gap-6">
           {allServices.map((service, idx) => {
             const Icon = iconMap[service.title] || Rocket;
-            const isHighlighted = selectedService === service.title;
+            const serviceKey = getServiceKey(service);
+            const isHighlighted = selectedServiceKey === serviceKey;
 
             return (
               <motion.div
-                key={idx}
-                ref={(el) => (scrollRefs.current[service.title] = el)}
+                key={serviceKey || idx}
+                ref={(el) => (scrollRefs.current[serviceKey] = el)}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{
                   opacity: 1,
@@ -238,7 +244,7 @@ export default function ServicesDashboard({ onBack, activeServiceTitle }: { onBa
                 }}
                 transition={{ delay: idx * 0.05 }}
                 onClick={() => {
-                  setSelectedService(service.title);
+                  setSelectedServiceKey(serviceKey);
                   setIsViewingDetail(true);
                 }}
                 className={cn(
